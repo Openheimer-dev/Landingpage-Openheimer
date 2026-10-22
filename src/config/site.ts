@@ -137,11 +137,18 @@ export const SERVICES = [
 
 export const GSTUDY_PROJECT = {
   title: "GStudy",
-  subtitle: "Ambiente digital de aprendizado e gestão de estudos",
-  category: "Plataforma Web & Sistema de Estudo",
-  tag: "Meu Case em Destaque",
+  subtitle: "Meu espaço de estudo · Seu ritmo. Sua jornada.",
+  category: "Plataforma Web com IA Pedagógica & Gestão Acadêmica",
+  tag: "Case em Destaque",
+  url: "https://gstudy.vercel.app",
+  displayUrl: "gstudy.vercel.app",
   description:
-    "Desenvolvido com foco em produtividade, organização e clareza visual. Combina uma interface escura minimalista com recursos inteligentes de controle de metas, rotinas acadêmicas e experiência fluida em qualquer dispositivo.",
-  placeholderNote: "Espaço reservado para atualizações detalhadas de métricas, novas capturas de tela e links de homologação.",
-  technologies: ["Next.js", "React", "Tailwind CSS", "TypeScript", "Framer Motion"],
+    "Desenvolvi o GStudy como um ecossistema completo para estudantes que reúne organização acadêmica, inteligência artificial pedagógica (tutor socrático Sócrates) e metodologias ativas como active recall, flashcards e leitura inteligente de boletins via OCR.",
+  highlights: [
+    "Tutor Socrático 'Sócrates' com suporte multimodal a imagens e PDFs",
+    "Método Active Recall com avaliação de respostas discursivas por IA",
+    "Controle inteligente de frequência escolar (LDB) e notas por bimestre",
+    "Integração direta com o Notion e sincronização contínua na nuvem",
+  ],
+  technologies: ["React", "TypeScript", "Tailwind CSS", "Supabase", "IA Multimodal", "Vercel"],
 };

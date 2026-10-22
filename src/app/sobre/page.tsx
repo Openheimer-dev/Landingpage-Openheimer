@@ -5,7 +5,7 @@ import { NextPageNav } from "@/components/NextPageNav";
 import { PageTransition } from "@/components/PageTransition";
 import { SITE_CONFIG, GSTUDY_PROJECT } from "@/config/site";
 import { LogoIcon } from "@/components/LogoIcon";
-import { CheckCircle2, ShieldCheck, Terminal, Award } from "lucide-react";
+import { CheckCircle2, ShieldCheck, Terminal, Award, ExternalLink, Sparkles, BookOpen, BrainCircuit } from "lucide-react";
 
 export default function AboutPage() {
   return (
@@ -70,25 +70,54 @@ export default function AboutPage() {
               </div>
             </div>
 
-            {/* Card do Projeto GStudy */}
-            <div className="mt-14 p-7 sm:p-8 rounded-2xl glass-panel border border-white/10">
-              <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                <span className="text-[11px] font-mono px-2.5 py-1 rounded bg-sky-500/10 text-sky-300 border border-sky-500/20">
-                  {GSTUDY_PROJECT.tag}
-                </span>
-                <div className="flex items-center gap-1.5 text-xs text-emerald-400 font-mono">
-                  <CheckCircle2 className="w-3.5 h-3.5" />
-                  <span>Em Produção</span>
+            {/* Card do Projeto GStudy em Destaque com Link Oficial e Funcionalidades Reais */}
+            <div className="mt-14 p-7 sm:p-9 rounded-2xl glass-panel border border-sky-400/30 hover:border-sky-400/50 transition-colors shadow-xl shadow-sky-950/20">
+              <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <div className="flex items-center gap-2">
+                  <span className="text-[11px] font-mono px-2.5 py-1 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30 font-semibold">
+                    {GSTUDY_PROJECT.tag}
+                  </span>
+                  <span className="text-xs text-slate-400 font-mono">
+                    {GSTUDY_PROJECT.category}
+                  </span>
                 </div>
+
+                <a
+                  href={GSTUDY_PROJECT.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-semibold border border-white/20 transition-all hover:scale-105"
+                >
+                  <span>Acessar {GSTUDY_PROJECT.displayUrl}</span>
+                  <ExternalLink className="w-3.5 h-3.5 text-sky-400" />
+                </a>
               </div>
 
-              <h2 className="text-2xl font-bold text-white">{GSTUDY_PROJECT.title}</h2>
-              <p className="text-xs font-medium text-slate-300 mt-0.5">{GSTUDY_PROJECT.subtitle}</p>
-              <p className="text-xs sm:text-sm text-slate-400 mt-3 leading-relaxed">
+              <div className="flex flex-col sm:flex-row sm:items-baseline gap-2 mb-2">
+                <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+                  {GSTUDY_PROJECT.title}
+                </h2>
+                <span className="text-xs sm:text-sm font-medium text-slate-300">
+                  — {GSTUDY_PROJECT.subtitle}
+                </span>
+              </div>
+
+              <p className="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed">
                 {GSTUDY_PROJECT.description}
               </p>
 
-              <div className="mt-5 pt-4 border-t border-white/[0.06] flex flex-wrap items-center justify-between gap-3">
+              {/* Destaques do Projeto */}
+              <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {GSTUDY_PROJECT.highlights.map((highlight, idx) => (
+                  <div key={idx} className="flex items-center gap-2 text-xs text-slate-300 p-2 rounded-lg bg-white/[0.02] border border-white/[0.05]">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                    <span>{highlight}</span>
+                  </div>
+                ))}
+              </div>
+
+              {/* Tecnologias & Link de Acesso Direto */}
+              <div className="mt-6 pt-5 border-t border-white/[0.06] flex flex-wrap items-center justify-between gap-4">
                 <div className="flex flex-wrap gap-1.5">
                   {GSTUDY_PROJECT.technologies.map((t) => (
                     <span
@@ -99,9 +128,16 @@ export default function AboutPage() {
                     </span>
                   ))}
                 </div>
-                <span className="text-[11px] font-mono text-slate-500 italic">
-                  {GSTUDY_PROJECT.placeholderNote}
-                </span>
+
+                <a
+                  href={GSTUDY_PROJECT.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-xs font-mono text-sky-400 hover:text-sky-300 inline-flex items-center gap-1 group"
+                >
+                  <span>Ver projeto em produção no ar</span>
+                  <ExternalLink className="w-3 h-3 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                </a>
               </div>
             </div>
           </div>
@@ -120,3 +156,4 @@ export default function AboutPage() {
     </main>
   );
 }
+

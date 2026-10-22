@@ -98,10 +98,15 @@ export function About() {
                     {GSTUDY_PROJECT.category}
                   </span>
                 </div>
-                <div className="flex items-center gap-1.5 text-xs text-emerald-400 font-mono">
+                <a
+                  href={GSTUDY_PROJECT.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-1.5 text-xs text-emerald-400 font-mono hover:text-emerald-300"
+                >
                   <CheckCircle2 className="w-3.5 h-3.5" />
-                  <span>Em Produção</span>
-                </div>
+                  <span>{GSTUDY_PROJECT.displayUrl} ↗</span>
+                </a>
               </div>
 
               <h3 className="text-2xl font-bold text-white tracking-tight group-hover:text-sky-300 transition-colors">
@@ -128,9 +133,15 @@ export function About() {
                   ))}
                 </div>
 
-                <div className="text-[11px] font-mono text-slate-500 italic">
-                  {GSTUDY_PROJECT.placeholderNote}
-                </div>
+                <a
+                  href={GSTUDY_PROJECT.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[11px] font-mono text-sky-400 hover:text-sky-300 flex items-center gap-1"
+                >
+                  <span>Ver projeto online</span>
+                  <ExternalLink className="w-3 h-3" />
+                </a>
               </div>
             </div>
           </div>
