@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bg5" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#081412" />
+      <stop offset="50%" stop-color="#0F2420" />
+      <stop offset="100%" stop-color="#050C0B" />
+    </linearGradient>
+    <linearGradient id="greenGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#10B981" />
+      <stop offset="100%" stop-color="#34D399" />
+    </linearGradient>
+  </defs>
+
+  <rect width="800" height="500" rx="16" fill="url(#bg5)" stroke="#164E40" stroke-width="2"/>
+  <rect x="24" y="24" width="752" height="452" rx="12" fill="none" stroke="rgba(16, 185, 129, 0.25)" stroke-width="1.5" stroke-dasharray="8 6"/>
+
+  <g transform="translate(670, 70)">
+    <circle r="36" fill="#13362E" stroke="url(#greenGrad)" stroke-width="2"/>
+    <text y="7" font-family="system-ui, sans-serif" font-size="18" font-weight="bold" fill="#34D399" text-anchor="middle">100</text>
+    <text y="48" font-family="system-ui, sans-serif" font-size="9" fill="#A7F3D0" text-anchor="middle" letter-spacing="1.5">LIGHTHOUSE</text>
+  </g>
+
+  <g transform="translate(60, 90)">
+    <rect width="130" height="24" rx="12" fill="rgba(16, 185, 129, 0.15)" stroke="rgba(16, 185, 129, 0.4)" stroke-width="1"/>
+    <text x="65" y="16" font-family="system-ui, sans-serif" font-size="11" font-weight="600" fill="#34D399" text-anchor="middle" letter-spacing="1">PERFORMANCE</text>
+
+    <text y="64" font-family="system-ui, sans-serif" font-size="28" font-weight="700" fill="#F8FAFC">Web Performance &amp; Core Vitals</text>
+    <text y="92" font-family="system-ui, sans-serif" font-size="16" fill="#94A3B8">Performance Web Alliance Global</text>
+
+    <line x1="0" y1="120" x2="680" y2="120" stroke="#1E3A34" stroke-width="1"/>
+
+    <text y="155" font-family="system-ui, sans-serif" font-size="14" fill="#CBD5E1">Acreditação em técnicas de otimização crítica de renderização, LCP abaixo de 1.2s,</text>
+    <text y="178" font-family="system-ui, sans-serif" font-size="14" fill="#CBD5E1">redução cirúrgica de JavaScript não utilizado e caching inteligente em borda (Edge).</text>
+
+    <g transform="translate(0, 230)">
+      <text font-family="system-ui, sans-serif" font-size="12" fill="#64748B">CARGA HORÁRIA</text>
+      <text y="20" font-family="system-ui, sans-serif" font-size="15" font-weight="600" fill="#E2E8F0">35 horas aula</text>
+
+      <text x="220" font-family="system-ui, sans-serif" font-size="12" fill="#64748B">EMISSÃO</text>
+      <text x="220" y="20" font-family="system-ui, sans-serif" font-size="15" font-weight="600" fill="#E2E8F0">2023</text>
+
+      <text x="440" font-family="system-ui, sans-serif" font-size="12" fill="#64748B">CREDENCIAL</text>
+      <text x="440" y="20" font-family="system-ui, sans-serif" font-size="15" font-weight="600" fill="#34D399">PW-99014-CWV</text>
+    </g>
+  </g>
+</svg>

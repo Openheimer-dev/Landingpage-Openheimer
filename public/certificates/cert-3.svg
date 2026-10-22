@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bg3" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0A1118" />
+      <stop offset="50%" stop-color="#0F1E2E" />
+      <stop offset="100%" stop-color="#080D14" />
+    </linearGradient>
+    <linearGradient id="blueGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#2563EB" />
+      <stop offset="100%" stop-color="#38BDF8" />
+    </linearGradient>
+  </defs>
+
+  <rect width="800" height="500" rx="16" fill="url(#bg3)" stroke="#1E3A5F" stroke-width="2"/>
+  <rect x="24" y="24" width="752" height="452" rx="12" fill="none" stroke="rgba(37, 99, 235, 0.25)" stroke-width="1.5" stroke-dasharray="8 6"/>
+
+  <g transform="translate(670, 70)">
+    <circle r="36" fill="#172A45" stroke="url(#blueGrad)" stroke-width="2"/>
+    <text y="7" font-family="system-ui, sans-serif" font-size="20" font-weight="bold" fill="#60A5FA" text-anchor="middle">TS</text>
+    <text y="48" font-family="system-ui, sans-serif" font-size="9" fill="#93C5FD" text-anchor="middle" letter-spacing="1.5">CERTIFIED</text>
+  </g>
+
+  <g transform="translate(60, 90)">
+    <rect width="100" height="24" rx="12" fill="rgba(37, 99, 235, 0.15)" stroke="rgba(37, 99, 235, 0.4)" stroke-width="1"/>
+    <text x="50" y="16" font-family="system-ui, sans-serif" font-size="11" font-weight="600" fill="#60A5FA" text-anchor="middle" letter-spacing="1">FRONT-END</text>
+
+    <text y="64" font-family="system-ui, sans-serif" font-size="28" font-weight="700" fill="#F8FAFC">TypeScript Enterprise &amp; Clean Code</text>
+    <text y="92" font-family="system-ui, sans-serif" font-size="16" fill="#94A3B8">Modern Web Engineering Institute</text>
+
+    <line x1="0" y1="120" x2="680" y2="120" stroke="#1E293B" stroke-width="1"/>
+
+    <text y="155" font-family="system-ui, sans-serif" font-size="14" fill="#CBD5E1">Reconhecimento técnico por domínio de sistemas fortemente tipados,</text>
+    <text y="178" font-family="system-ui, sans-serif" font-size="14" fill="#CBD5E1">padrões de arquitetura escalável e manutenção de código sustentável.</text>
+
+    <g transform="translate(0, 230)">
+      <text font-family="system-ui, sans-serif" font-size="12" fill="#64748B">CARGA HORÁRIA</text>
+      <text y="20" font-family="system-ui, sans-serif" font-size="15" font-weight="600" fill="#E2E8F0">45 horas aula</text>
+
+      <text x="220" font-family="system-ui, sans-serif" font-size="12" fill="#64748B">EMISSÃO</text>
+      <text x="220" y="20" font-family="system-ui, sans-serif" font-size="15" font-weight="600" fill="#E2E8F0">2023</text>
+
+      <text x="440" font-family="system-ui, sans-serif" font-size="12" fill="#64748B">CREDENCIAL</text>
+      <text x="440" y="20" font-family="system-ui, sans-serif" font-size="15" font-weight="600" fill="#60A5FA">TS-55102-ENT</text>
+    </g>
+  </g>
+</svg>
