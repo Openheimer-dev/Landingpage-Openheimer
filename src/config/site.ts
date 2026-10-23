@@ -13,7 +13,7 @@ export interface Plan {
 export const SITE_CONFIG = {
   name: "Miguel de Cassio Openheimer",
   shortName: "Miguel Openheimer",
-  brandMark: "MCO",
+  brandMark: "OP",
   slogan: "Be creative",
   tagline: "Desenvolvimento web de alta performance & design refinado.",
   description:
@@ -29,9 +29,9 @@ export const SITE_CONFIG = {
     location: "Brasil",
   },
   social: {
-    github: "https://github.com",
+    github: "https://github.com/MIGUEL484",
     linkedin: "https://linkedin.com",
-    instagram: "https://instagram.com",
+    instagram: "https://www.instagram.com/mi.op3n/",
   },
 };
 
@@ -42,9 +42,9 @@ export const PLANS: Plan[] = [
     tagline: "A presença digital essencial com acabamento profissional e carregamento veloz.",
     badge: "Essencial",
     pricing: {
-      1: 400,
-      2: 450,
-      3: 500,
+      1: 500,
+      2: 600,
+      3: 700,
     },
     features: [
       "Site moderno de alta conversão e 100% responsivo",
@@ -64,12 +64,18 @@ export const PLANS: Plan[] = [
     badge: "Mais Completo",
     isPopular: true,
     pricing: {
-      1: 500,
-      2: 550,
-      3: 600,
+      1: 580,
+      2: 680,
+      3: 780,
     },
     features: [
-      "Tudo incluído no Plano Plus",
+            "Site moderno de alta conversão e 100% responsivo",
+      "Meu suporte técnico dedicado e acompanhamento direto comigo",
+      "Registro e hospedagem de domínio inclusos pelo período",
+      "Design personalizado com a identidade visual da sua marca",
+      "Otimização para mecanismos de busca (SEO básico e avançado)",
+      "Carregamento ultra-rápido em CDN global",
+      "Integração direta com WhatsApp e canais de contato",
       "Plaquinha física premium com a logo da sua empresa em Impressão 3D",
       "QR Code inteligente direcionando direto para o seu site",
       "Paleta de cores e acabamento tridimensional personalizado",
@@ -78,7 +84,7 @@ export const PLANS: Plan[] = [
       "Prioridade máxima no meu atendimento e implementação",
     ],
     highlightFeatures: [
-      "Plaquinha 3D exclusiva com QR Code para seu balcão ou escritório",
+      "Plaquinha 3D exclusiva com QR Code para seu balcão",
     ],
     ctaText: "Escolher Plano Pro Completo",
   },
@@ -137,9 +143,9 @@ export const SERVICES = [
 
 export const GSTUDY_PROJECT = {
   title: "GStudy",
-  subtitle: "Meu espaço de estudo · Seu ritmo. Sua jornada.",
+  subtitle: "Espaço de Estudo · Seu ritmo. Sua jornada.",
   category: "Plataforma Web com IA Pedagógica & Gestão Acadêmica",
-  tag: "Case em Destaque",
+  tag: "Site em Destaque",
   url: "https://gstudy.vercel.app",
   displayUrl: "gstudy.vercel.app",
   description:
