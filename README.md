@@ -1,78 +1,33 @@
-# Guia de Operação & Customização — Miguel de Cassio Openheimer Portfolio
+# Openheimer — Ímpeto
 
-Bem-vindo ao código-fonte do seu site institucional e comercial. Desenvolvido com **Next.js (App Router)**, **Tailwind CSS**, **TypeScript** e **Framer Motion**.
+Identidade visual para criação de sites modernos. Símbolo Ímpeto, tipografia **Manrope Medium**, marinho **#14263D** e areia **#E8D8BE**.
 
----
+![Logo Openheimer](png/openheimer-horizontal-marinho.png)
 
-## 1. Como Rodar o Projeto
+## Baixar o kit
 
-Abra o terminal na pasta do projeto (`miguel-portfolio`) e execute:
+[Baixar logo e mockups em ZIP](Openheimer-Logo-e-Mockups.zip?raw=true)
 
-```bash
-# Rodar em modo de desenvolvimento (abrirá em http://localhost:3000)
-npm run dev
+Para baixar todos os arquivos do repositório, use **Code → Download ZIP**. Para um arquivo individual, abra-o e use **Download raw file**.
 
-# Gerar build de produção otimizada
-npm run build
+## Arquivos
 
-# Iniciar servidor de produção
-npm run start
-```
+- SVGs na raiz: símbolo e assinaturas horizontal e vertical em marinho, areia, preto e branco.
+- `png/`: arquivos transparentes para uso digital.
+- `web/`: favicon e ícones para site.
+- `mockups/`: aplicações conceituais em site, proposta e apresentação de projeto (SVG e PNG).
+- `fonts/`: Manrope e licença SIL Open Font License.
+- [Guia de uso](LEIA-ME.md).
 
----
+## Aplicações
 
-## 2. Onde Trocar o Número de WhatsApp e Textos Principais
+### Site no computador e celular
+![Site](mockups/01-site-desktop-mobile.png)
 
-Abra o arquivo:
-👉 `src/config/site.ts`
+### Proposta comercial
+![Proposta](mockups/02-proposta-comercial.png)
 
-Lá você encontrará constantes centralizadas:
-- `whatsappNumber`: Coloque seu número no formato `55DDDNÚMERO` (apenas dígitos).
-- `name`: Seu nome completo.
-- `slogan`: "Be creative" ou qualquer variação que desejar.
-- `tagline` e `description`: Textos de apoio do Hero e SEO.
-- `social`: Links para redes sociais.
+### Apresentação de projeto
+![Portfólio](mockups/03-case-portfolio.png)
 
----
-
-## 3. Onde Alterar os Planos e Preços
-
-No mesmo arquivo (`src/config/site.ts`), na constante `PLANS`:
-- Preços do plano **Plus** e **Pro** para cada ano (1, 2 e 3 anos de domínio).
-- Lista de recursos e diferenciais de cada plano.
-- As mensagens geradas para o WhatsApp atualizam automaticamente conforme a escolha do cliente.
-
----
-
-## 4. Onde Editar o Projeto de Destaque "GStudy"
-
-Também em `src/config/site.ts`, na constante `GSTUDY_PROJECT`:
-- `title`: Nome do projeto.
-- `subtitle`: Subtítulo descritivo.
-- `description`: Texto explicativo sobre o case de sucesso.
-- `technologies`: Array com as tecnologias utilizadas.
-
----
-
-## 5. Onde Adicionar e Atualizar os Certificados
-
-Abra o arquivo:
-👉 `src/data/certificates.ts`
-
-Para adicionar ou editar certificados, basta alterar ou acrescentar itens no array `CERTIFICATES_DATA`:
-```ts
-{
-  id: "meu-certificado-novo",
-  title: "Nome do Curso",
-  institution: "Nome da Instituição",
-  workload: "40 horas",
-  issueDate: "2024",
-  category: "Front-end", // "Front-end" | "UI/UX Design" | "Arquitetura Web" | "Especialização"
-  credentialId: "CODIGO-123",
-  description: "Descrição breve do curso e do aprendizado.",
-  skills: ["Next.js", "React", "TypeScript"],
-  image: "/certificates/minha-imagem.png", // Coloque a imagem dentro da pasta /public/certificates
-}
-```
-
-*Nota: O contador de certificados na página `/certificados` é calculado automaticamente pelo tamanho desse array.*
+Os mockups são demonstrações visuais. Este repositório contém apenas o kit de identidade; o código anterior do site permanece recuperável pelo histórico Git.
