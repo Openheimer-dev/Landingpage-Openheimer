@@ -7,12 +7,20 @@ import { projects } from "@/lib/content";
 export function ProjectPreview() {
   const project = projects[0];
   const dialog = useRef<HTMLDialogElement>(null);
-  const recording=useRef<HTMLVideoElement>(null);
+  const recording = useRef<HTMLVideoElement>(null);
   const trigger = useRef<HTMLAnchorElement>(null);
   const [mobile, setMobile] = useState(false);
   const [open, setOpen] = useState(false);
   const timeout = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [open]);
   useEffect(() => {
     if (!project.embedAllowed || !open) return;
     timeout.current = setTimeout(() => setLoadFailed(true), 10000);
@@ -94,6 +102,7 @@ export function ProjectPreview() {
       <dialog
         ref={dialog}
         className="project-dialog"
+        data-lenis-prevent=""
         onClose={() => {
           recording.current?.pause();
           setOpen(false);
@@ -136,7 +145,29 @@ export function ProjectPreview() {
               </button>
             </div>
           </div>
-          {project.video ? (<div className="recorded-preview"><video ref={recording} controls playsInline preload="metadata" poster={project.image} aria-label="Gravação de demonstração do GStudy"><source src={project.video} type="video/mp4"/></video><p>Gravação real da plataforma GStudy.</p><GlassButton href={project.url} target="_blank" rel="noopener noreferrer" className="button">Visitar GStudy <ArrowUpRight size={18}/></GlassButton></div>) : project.embedAllowed && !loadFailed ? (
+          {project.video && open ? (
+            <div className="recorded-preview">
+              <video
+                ref={recording}
+                controls
+                playsInline
+                preload="metadata"
+                poster={project.image}
+                aria-label="Gravação de demonstração do GStudy"
+              >
+                <source src={project.video} type="video/mp4" />
+              </video>
+              <p>Gravação real da plataforma GStudy.</p>
+              <GlassButton
+                href={project.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="button"
+              >
+                Visitar GStudy <ArrowUpRight size={18} />
+              </GlassButton>
+            </div>
+          ) : project.embedAllowed && !loadFailed ? (
             <div className={`iframe-wrap ${mobile ? "preview-mobile" : ""}`}>
               <iframe
                 title="Pré-visualização do GStudy"

@@ -1,3 +1,4 @@
+import { Pricing } from "@/components/pricing";
 import Image from "next/image";
 import {
   LiquidGlassCard,
@@ -12,7 +13,6 @@ import {
   Layers,
   PenTool,
   MousePointer2,
-  Check,
   Quote,
   MoveUpRight,
 } from "lucide-react";
@@ -30,8 +30,6 @@ import {
   certificates,
   processSteps,
   differentials,
-  plans,
-  pricingConfig,
   testimonials,
 } from "@/lib/content";
 const icons = [Code2, Layers, PenTool, MousePointer2];
@@ -259,50 +257,7 @@ export default function Home() {
               title="Soluções para diferentes momentos da sua marca."
               description="Escolha o ponto de partida ideal para construir ou evoluir sua presença digital."
             />
-            <div className="plans-grid">
-              {plans.map((plan, i) => (
-                <LiquidGlassCard
-                  className={`plan ${i === 1 ? "plan-featured" : ""}`}
-                  key={plan.name}
-                  data-reveal
-                >
-                  <span className="plan-mark">
-                    {i === 1 ? (
-                      <Logo light symbol />
-                    ) : (
-                      <ArrowUpRight size={28} strokeWidth={1.3} />
-                    )}
-                  </span>
-                  <h3>{plan.name}</h3>
-                  <p>{plan.description}</p>
-                  <strong className="plan-price">
-                    {pricingConfig.showPrices && plan.price !== undefined
-                      ? new Intl.NumberFormat("pt-BR", {
-                          style: "currency",
-                          currency: pricingConfig.currency,
-                        }).format(plan.price)
-                      : "Sob consulta"}
-                  </strong>
-                  <ul>
-                    {plan.items.map((item) => (
-                      <li key={item}>
-                        <Check size={16} />
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
-                  <ContactButton
-                    message={`Olá! Gostaria de conversar sobre o plano ${plan.name}.`}
-                    outline={i !== 1}
-                  >
-                    {plan.cta}
-                  </ContactButton>
-                </LiquidGlassCard>
-              ))}
-            </div>
-            <p className="pricing-note">
-              Valores e condições dependem das características de cada projeto.
-            </p>
+            <Pricing />
           </div>
         </section>
         <section className="testimonials section dark">

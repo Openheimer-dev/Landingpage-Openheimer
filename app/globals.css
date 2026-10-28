@@ -1866,4 +1866,201 @@ html {
   }
 }
 
-.recorded-preview{padding:20px 0;display:flex;flex-direction:column;align-items:flex-start;gap:18px}.recorded-preview video{width:100%;max-height:65dvh;border-radius:12px;background:#14263d}.recorded-preview p{font-size:12px;color:var(--ink-muted)}
+.recorded-preview {
+  padding: 20px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+}
+.recorded-preview video {
+  width: 100%;
+  max-height: 65dvh;
+  border-radius: 12px;
+  background: #14263d;
+}
+.recorded-preview p {
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+.duration-selector {
+  border: 0;
+  padding: 0;
+  margin: 38px 0 0;
+  min-inline-size: 0;
+}
+.duration-selector legend {
+  font-size: 12px;
+  margin-bottom: 15px;
+}
+.duration-options {
+  display: inline-flex;
+  padding: 5px;
+  background: #14263d0b;
+  border: 1px solid #14263d18;
+  border-radius: 100px;
+  gap: 4px;
+}
+.duration-options label {
+  position: relative;
+  isolation: isolate;
+  min-width: 100px;
+  text-align: center;
+  padding: 12px 23px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.duration-options input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  margin: 0;
+}
+.duration-options label:has(input:focus-visible) {
+  outline: 3px solid #667e9b;
+  outline-offset: 5px;
+  border-radius: 100px;
+}
+.duration-options label > span:last-child {
+  position: relative;
+  pointer-events: none;
+}
+.duration-indicator {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 100px;
+  background: var(--navy);
+  box-shadow: 0 3px 9px #14263d18;
+}
+.duration-options .selected {
+  color: var(--sand);
+}
+.pricing .plans-grid {
+  margin-top: 32px;
+  align-items: stretch;
+}
+.plan-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 60px;
+}
+.plan-header .plan-mark {
+  margin: 0;
+}
+.popular-label {
+  font-size: 10px;
+  padding: 7px 10px;
+  border: 1px solid #e8d8be65;
+  border-radius: 100px;
+}
+.plan .price-block {
+  margin: 25px 0 30px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid #14263d30;
+  min-height: 155px;
+}
+.plan-featured .price-block {
+  border-color: #e8d8be40;
+}
+.price-block .plan-price {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  font-size: clamp(25px, 2.6vw, 40px);
+  letter-spacing: -0.05em;
+  line-height: 1.25;
+  min-height: 74px;
+}
+.plan-price strong {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  display: block;
+}
+.price-block .plan-price > span {
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.5;
+}
+.plan .billing-composition {
+  font-size: 11px;
+  line-height: 1.7;
+  min-height: 38px;
+  margin-top: 12px;
+}
+.recurring-label {
+  font-size: 9px;
+  display: block;
+  margin-top: 5px;
+}
+.plan ul {
+  flex: 1;
+}
+.plan > p {
+  min-height: 75px;
+}
+.pricing-conditions {
+  padding-top: 35px;
+  margin-top: 35px;
+  border-top: 1px solid var(--line);
+}
+.pricing-conditions h3 {
+  font-size: 20px;
+  letter-spacing: -0.035em;
+  margin-bottom: 20px;
+}
+.pricing-conditions ul {
+  padding-left: 18px;
+  columns: 2;
+  column-gap: 50px;
+  font-size: 11px;
+  color: var(--ink-muted);
+  line-height: 1.9;
+}
+.pricing-conditions li {
+  break-inside: avoid;
+  margin-bottom: 10px;
+}
+.plan .button {
+  white-space: normal;
+}
+.plan .plan-header + h3 {
+  font-size: 27px;
+}
+@media (max-width: 768px) {
+  .pricing-conditions ul {
+    columns: 1;
+  }
+  .plan .price-block {
+    min-height: 145px;
+  }
+  .plan > p {
+    min-height: 0;
+  }
+  .price-block .plan-price {
+    font-size: 34px;
+  }
+}
+@media (max-width: 375px) {
+  .duration-options {
+    width: 100%;
+  }
+  .duration-options label {
+    min-width: 0;
+    flex: 1;
+    padding: 12px 15px;
+  }
+  .plan {
+    padding: 25px;
+  }
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){.real-project-shot{transition:transform .8s var(--ease-premium)}.project-browser:hover .real-project-shot{transform:scale(1.012)}}

@@ -114,54 +114,6 @@ export const differentials = [
     "Cada projeto é pensado considerando sua identidade, seus objetivos e suas necessidades.",
   ],
 ];
-export const pricingConfig = { showPrices: false, currency: "BRL" };
-export type Plan = {
-  name: string;
-  description: string;
-  items: string[];
-  cta: string;
-  price?: number;
-};
-export const plans: Plan[] = [
-  {
-    name: "Essencial",
-    description:
-      "Para quem precisa começar com uma presença digital profissional.",
-    items: [
-      "Página responsiva",
-      "Layout personalizado",
-      "Navegação intuitiva",
-      "Integração com canais de contato",
-      "Preparação para publicação",
-    ],
-    cta: "Solicitar orçamento",
-  },
-  {
-    name: "Profissional",
-    description:
-      "Para negócios que precisam de uma experiência digital mais completa.",
-    items: [
-      "Site com múltiplas seções ou páginas",
-      "Web design personalizado",
-      "Organização da experiência do usuário",
-      "Funcionalidades acordadas no escopo",
-      "Otimizações iniciais",
-    ],
-    cta: "Conhecer possibilidades",
-  },
-  {
-    name: "Evolução",
-    description: "Para quem já possui um site e deseja mantê-lo atualizado.",
-    items: [
-      "Manutenção",
-      "Correções",
-      "Atualizações de conteúdo",
-      "Melhorias de interface",
-      "Suporte conforme contratação",
-    ],
-    cta: "Conversar sobre manutenção",
-  },
-];
 export const faqs = [
   [
     "Quanto custa criar um site?",

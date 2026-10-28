@@ -25,7 +25,7 @@ with sync_playwright() as p:
  assert page.locator('dialog video source').get_attribute('src')=='/projects/gstudy-preview.mp4'
  page.locator('dialog video').evaluate('(v)=>v.play()')
  page.wait_for_function('document.querySelector("dialog video").currentTime>.2')
- page.keyboard.press('Escape');page.wait_for_function('!document.querySelector("dialog").open && document.querySelector("dialog video").paused')
+ page.keyboard.press('Escape');page.wait_for_function('!document.querySelector("dialog").open && (!document.querySelector("dialog video") || document.querySelector("dialog video").paused)')
  assert page.get_by_role('link',name='Pré-visualizar projeto').evaluate('(e)=>document.activeElement===e')
  page.screenshot(path=str(out/'portfolio-desktop.png'))
  page.locator('#servicos').scroll_into_view_if_needed();page.wait_for_timeout(1000)

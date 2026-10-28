@@ -32,9 +32,10 @@ Em serviços compatíveis com Next.js, como Vercel, use `npm run build` como com
 
 ## Documentação
 
+- [Conferência completa do V2 e preços](docs/V2-COMPLETO.md)
 - [Atualização V2](docs/V2.md)
 - [Implementação e decisões](docs/IMPLEMENTACAO.md)
 - [Testes e resultados](docs/VALIDACAO.md)
 - [Identidade visual](docs/IDENTIDADE.md)
 
-Preços sob consulta. Certificados e depoimentos aguardam dados reais. O portfólio destaca somente o GStudy, com captura e vídeo reais fornecidos pelo titular. A prévia local funciona sem depender de iframe. O kit antigo foi substituído por esta aplicação e permanece recuperável no histórico Git.
+Preços oficiais em `lib/pricing.ts`, com seletor de 1, 2 e 3 anos e composição transparente do Premium SaaS. Certificados e depoimentos aguardam dados reais. O portfólio destaca somente o GStudy, com captura e vídeo reais fornecidos pelo titular. A prévia local funciona sem depender de iframe. O kit antigo foi substituído por esta aplicação e permanece recuperável no histórico Git.
