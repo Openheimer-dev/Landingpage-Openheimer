@@ -1,12 +1,11 @@
 export const durations = [1, 2, 3] as const;
 export type Duration = (typeof durations)[number];
-export type PlanId = "essencial" | "plus" | "premium";
+export type PlanId = "essencial" | "premium";
 export const planPrices: Record<
   Exclude<PlanId, "premium">,
   Record<Duration, number>
 > = {
   essencial: { 1: 680, 2: 990, 3: 1290 },
-  plus: { 1: 850, 2: 1290, 3: 1690 },
 };
 export const premiumBilling = {
   setup: 799,
@@ -40,23 +39,6 @@ export const commercialPlans: CommercialPlan[] = [
       "Integração com WhatsApp e redes sociais.",
       "Manutenção corretiva.",
       "Suporte técnico básico.",
-      "Plaquinha 3D personalizada com logo e QR Code.",
-    ],
-  },
-  {
-    id: "plus",
-    name: "Plus",
-    description:
-      "Mais funcionalidades para destacar sua empresa e conquistar clientes.",
-    cta: "Escolher Plus",
-    items: [
-      "Tudo do Plano Essencial.",
-      "Até 5 páginas personalizadas.",
-      "Catálogo de produtos ou serviços.",
-      "Formulário de contato personalizado.",
-      "Otimização básica para mecanismos de busca (SEO).",
-      "Integração com Google Maps.",
-      "Pequenas atualizações de conteúdo, conforme o contrato.",
       "Plaquinha 3D personalizada com logo e QR Code.",
     ],
   },
