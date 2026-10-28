@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
+import { GlassNavigation } from "./glass";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Menu, X, ArrowDown, Pause, Play, Plus } from "lucide-react";
 import { navigation, mediaConfig } from "@/lib/site-config";
@@ -31,16 +32,82 @@ export function MotionSystem() {
           { autoAlpha: 0, y: -10, duration: 0.65 },
           0.25,
         );
+      // Entrance owns the spans; scroll owns their parent, so transforms never compete.
+      const heroScroll = gsap.timeline({
+        scrollTrigger: {
+          trigger: ".hero",
+          start: "top top",
+          end: "bottom top",
+          scrub: 0.7,
+          invalidateOnRefresh: true,
+        },
+      });
+      heroScroll
+        .to(
+          ".hero-content",
+          {
+            scale: 0.94,
+            y: 60,
+            opacity: 0.65,
+            transformOrigin: "left center",
+            ease: "none",
+          },
+          0,
+        )
+        .to(".video-stack", { scale: 1.075, y: 35, ease: "none" }, 0)
+        .to(".hero-transition", { opacity: 1, ease: "none" }, 0.2);
+      gsap.utils.toArray<HTMLElement>(".section-heading").forEach((el) => {
+        const title = el.querySelector(".section-title-mask > span");
+        if (title)
+          gsap.from(title, {
+            yPercent: 105,
+            duration: 0.95,
+            ease: "power3.out",
+            scrollTrigger: { trigger: el, start: "top 94%", once: true },
+          });
+        const text = el.querySelectorAll("p");
+        gsap.from(text, {
+          y: 12,
+          opacity: 0,
+          duration: 0.7,
+          stagger: 0.1,
+          scrollTrigger: { trigger: el, start: "top 94%", once: true },
+        });
+      });
       gsap.utils
-        .toArray<HTMLElement>("[data-reveal]")
+        .toArray<HTMLElement>(
+          "[data-reveal]:not(.section-heading):not(.service-card):not(.plan):not(.steps-grid article)",
+        )
         .forEach((el) =>
           gsap.from(el, {
-            y: 28,
+            y: 18,
             opacity: 0,
             duration: 0.8,
             scrollTrigger: { trigger: el, start: "top 94%", once: true },
           }),
         );
+      gsap.utils
+        .toArray<HTMLElement>(".services-grid,.plans-grid,.steps-grid")
+        .forEach((el) =>
+          gsap.from(el.children, {
+            y: 24,
+            opacity: 0,
+            duration: 0.75,
+            stagger: 0.08,
+            scrollTrigger: { trigger: el, start: "top 93%", once: true },
+          }),
+        );
+      gsap.from(".project-browser", {
+        clipPath: "inset(8% 0 8% 0 round 20px)",
+        scale: 0.98,
+        duration: 1,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: ".project-browser",
+          start: "top 90%",
+          once: true,
+        },
+      });
       gsap.fromTo(
         ".process-progress",
         { scaleX: 0 },
@@ -59,12 +126,16 @@ export function MotionSystem() {
         duration: 1.05,
         smoothWheel: true,
         syncTouch: false,
-        anchors: true,
+        anchors: { offset: -105 },
       });
       lenis.on("scroll", ScrollTrigger.update);
       const tick = (time: number) => lenis.raf(time * 1000);
       gsap.ticker.add(tick);
+      const refresh = () => ScrollTrigger.refresh();
+      document.fonts.ready.then(refresh);
+      window.addEventListener("load", refresh);
       return () => {
+        window.removeEventListener("load", refresh);
         gsap.ticker.remove(tick);
         lenis.destroy();
       };
@@ -128,7 +199,7 @@ export function Navbar() {
   }, [open]);
   return (
     <header className={`navbar ${solid || open ? "navbar-solid" : ""}`}>
-      <div className="nav-inner">
+      <GlassNavigation className="nav-inner">
         <a
           href="#inicio"
           aria-label="Openheimer — início"
@@ -156,7 +227,7 @@ export function Navbar() {
         >
           {open ? <X /> : <Menu />}
         </button>
-      </div>
+      </GlassNavigation>
       {open && (
         <div className="mobile-menu" id="mobile-menu" ref={panel}>
           <nav aria-label="Navegação mobile">

@@ -9,12 +9,12 @@ export const siteConfig = {
 export const contactConfig = {
   whatsappNumber: "5519991292235",
   defaultMessage:
-    "Olá! Conheci a Openheimer pelo site e gostaria de conversar sobre um projeto.",
+    "Olá, Miguel de Cassio Openheimer! Conheci seu trabalho pelo site e gostaria de conversar sobre um projeto.",
 };
 export function whatsappUrl(message = contactConfig.defaultMessage) {
   const number = contactConfig.whatsappNumber.replace(/\D/g, "");
   return number
-    ? `https://wa.me/${number}?text=${encodeURIComponent(message)}`
+    ? `https://wa.me/${number}?text=${encodeURIComponent(message.replace(/^Olá!/, "Olá, Miguel de Cassio Openheimer!"))}`
     : null;
 }
 export const mediaConfig = {
@@ -25,7 +25,7 @@ export const navigation = [
   ["Início", "inicio"],
   ["Sobre", "sobre"],
   ["Serviços", "servicos"],
-  ["Projetos", "projetos"],
+  ["Projetos", "portfolio"],
   ["Planos", "planos"],
   ["Contato", "contato"],
 ] as const;

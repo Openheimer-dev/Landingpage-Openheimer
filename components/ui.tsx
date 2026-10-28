@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { GlassButton } from "./glass";
 import { ArrowUpRight } from "lucide-react";
 import { whatsappUrl } from "@/lib/site-config";
 export function Logo({
@@ -30,7 +31,7 @@ export function ContactButton({
 }) {
   const href = whatsappUrl(message);
   return href ? (
-    <a
+    <GlassButton
       className={`button ${outline ? "button-outline" : ""}`}
       href={href}
       target="_blank"
@@ -38,7 +39,7 @@ export function ContactButton({
     >
       {children}
       <ArrowUpRight size={18} aria-hidden="true" />
-    </a>
+    </GlassButton>
   ) : (
     <span className="contact-pending">Contato em breve — em configuração</span>
   );
@@ -55,7 +56,9 @@ export function SectionHeading({
   return (
     <div className="section-heading" data-reveal>
       <p className="eyebrow">{eyebrow}</p>
-      <h2>{title}</h2>
+      <h2 className="section-title-mask">
+        <span>{title}</span>
+      </h2>
       {description && <p className="section-description">{description}</p>}
     </div>
   );

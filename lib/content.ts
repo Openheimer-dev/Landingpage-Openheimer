@@ -40,36 +40,24 @@ export type Project = {
   description: string;
   url: string;
   image?: string;
+  video?: string;
   verified: boolean;
+  // Enable only after confirming CSP/frame-ancestors and browser embedding.
+  embedAllowed?: boolean;
   theme: string;
 };
 export const projects: Project[] = [
   {
     name: "GStudy",
+    image: "/projects/gstudy-poster.webp",
+    video: "/projects/gstudy-preview.mp4",
     category: "Plataforma educacional",
     description:
-      "Uma experiência digital voltada ao estudo, à organização e à aprendizagem.",
+      "Uma experiência digital criada para tornar o estudo mais organizado, intuitivo e envolvente.",
     url: "https://gstudy.vercel.app",
     verified: false,
+    embedAllowed: false,
     theme: "study",
-  },
-  {
-    name: "Sistema para Barbearias",
-    category: "Desenvolvimento web e agendamentos",
-    description:
-      "Experiência de agendamento online com foco na organização dos serviços e na praticidade para o cliente.",
-    url: "https://template-barbearia-cliente.vercel.app",
-    verified: false,
-    theme: "barber",
-  },
-  {
-    name: "OpenPage Blush",
-    category: "Landing page e web design",
-    description:
-      "Exploração de layout, composição visual e apresentação digital.",
-    url: "https://openpage-blush.vercel.app",
-    verified: false,
-    theme: "blush",
   },
 ];
 export type Certificate = {

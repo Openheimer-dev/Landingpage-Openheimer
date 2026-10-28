@@ -26,7 +26,7 @@ with sync_playwright() as p:
  page.emulate_media(reduced_motion='no-preference');page.wait_for_timeout(300)
  page.locator('#servicos').scroll_into_view_if_needed();page.wait_for_function('document.querySelector("#inicio").getBoundingClientRect().bottom <= 0');page.wait_for_timeout(300)
  assert page.locator('video').evaluate_all('(vs)=>vs.every(v=>v.paused)')
- page.set_viewport_size({'width':375,'height':850});page.goto('http://127.0.0.1:3002',wait_until='networkidle');page.wait_for_timeout(2100);page.screenshot(path=str(out/'mobile-hero.png'))
+ page.set_viewport_size({'width':375,'height':850});page.goto(os.environ.get('SITE_URL','http://127.0.0.1:3002'),wait_until='networkidle');page.wait_for_timeout(2100);page.screenshot(path=str(out/'mobile-hero.png'))
  assert not errors,errors
  result={'media':'original compacto 1920x1080 H.264, 10.04s','playback':'passed','crossfade':'passed','single_video_after_fade':'passed','pause_resume':'passed','reduced_motion_and_poster':'passed','offscreen_pause':'passed','javascript_errors':errors}
  (out/'video-report.json').write_text(json.dumps(result,indent=2));print(json.dumps(result,indent=2));b.close()

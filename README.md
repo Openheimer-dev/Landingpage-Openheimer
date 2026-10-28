@@ -32,8 +32,9 @@ Em serviços compatíveis com Next.js, como Vercel, use `npm run build` como com
 
 ## Documentação
 
+- [Atualização V2](docs/V2.md)
 - [Implementação e decisões](docs/IMPLEMENTACAO.md)
 - [Testes e resultados](docs/VALIDACAO.md)
 - [Identidade visual](docs/IDENTIDADE.md)
 
-Preços sob consulta. Certificados e depoimentos aguardam dados reais. O portfólio usa prévias conceituais identificadas; os links candidatos aguardam verificação externa. O kit antigo foi substituído por esta aplicação e permanece recuperável no histórico Git.
+Preços sob consulta. Certificados e depoimentos aguardam dados reais. O portfólio destaca somente o GStudy, com captura e vídeo reais fornecidos pelo titular. A prévia local funciona sem depender de iframe. O kit antigo foi substituído por esta aplicação e permanece recuperável no histórico Git.

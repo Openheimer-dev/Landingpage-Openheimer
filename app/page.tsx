@@ -1,5 +1,11 @@
 import Image from "next/image";
 import {
+  LiquidGlassCard,
+  GlassPanel,
+  AmbientBackground,
+} from "@/components/glass";
+import { ProjectPreview } from "@/components/project-preview";
+import {
   ArrowUpRight,
   ArrowRight,
   Code2,
@@ -21,7 +27,6 @@ import { Logo, ContactButton, SectionHeading } from "@/components/ui";
 import { navigation } from "@/lib/site-config";
 import {
   services,
-  projects,
   certificates,
   processSteps,
   differentials,
@@ -41,6 +46,7 @@ export default function Home() {
       <main id="conteudo">
         <section id="inicio" className="hero">
           <HeroVideo />
+          <div className="hero-transition" aria-hidden="true" />
           <div className="hero-content container">
             <div className="hero-intro">
               <span className="availability-dot" />{" "}
@@ -101,9 +107,9 @@ export default function Home() {
               transformar visitantes em oportunidades.
             </p>
             <p>
-              Na Openheimer, criatividade, estratégia e tecnologia se encontram
-              para desenvolver experiências digitais que fazem sentido para sua
-              marca e para quem interage com ela.
+              No meu trabalho, criatividade, estratégia e tecnologia se
+              encontram para desenvolver experiências digitais que fazem sentido
+              para sua marca e para quem interage com ela.
             </p>
             <p>
               Cada detalhe é pensado para oferecer estética, funcionalidade e
@@ -114,7 +120,8 @@ export default function Home() {
             </a>
           </div>
         </section>
-        <section id="servicos" className="services section">
+        <section id="servicos" className="services section atmospheric">
+          <AmbientBackground />
           <div className="container">
             <SectionHeading
               eyebrow="O QUE POSSO FAZER POR VOCÊ"
@@ -125,7 +132,7 @@ export default function Home() {
               {services.map((service, i) => {
                 const Icon = icons[i];
                 return (
-                  <article
+                  <LiquidGlassCard
                     className="service-card"
                     key={service.title}
                     data-reveal
@@ -139,18 +146,18 @@ export default function Home() {
                     <ContactButton message={service.message} outline>
                       {service.cta}
                     </ContactButton>
-                  </article>
+                  </LiquidGlassCard>
                 );
               })}
             </div>
           </div>
         </section>
-        <section id="projetos" className="portfolio section container">
+        <section id="portfolio" className="portfolio section container">
           <div className="heading-row">
             <SectionHeading
               eyebrow="PROJETOS SELECIONADOS"
-              title="Ideias transformadas em experiências."
-              description="Uma seleção de projetos que exploram criatividade, funcionalidade e diferentes possibilidades do universo digital."
+              title="Uma ideia. Novas possibilidades."
+              description="GStudy: design e tecnologia a serviço de uma experiência de aprendizagem mais envolvente."
             />
             <span className="editorial-note">
               Design com intenção.
@@ -158,102 +165,7 @@ export default function Home() {
               Experiências com identidade.
             </span>
           </div>
-          <div className="project-grid">
-            {projects.map((project, i) => (
-              <article
-                key={project.name}
-                className={`project-card project-${project.theme} ${i === 0 ? "project-featured" : ""}`}
-                data-reveal
-              >
-                <a
-                  className="project-visual"
-                  href={project.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`Visitar ${project.name} (nova aba)`}
-                >
-                  {project.image ? (
-                    <Image
-                      src={project.image}
-                      alt={`Site ${project.name}`}
-                      fill
-                      sizes="(max-width: 768px) 100vw, 60vw"
-                    />
-                  ) : (
-                    <div className="project-concept">
-                      <div className="concept-top">
-                        <span>{project.name}</span>
-                        <span>↗</span>
-                      </div>
-                      <div className="concept-body">
-                        <span className="concept-tag">
-                          {i === 0
-                            ? "CONHECIMENTO EM MOVIMENTO"
-                            : i === 1
-                              ? "TEMPO PARA O QUE IMPORTA"
-                              : "UMA NOVA PERSPECTIVA"}
-                        </span>
-                        <span className="concept-title">
-                          {i === 0 ? (
-                            <>
-                              Aprender.
-                              <br />
-                              No seu ritmo.
-                            </>
-                          ) : i === 1 ? (
-                            <>
-                              Seu estilo.
-                              <br />
-                              Seu momento.
-                            </>
-                          ) : (
-                            <>
-                              Sua ideia,
-                              <br />
-                              bem apresentada.
-                            </>
-                          )}
-                        </span>
-                        <div className="concept-bottom">
-                          <span>
-                            {i === 0
-                              ? "Estudo, com propósito."
-                              : i === 1
-                                ? "Organize o seu dia."
-                                : "Design que aproxima."}
-                          </span>
-                          <span className="concept-disc">
-                            <ArrowUpRight />
-                          </span>
-                        </div>
-                      </div>
-                      <span className="concept-caption">
-                        Visual conceitual • não é uma captura do projeto
-                      </span>
-                    </div>
-                  )}
-                  <span className="project-open">
-                    <ArrowUpRight size={22} />
-                  </span>
-                </a>
-                <div className="project-caption">
-                  <div>
-                    <p className="eyebrow">{project.category}</p>
-                    <h3>{project.name}</h3>
-                  </div>
-                  <a
-                    href={project.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`Ver projeto ${project.name}`}
-                  >
-                    <ArrowUpRight />
-                  </a>
-                </div>
-                <p className="project-description">{project.description}</p>
-              </article>
-            ))}
-          </div>
+          <ProjectPreview />
         </section>
         <section id="certificados" className="certificates section container">
           <div>
@@ -263,7 +175,7 @@ export default function Home() {
               description="O desenvolvimento de boas experiências digitais começa com conhecimento, prática e aprimoramento contínuo."
             />
           </div>
-          <div className="certificate-state" data-reveal>
+          <GlassPanel className="certificate-state" data-reveal>
             {certificates.length ? (
               certificates.map((c) => (
                 <article key={c.id}>
@@ -300,7 +212,7 @@ export default function Home() {
                 <p>Novas formações e certificações serão apresentadas aqui.</p>
               </>
             )}
-          </div>
+          </GlassPanel>
         </section>
         <section id="processo" className="process section dark">
           <div className="container">
@@ -339,7 +251,8 @@ export default function Home() {
             ))}
           </div>
         </section>
-        <section id="planos" className="pricing section">
+        <section id="planos" className="pricing section atmospheric">
+          <AmbientBackground />
           <div className="container">
             <SectionHeading
               eyebrow="INVESTIMENTO DIGITAL"
@@ -348,7 +261,7 @@ export default function Home() {
             />
             <div className="plans-grid">
               {plans.map((plan, i) => (
-                <article
+                <LiquidGlassCard
                   className={`plan ${i === 1 ? "plan-featured" : ""}`}
                   key={plan.name}
                   data-reveal
@@ -384,7 +297,7 @@ export default function Home() {
                   >
                     {plan.cta}
                   </ContactButton>
-                </article>
+                </LiquidGlassCard>
               ))}
             </div>
             <p className="pricing-note">
@@ -443,11 +356,11 @@ export default function Home() {
               <Logo light symbol />
               <p>
                 Seja para criar um site do zero, renovar sua presença digital ou
-                melhorar a experiência dos seus usuários, a Openheimer
-                transforma ideias em experiências digitais feitas para evoluir.
+                melhorar a experiência dos seus usuários, eu transformo ideias
+                em experiências digitais feitas para evoluir.
               </p>
               <ContactButton>Vamos conversar?</ContactButton>
-              <a className="text-link" href="#projetos">
+              <a className="text-link" href="#portfolio">
                 Explorar projetos <ArrowUpRight size={18} />
               </a>
               <span className="microcopy">
@@ -483,7 +396,9 @@ export default function Home() {
             </a>
           </div>
           <div className="footer-bottom">
-            <span>© 2026 Openheimer. Todos os direitos reservados.</span>
+            <span>
+              © 2026 Miguel de Cassio Openheimer. Todos os direitos reservados.
+            </span>
             <span>
               Projetado com propósito. Desenvolvido com atenção aos detalhes.
             </span>
