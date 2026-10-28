@@ -1,13 +1,16 @@
 export const durations = [1, 2, 3] as const;
 export type Duration = (typeof durations)[number];
 export type PlanId = "essencial" | "plus" | "premium";
-export const planPrices: Record<PlanId, Record<Duration, number>> = {
+export const planPrices: Record<
+  Exclude<PlanId, "premium">,
+  Record<Duration, number>
+> = {
   essencial: { 1: 680, 2: 990, 3: 1290 },
   plus: { 1: 850, 2: 1290, 3: 1690 },
-  premium: { 1: 1278.88, 2: 1758.76, 3: 2238.64 },
 };
 export const premiumBilling = {
   setup: 799,
+  freeMonths: 1,
   monthly: { 1: 39.99, 2: 39.99, 3: 39.99 },
 } as const;
 export const formatPrice = (value: number) =>
@@ -43,7 +46,6 @@ export const commercialPlans: CommercialPlan[] = [
   {
     id: "plus",
     name: "Plus",
-    popular: true,
     description:
       "Mais funcionalidades para destacar sua empresa e conquistar clientes.",
     cta: "Escolher Plus",
@@ -60,6 +62,7 @@ export const commercialPlans: CommercialPlan[] = [
   },
   {
     id: "premium",
+    popular: true,
     name: "Premium SaaS",
     description:
       "Um site completo com sistema inteligente para administrar seu negócio.",
@@ -85,7 +88,7 @@ export const pricingConditions = [
   "Domínio, hospedagem e manutenção estão incluídos durante o período contratado.",
   "O desenvolvimento é realizado conforme as funcionalidades e os limites de cada plano.",
   "Funcionalidades adicionais e grandes modificações podem ter custos extras.",
-  "O Premium SaaS possui pagamento recorrente.",
+  "O Premium SaaS possui implantação única de R$ 799 e mensalidade de R$ 39,99, com o primeiro mês grátis. A cobrança mensal começa no segundo mês.",
   "As funcionalidades do SaaS dependem da disponibilidade e da compatibilidade do sistema com o tipo de negócio.",
   "Os valores são promocionais de lançamento e estão sujeitos às condições do contrato.",
 ];

@@ -67,8 +67,42 @@ export type Certificate = {
   date?: string;
   image?: string;
   verificationUrl?: string;
+  pdf?: string;
+  portrait?: boolean;
 };
-export const certificates: Certificate[] = [];
+export const certificates: Certificate[] = [
+  {
+    id: "front-end",
+    title: "Bibliotecas de desenvolvimento front-end V8",
+    issuer: "freeCodeCamp",
+    date: "2026-10-23",
+    image: "/certificates/front-end.webp",
+    pdf: "/certificates/front-end.pdf",
+    verificationUrl:
+      "https://www.freecodecamp.org/certification/fcc-0369815e-8b8c-4ed5-b7dc-e3259f85f041/front-end-development-libraries",
+  },
+  {
+    id: "claude-101",
+    title: "Claude 101",
+    issuer: "Claude Academy",
+    date: "2026-10-23",
+    image: "/certificates/claude-101.webp",
+    pdf: "/certificates/claude-101.pdf",
+    verificationUrl:
+      "https://academy.claude.com/verify/909cd5c2041b4f79525dd6bc90919deb",
+  },
+  {
+    id: "web-design",
+    title: "Legacy Responsive Web Design V8",
+    issuer: "freeCodeCamp",
+    date: "2026-10-23",
+    image: "/certificates/web-design.webp",
+    pdf: "/certificates/web-design.pdf",
+    portrait: true,
+    verificationUrl:
+      "https://www.freecodecamp.org/certification/fcc-0369815e-8b8c-4ed5-b7dc-e3259f85f041/responsive-web-design",
+  },
+];
 export type Testimonial = {
   id: string;
   quote: string;

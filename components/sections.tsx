@@ -1,7 +1,7 @@
+import { CertificateGallery } from "./certificate-gallery";
 import Link from "next/link";
-import Image from "next/image";
 import { Pricing } from "./pricing";
-import { LiquidGlassCard, GlassPanel, AmbientBackground } from "./glass";
+import { LiquidGlassCard, AmbientBackground } from "./glass";
 import { ProjectPreview } from "./project-preview";
 import {
   ArrowUpRight,
@@ -16,7 +16,6 @@ import { FAQ } from "./experience";
 import { Logo, ContactButton, SectionHeading } from "./ui";
 import {
   services,
-  certificates,
   processSteps,
   differentials,
   testimonials,
@@ -125,44 +124,7 @@ export function CertificatesSection() {
           description="O desenvolvimento de boas experiências digitais começa com conhecimento, prática e aprimoramento contínuo."
         />
       </div>
-      <GlassPanel variant="static" className="certificate-state" data-reveal>
-        {certificates.length ? (
-          certificates.map((c) => (
-            <article key={c.id}>
-              <h3>{c.title}</h3>
-              <p>
-                {c.issuer} {c.date}
-              </p>
-              {c.image && (
-                <Image
-                  src={c.image}
-                  alt={`Certificado ${c.title}`}
-                  width={480}
-                  height={330}
-                />
-              )}
-              {c.verificationUrl && (
-                <Link
-                  className="text-link"
-                  href={c.verificationUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Ver certificado <ArrowUpRight size={18} />
-                </Link>
-              )}
-            </article>
-          ))
-        ) : (
-          <>
-            <div className="orbital-mark" aria-hidden="true">
-              <Logo symbol />
-            </div>
-            <h3>Em constante evolução.</h3>
-            <p>Novas formações e certificações serão apresentadas aqui.</p>
-          </>
-        )}
-      </GlassPanel>
+      <CertificateGallery />
     </section>
   );
 }

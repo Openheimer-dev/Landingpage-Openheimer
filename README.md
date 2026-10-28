@@ -36,6 +36,8 @@ Em serviços compatíveis com Next.js, como Vercel, use `npm run build` como com
 
 ## Documentação
 
+- [Certificados reais e condição comercial atual do Premium](docs/CERTIFICADOS-E-PREMIUM.md)
+
 - [Correção pessoal: relatório de requisitos, testes e limitações](docs/CORRECAO-PESSOAL.md)
 
 - [Conferência completa do V2 e preços](docs/V2-COMPLETO.md)
@@ -44,4 +46,4 @@ Em serviços compatíveis com Next.js, como Vercel, use `npm run build` como com
 - [Testes e resultados](docs/VALIDACAO.md)
 - [Identidade visual](docs/IDENTIDADE.md)
 
-Preços oficiais em `lib/pricing.ts`, com seletor de 1, 2 e 3 anos e composição transparente do Premium SaaS. Certificados e depoimentos aguardam dados reais. O portfólio destaca somente o GStudy, com captura e vídeo reais fornecidos pelo titular. A prévia local funciona sem depender de iframe. O kit antigo foi substituído por esta aplicação e permanece recuperável no histórico Git.
+Preços oficiais em `lib/pricing.ts`, com seletor de 1, 2 e 3 anos. Premium SaaS em destaque: R$ 799 de implantação + R$ 39,99/mês, primeiro mês grátis, sem total acumulado. Três certificados reais em public/certificates, com ampliação e documentos originais. Depoimentos aguardam dados reais. O portfólio destaca somente o GStudy, com captura e vídeo reais fornecidos pelo titular. A prévia local funciona sem depender de iframe. O kit antigo foi substituído por esta aplicação e permanece recuperável no histórico Git.

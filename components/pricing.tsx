@@ -66,7 +66,7 @@ export function Pricing() {
                 )}
               </span>
               {plan.popular && (
-                <span className="popular-label">Mais Popular</span>
+                <span className="popular-label">Plano em destaque</span>
               )}
             </div>
             <div className="plan-name">
@@ -117,17 +117,11 @@ export function Pricing() {
               </div>
               <p className="billing-composition">
                 {plan.id === "premium"
-                  ? `${formatPrice(premiumBilling.setup)} de implantação + ${duration * 12} × ${formatPrice(premiumBilling.monthly[duration])}`
+                  ? "Implantação única de R$ 799. Mensalidade de R$ 39,99 a partir do segundo mês."
                   : "Domínio, hospedagem e manutenção incluídos."}
               </p>
               {plan.id === "premium" && (
-                <span
-                  className="recurring-label"
-                  data-total={planPrices.premium[duration]}
-                >
-                  Total durante o prazo contratado:{" "}
-                  {formatPrice(planPrices.premium[duration])}
-                </span>
+                <span className="free-month-badge">Primeiro mês grátis</span>
               )}
             </div>
             <ul>

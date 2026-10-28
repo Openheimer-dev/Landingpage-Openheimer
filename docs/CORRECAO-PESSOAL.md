@@ -1,3 +1,5 @@
+> Atualização posterior: certificados reais e Premium sem totais, com primeiro mês grátis. Consulte [CERTIFICADOS-E-PREMIUM.md](CERTIFICADOS-E-PREMIUM.md).
+
 # Correção: portfólio pessoal com páginas reais
 
 Este relatório substitui as definições comerciais anteriores dos documentos V2. O site pertence a Miguel de Cassio Openheimer, profissional independente. Os SVGs oficiais, fonte Manrope, cores e favicon claro foram preservados.
