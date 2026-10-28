@@ -2578,3 +2578,69 @@ html {
     gap: 10px 22px;
   }
 }
+/* Edge-to-edge document artwork; the original PDFs are kept untouched. */
+.certificate-artwork {
+  position: relative;
+  aspect-ratio: var(--art-ratio, 1.5);
+  overflow: hidden;
+  background: #fff;
+}
+.certificate-artwork img {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 100%;
+  height: auto;
+  max-width: none;
+  object-fit: initial !important;
+  transform: translateY(var(--art-top, 0%));
+}
+.artwork-front-end {
+  --art-ratio: 1.51;
+  --art-top: -3.2%;
+}
+.artwork-claude-101 {
+  --art-ratio: 1.466;
+  --art-top: 0%;
+}
+.artwork-web-design {
+  --art-ratio: 1.64;
+  --art-top: -28.55%;
+}
+.certificate-large {
+  border: 0;
+}
+.certificate-dialog::backdrop,
+.project-dialog::backdrop,
+.saas-popover::backdrop {
+  transition: opacity 0.25s ease;
+  opacity: 1;
+}
+.certificate-dialog[data-closing]::backdrop,
+.project-dialog[data-closing]::backdrop,
+.saas-popover[data-closing]::backdrop {
+  opacity: 0;
+}
+@starting-style {
+  .certificate-dialog[open]::backdrop,
+  .project-dialog[open]::backdrop,
+  .saas-popover:popover-open::backdrop {
+    opacity: 0;
+  }
+}
+.certificate-open .certificate-zoom {
+  transition:
+    scale 0.18s ease,
+    background 0.18s ease;
+}
+.certificate-open:hover .certificate-zoom {
+  scale: 1.08;
+}
+.certificate-open:active .certificate-zoom {
+  scale: 0.96;
+}
+@media (prefers-reduced-motion: reduce) {
+  .certificate-open .certificate-zoom {
+    scale: 1 !important;
+  }
+}
+.saas-popover::backdrop{pointer-events:none}

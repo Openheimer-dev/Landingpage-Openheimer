@@ -23,8 +23,8 @@ with sync_playwright() as p:
    for card,name in zip(page.locator('.plan').all(),['Essencial','Plus','Premium SaaS']):
     msg=parse_qs(urlparse(card.locator('a[href^="https://wa.me/"]').get_attribute('href')).query)['text'][0];assert name in msg and f'{year} '+('ano' if year==1 else 'anos') in msg and 'da Openheimer' not in msg
    height=page.locator('.plan').evaluate_all('(els)=>els.map(e=>Math.round(e.getBoundingClientRect().height))');baseline=baseline or height;assert height==baseline,(width,baseline,height)
-  info=page.get_by_role('button',name='O que é SaaS?',exact=True);info.click();assert page.locator('#saas-explanation').evaluate('(e)=>e.matches(":popover-open")');page.keyboard.press('Escape');assert not page.locator('#saas-explanation').evaluate('(e)=>e.matches(":popover-open")')
-  info.focus();page.keyboard.press('Enter');assert page.locator('#saas-explanation').evaluate('(e)=>e.matches(":popover-open")');page.get_by_role('button',name='Fechar explicação').click();info.click();page.mouse.click(5,300);assert not page.locator('#saas-explanation').evaluate('(e)=>e.matches(":popover-open")')
+  info=page.get_by_role('button',name='O que é SaaS?',exact=True);info.click();assert page.locator('#saas-explanation').evaluate('(e)=>e.matches(":popover-open")');page.keyboard.press('Escape');page.wait_for_function('!document.querySelector("#saas-explanation").matches(":popover-open")')
+  info.focus();page.keyboard.press('Enter');assert page.locator('#saas-explanation').evaluate('(e)=>e.matches(":popover-open")');page.get_by_role('button',name='Fechar explicação').click();info.click();page.mouse.click(5,300);page.wait_for_function('!document.querySelector("#saas-explanation").matches(":popover-open")')
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
   if width in [375,1440]:page.locator('.price-block').first.scroll_into_view_if_needed();page.screenshot(path=str(out/f'prices-{width}.png'))
   print(f'{width}px: prices, recurring billing, popover and stable layout passed',flush=True)

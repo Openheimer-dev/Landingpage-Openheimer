@@ -4,15 +4,21 @@ import Image from "next/image";
 import { X, ArrowUpRight, Monitor, Smartphone } from "lucide-react";
 import { GlassButton, GlassPanel } from "./glass";
 import { projects } from "@/lib/content";
+import { useOverlayMotion } from "./use-overlay-motion";
 export function ProjectPreview() {
   const project = projects[0];
   const dialog = useRef<HTMLDialogElement>(null);
   const recording = useRef<HTMLVideoElement>(null);
   const trigger = useRef<HTMLAnchorElement>(null);
+  const { reveal, dismiss } = useOverlayMotion(dialog);
+  const close = () => dismiss(() => dialog.current?.close());
   const [mobile, setMobile] = useState(false);
   const [open, setOpen] = useState(false);
   const timeout = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
+  useEffect(() => {
+    if (open) reveal(trigger.current);
+  }, [open, reveal]);
   useEffect(() => {
     if (!open) return;
     const previous = document.body.style.overflow;
@@ -103,6 +109,10 @@ export function ProjectPreview() {
         ref={dialog}
         className="project-dialog"
         data-lenis-prevent=""
+        onCancel={(e) => {
+          e.preventDefault();
+          close();
+        }}
         onClose={() => {
           recording.current?.pause();
           setOpen(false);
@@ -110,7 +120,7 @@ export function ProjectPreview() {
           trigger.current?.focus();
         }}
         onClick={(e) => {
-          if (e.target === dialog.current) dialog.current.close();
+          if (e.target === dialog.current) close();
         }}
       >
         <div className="dialog-content">
@@ -137,10 +147,7 @@ export function ProjectPreview() {
                   </button>
                 </>
               )}
-              <button
-                aria-label="Fechar prévia"
-                onClick={() => dialog.current?.close()}
-              >
+              <button aria-label="Fechar prévia" onClick={close}>
                 <X size={22} />
               </button>
             </div>

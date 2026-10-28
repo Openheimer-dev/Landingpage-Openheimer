@@ -36,6 +36,8 @@ Em serviços compatíveis com Next.js, como Vercel, use `npm run build` como com
 
 ## Documentação
 
+- [Enquadramento e animações dos certificados e popovers](docs/MOTION-OVERLAYS.md)
+
 - [Certificados reais e condição comercial atual do Premium](docs/CERTIFICADOS-E-PREMIUM.md)
 
 - [Correção pessoal: relatório de requisitos, testes e limitações](docs/CORRECAO-PESSOAL.md)

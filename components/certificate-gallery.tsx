@@ -4,6 +4,7 @@ import Image from "next/image";
 import { X, CheckCircle2, ArrowUpRight, ZoomIn, Download } from "lucide-react";
 import { certificates, type Certificate } from "@/lib/content";
 import { LiquidGlassCard } from "./glass";
+import { useOverlayMotion } from "./use-overlay-motion";
 const formatDate = (date: string) =>
   new Intl.DateTimeFormat("pt-BR", {
     timeZone: "UTC",
@@ -15,15 +16,18 @@ export function CertificateGallery() {
   const [selected, setSelected] = useState<Certificate | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement | null>(null);
+  const { reveal, dismiss } = useOverlayMotion(dialog);
+  const close = () => dismiss(() => dialog.current?.close());
   useEffect(() => {
     if (!selected) return;
     dialog.current?.showModal();
+    reveal(trigger.current);
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
       document.body.style.overflow = prev;
     };
-  }, [selected]);
+  }, [selected, reveal]);
   const badge = (
     <span
       className="certificate-valid"
@@ -52,7 +56,7 @@ export function CertificateGallery() {
               className="certificate-open"
             >
               <div
-                className={`certificate-thumb ${c.portrait ? "portrait-document" : ""}`}
+                className={`certificate-thumb certificate-artwork artwork-${c.id}`}
               >
                 {c.image && (
                   <Image
@@ -83,12 +87,16 @@ export function CertificateGallery() {
         className="certificate-dialog"
         aria-labelledby="certificate-title"
         data-lenis-prevent=""
+        onCancel={(e) => {
+          e.preventDefault();
+          close();
+        }}
         onClose={() => {
           setSelected(null);
           trigger.current?.focus();
         }}
         onClick={(e) => {
-          if (e.target === dialog.current) dialog.current.close();
+          if (e.target === dialog.current) close();
         }}
       >
         {selected && (
@@ -101,13 +109,13 @@ export function CertificateGallery() {
               <button
                 type="button"
                 aria-label="Fechar certificado"
-                onClick={() => dialog.current?.close()}
+                onClick={close}
               >
                 <X size={22} />
               </button>
             </div>
             <div
-              className={`certificate-large ${selected.portrait ? "portrait-document" : ""}`}
+              className={`certificate-large certificate-artwork artwork-${selected.id}`}
             >
               {selected.image && (
                 <Image
