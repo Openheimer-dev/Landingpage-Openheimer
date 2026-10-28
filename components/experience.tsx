@@ -1,0 +1,342 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import Lenis from "lenis";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { Menu, X, ArrowDown, Pause, Play, Plus } from "lucide-react";
+import { navigation, mediaConfig } from "@/lib/site-config";
+import { faqs } from "@/lib/content";
+import { Logo, ContactButton } from "./ui";
+gsap.registerPlugin(ScrollTrigger);
+export function MotionSystem() {
+  useEffect(() => {
+    const mm = gsap.matchMedia();
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      const timeline = gsap.timeline({ defaults: { ease: "power3.out" } });
+      timeline
+        .from(".hero-line > span", {
+          yPercent: 110,
+          duration: 1.15,
+          stagger: 0.12,
+        })
+        .from(".hero-intro", { autoAlpha: 0, y: 18, duration: 0.7 }, 0.5)
+        .from(
+          ".hero-actions > *",
+          { autoAlpha: 0, y: 14, stagger: 0.1, duration: 0.6 },
+          0.8,
+        )
+        .from(
+          ".navbar .nav-inner",
+          { autoAlpha: 0, y: -10, duration: 0.65 },
+          0.25,
+        );
+      gsap.utils
+        .toArray<HTMLElement>("[data-reveal]")
+        .forEach((el) =>
+          gsap.from(el, {
+            y: 28,
+            opacity: 0,
+            duration: 0.8,
+            scrollTrigger: { trigger: el, start: "top 94%", once: true },
+          }),
+        );
+      gsap.fromTo(
+        ".process-progress",
+        { scaleX: 0 },
+        {
+          scaleX: 1,
+          ease: "none",
+          scrollTrigger: {
+            trigger: ".process",
+            start: "top 65%",
+            end: "bottom 70%",
+            scrub: 0.5,
+          },
+        },
+      );
+      const lenis = new Lenis({
+        duration: 1.05,
+        smoothWheel: true,
+        syncTouch: false,
+        anchors: true,
+      });
+      lenis.on("scroll", ScrollTrigger.update);
+      const tick = (time: number) => lenis.raf(time * 1000);
+      gsap.ticker.add(tick);
+      return () => {
+        gsap.ticker.remove(tick);
+        lenis.destroy();
+      };
+    });
+    return () => mm.revert();
+  }, []);
+  return null;
+}
+export function Navbar() {
+  const [open, setOpen] = useState(false);
+  const [solid, setSolid] = useState(false);
+  const panel = useRef<HTMLDivElement>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const hero = document.getElementById("inicio");
+    if (!hero) return;
+    const io = new IntersectionObserver(([e]) => setSolid(!e.isIntersecting), {
+      rootMargin: "-85px 0px 0px 0px",
+    });
+    io.observe(hero);
+    return () => io.disconnect();
+  }, []);
+  useEffect(() => {
+    if (!open) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const first = panel.current?.querySelector<HTMLElement>("a");
+    first?.focus();
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+        toggle.current?.focus();
+      }
+      if (e.key === "Tab") {
+        const items = [
+          toggle.current,
+          ...Array.from(
+            panel.current?.querySelectorAll<HTMLElement>("a,button") || [],
+          ),
+        ].filter(Boolean) as HTMLElement[];
+        const i = items.indexOf(document.activeElement as HTMLElement);
+        if (e.shiftKey && i === 0) {
+          e.preventDefault();
+          items.at(-1)?.focus();
+        } else if (!e.shiftKey && i === items.length - 1) {
+          e.preventDefault();
+          items[0].focus();
+        }
+      }
+    };
+    document.addEventListener("keydown", key);
+    const resize = () => {
+      if (window.innerWidth > 1080) setOpen(false);
+    };
+    window.addEventListener("resize", resize);
+    return () => {
+      document.body.style.overflow = previous;
+      document.removeEventListener("keydown", key);
+      window.removeEventListener("resize", resize);
+    };
+  }, [open]);
+  return (
+    <header className={`navbar ${solid || open ? "navbar-solid" : ""}`}>
+      <div className="nav-inner">
+        <a
+          href="#inicio"
+          aria-label="Openheimer — início"
+          onClick={() => setOpen(false)}
+        >
+          <Logo light={!solid && !open} />
+        </a>
+        <nav className="desktop-nav" aria-label="Navegação principal">
+          {navigation.map(([label, id]) => (
+            <a key={id} href={`#${id}`}>
+              {label}
+            </a>
+          ))}
+        </nav>
+        <div className="desktop-cta">
+          <ContactButton />
+        </div>
+        <button
+          ref={toggle}
+          className="menu-toggle"
+          aria-expanded={open}
+          aria-controls="mobile-menu"
+          aria-label={open ? "Fechar menu" : "Abrir menu"}
+          onClick={() => setOpen(!open)}
+        >
+          {open ? <X /> : <Menu />}
+        </button>
+      </div>
+      {open && (
+        <div className="mobile-menu" id="mobile-menu" ref={panel}>
+          <nav aria-label="Navegação mobile">
+            {navigation.map(([label, id]) => (
+              <a key={id} href={`#${id}`} onClick={() => setOpen(false)}>
+                {label}
+              </a>
+            ))}
+          </nav>
+          <ContactButton />
+        </div>
+      )}
+    </header>
+  );
+}
+export function HeroVideo() {
+  const refs = useRef<(HTMLVideoElement | null)[]>([]);
+  const [active, setActive] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [reduced, setReduced] = useState(true);
+  const [failed, setFailed] = useState(false);
+  const host = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const query = matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setReduced(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+  useEffect(() => {
+    const videos = refs.current.slice();
+    if (paused || reduced || failed) {
+      refs.current.forEach((v) => v?.pause());
+      return;
+    }
+    let visible = true;
+    let fading = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let current = active;
+    const play = () => {
+      if (visible && !document.hidden)
+        refs.current[current]?.play().catch(() => setPaused(true));
+      else refs.current.forEach((v) => v?.pause());
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      play();
+    });
+    if (host.current) observer.observe(host.current);
+    document.addEventListener("visibilitychange", play);
+    play();
+    const tick = setInterval(() => {
+      const v = refs.current[current];
+      if (
+        !v ||
+        fading ||
+        !visible ||
+        document.hidden ||
+        !Number.isFinite(v.duration) ||
+        v.duration <= 1
+      )
+        return;
+      if (v.duration - v.currentTime < 1.05) {
+        const next = 1 - current;
+        const nextVideo = refs.current[next];
+        if (!nextVideo) return;
+        fading = true;
+        nextVideo.currentTime = 0;
+        nextVideo
+          .play()
+          .then(() => {
+            setActive(next);
+            timer = setTimeout(() => {
+              v.pause();
+              v.currentTime = 0;
+              current = next;
+              fading = false;
+            }, 900);
+          })
+          .catch(() => {
+            v.currentTime = 0;
+            fading = false;
+          });
+      }
+    }, 120);
+    return () => {
+      clearInterval(tick);
+      clearTimeout(timer);
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", play);
+      videos.forEach((v) => v?.pause());
+    };
+    // Active video is owned by this loop; state only controls CSS crossfade.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [paused, reduced, failed]);
+  return (
+    <div className="hero-media" ref={host}>
+      <div
+        className="video-stack"
+        aria-hidden="true"
+        style={{ backgroundImage: `url("${mediaConfig.poster}")` }}
+      >
+        {[0, 1].map((i) => (
+          <video
+            key={i}
+            ref={(el) => {
+              refs.current[i] = el;
+            }}
+            className={i === active ? "is-active" : ""}
+            muted
+            playsInline
+            preload={i === 0 ? "metadata" : "none"}
+            poster={mediaConfig.poster}
+            onError={() => setFailed(true)}
+          >
+            <source src={mediaConfig.video} type="video/mp4" />
+          </video>
+        ))}
+      </div>
+      <div className="hero-overlay" />
+      {!reduced && !failed && (
+        <button
+          className="video-control"
+          aria-label={
+            paused ? "Reproduzir animação de fundo" : "Pausar animação de fundo"
+          }
+          onClick={() => setPaused(!paused)}
+        >
+          {paused ? <Play size={15} /> : <Pause size={15} />}
+        </button>
+      )}
+    </div>
+  );
+}
+export function ScrollHint() {
+  return (
+    <a className="scroll-hint" href="#sobre">
+      Explore a experiência <ArrowDown size={16} />
+    </a>
+  );
+}
+export function FAQ() {
+  const [open, setOpen] = useState<number | null>(null);
+  const reduced = useReducedMotion();
+  return (
+    <div className="faq-list">
+      {faqs.map(([q, a], i) => (
+        <div className={`faq-item ${open === i ? "is-open" : ""}`} key={q}>
+          <h3>
+            <button
+              onClick={() => setOpen(open === i ? null : i)}
+              aria-expanded={open === i}
+              aria-controls={`faq-answer-${i}`}
+              id={`faq-question-${i}`}
+            >
+              {q}
+              <Plus size={20} aria-hidden="true" />
+            </button>
+          </h3>
+          <AnimatePresence initial={false}>
+            {open === i && (
+              <motion.div
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: "auto", opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                transition={{
+                  duration: reduced ? 0 : 0.35,
+                  ease: [0.16, 1, 0.3, 1],
+                }}
+                className="faq-answer-motion"
+                id={`faq-answer-${i}`}
+                role="region"
+                aria-labelledby={`faq-question-${i}`}
+              >
+                <p>{a}</p>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      ))}
+    </div>
+  );
+}

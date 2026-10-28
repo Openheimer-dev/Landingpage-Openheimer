@@ -1,33 +1,39 @@
 # Openheimer — Ímpeto
 
-Identidade visual para criação de sites modernos. Símbolo Ímpeto, tipografia **Manrope Medium**, marinho **#14263D** e areia **#E8D8BE**.
+Site institucional para criação de sites, web design, UI/UX e manutenção. Identidade em marinho e areia, fonte Manrope local e Hero com vídeo original.
 
-![Logo Openheimer](png/openheimer-horizontal-marinho.png)
+## Executar
 
-## Baixar o kit
+Requer Node.js 22.
 
-[Baixar logo e mockups em ZIP](Openheimer-Logo-e-Mockups.zip?raw=true)
+```bash
+npm ci
+npm run dev
+```
 
-Para baixar todos os arquivos do repositório, use **Code → Download ZIP**. Para um arquivo individual, abra-o e use **Download raw file**.
+## Validar e publicar
 
-## Arquivos
+```bash
+npm run lint
+npm run typecheck
+npm run build
+npm run start
+```
 
-- SVGs na raiz: símbolo e assinaturas horizontal e vertical em marinho, areia, preto e branco.
-- `png/`: arquivos transparentes para uso digital.
-- `web/`: favicon e ícones para site.
-- `mockups/`: aplicações conceituais em site, proposta e apresentação de projeto (SVG e PNG).
-- `fonts/`: Manrope e licença SIL Open Font License.
-- [Guia de uso](LEIA-ME.md).
+Em serviços compatíveis com Next.js, como Vercel, use `npm run build` como comando de build. Nenhum backend ou segredo é necessário.
 
-## Aplicações
+## Conteúdo e contato
 
-### Site no computador e celular
-![Site](mockups/01-site-desktop-mobile.png)
+- `lib/site-config.ts`: WhatsApp, metadados e fontes de mídia.
+- `lib/content.ts`: serviços, projetos, certificados, planos e depoimentos.
+- `.env.example`: domínio público final para sitemap e overrides opcionais.
+- `public/brand/`: SVGs oficiais, Manrope e licença SIL OFL.
+- `public/media/`: MP4 compacto e poster local.
 
-### Proposta comercial
-![Proposta](mockups/02-proposta-comercial.png)
+## Documentação
 
-### Apresentação de projeto
-![Portfólio](mockups/03-case-portfolio.png)
+- [Implementação e decisões](docs/IMPLEMENTACAO.md)
+- [Testes e resultados](docs/VALIDACAO.md)
+- [Identidade visual](docs/IDENTIDADE.md)
 
-Os mockups são demonstrações visuais. Este repositório contém apenas o kit de identidade; o código anterior do site permanece recuperável pelo histórico Git.
+Preços sob consulta. Certificados e depoimentos aguardam dados reais. O portfólio usa prévias conceituais identificadas; os links candidatos aguardam verificação externa. O kit antigo foi substituído por esta aplicação e permanece recuperável no histórico Git.
