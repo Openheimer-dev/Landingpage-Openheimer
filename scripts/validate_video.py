@@ -24,7 +24,7 @@ with sync_playwright() as p:
  assert page.locator('video').evaluate_all('(vs)=>vs.every(v=>v.paused)')
  assert 'globe-poster.webp' in page.locator('.video-stack').evaluate('(v)=>getComputedStyle(v).backgroundImage')
  page.emulate_media(reduced_motion='no-preference');page.wait_for_timeout(300)
- page.locator('#servicos').scroll_into_view_if_needed();page.wait_for_function('document.querySelector("#inicio").getBoundingClientRect().bottom <= 0');page.wait_for_timeout(300)
+ page.locator('.home-paths').scroll_into_view_if_needed();page.wait_for_function('document.querySelector("#inicio").getBoundingClientRect().bottom <= 0');page.wait_for_timeout(300)
  assert page.locator('video').evaluate_all('(vs)=>vs.every(v=>v.paused)')
  page.set_viewport_size({'width':375,'height':850});page.goto(os.environ.get('SITE_URL','http://127.0.0.1:3002'),wait_until='networkidle');page.wait_for_timeout(2100);page.screenshot(path=str(out/'mobile-hero.png'))
  assert not errors,errors

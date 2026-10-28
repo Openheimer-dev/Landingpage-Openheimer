@@ -1,3 +1,5 @@
+import { Navbar, MotionSystem } from "@/components/experience";
+import { Footer } from "@/components/footer";
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { siteConfig } from "@/lib/site-config";
@@ -22,14 +24,27 @@ export const metadata: Metadata = {
     title: siteConfig.title,
     description: siteConfig.description,
   },
-  icons: { icon: [{ url: "/icon.svg", type: "image/svg+xml" }, { url: "/favicon.ico", sizes: "any" }] },
+  icons: {
+    icon: [
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/favicon.ico", sizes: "any" },
+    ],
+  },
 };
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="pt-BR" className={manrope.variable}>
-      <body>{children}</body>
+      <body>
+        <a className="skip-link" href="#conteudo">
+          Pular para conteúdo
+        </a>
+        <Navbar />
+        <MotionSystem />
+        <main id="conteudo">{children}</main>
+        <Footer />
+      </body>
     </html>
   );
 }

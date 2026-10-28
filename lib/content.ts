@@ -121,22 +121,22 @@ export const faqs = [
   ],
   [
     "Quanto tempo leva para desenvolver um site?",
-    "O prazo varia conforme a complexidade e o escopo. Após entender sua ideia, podemos definir um cronograma adequado.",
+    "O prazo varia conforme a complexidade e o escopo. Após entender sua ideia, defino com você um cronograma adequado.",
   ],
   [
     "Meu site vai funcionar no celular?",
-    "Sim. Os projetos são planejados para oferecer uma navegação consistente em computadores, tablets e smartphones.",
+    "Sim. Planejo cada projeto para oferecer uma navegação consistente em computadores, tablets e smartphones.",
   ],
   [
-    "Vocês também fazem manutenção de sites existentes?",
-    "Sim. A manutenção pode incluir atualizações, correções e melhorias, conforme as necessidades e a tecnologia do projeto.",
+    "Você também faz manutenção de sites existentes?",
+    "Sim. Ofereço manutenção que pode incluir atualizações, correções e melhorias, conforme as necessidades e a tecnologia do projeto.",
   ],
   [
     "Posso solicitar alterações durante o desenvolvimento?",
-    "Sim. As etapas de revisão e as alterações previstas serão definidas conforme o escopo combinado.",
+    "Sim. Defino com você as etapas de revisão e as alterações previstas, conforme o escopo combinado.",
   ],
   [
     "Como posso começar um projeto?",
-    "Basta entrar em contato pelo WhatsApp e compartilhar sua ideia. A partir disso, conversamos sobre objetivos, necessidades e próximos passos.",
+    "Basta entrar em contato pelo WhatsApp e compartilhar sua ideia. Depois, avalio seus objetivos e necessidades e proponho os próximos passos.",
   ],
 ];

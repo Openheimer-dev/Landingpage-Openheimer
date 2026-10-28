@@ -2063,4 +2063,302 @@ html {
     padding: 25px;
   }
 }
-@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){.real-project-shot{transition:transform .8s var(--ease-premium)}.project-browser:hover .real-project-shot{transform:scale(1.012)}}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .real-project-shot {
+    transition: transform 0.8s var(--ease-premium);
+  }
+  .project-browser:hover .real-project-shot {
+    transform: scale(1.012);
+  }
+}
+/* Real routes preserve native vertical navigation. */
+html {
+  scroll-behavior: auto;
+}
+.route-page {
+  position: relative;
+  min-height: 75vh;
+  background: var(--sand);
+}
+.route-page > .ambient-background {
+  z-index: 0;
+}
+.route-page > section,
+.route-page > header,
+.route-page > aside {
+  position: relative;
+  z-index: 1;
+}
+.page-intro {
+  padding-top: 170px;
+  padding-bottom: 20px;
+}
+.page-intro h1 {
+  font-size: clamp(40px, 5.8vw, 86px);
+  max-width: 1100px;
+  line-height: 1.12;
+  margin-top: 25px;
+}
+.page-intro .eyebrow {
+  font-size: 10px;
+}
+.route-page > section:first-of-type {
+  padding-top: 60px;
+}
+.route-page .contact {
+  border-radius: 25px 25px 0 0;
+}
+.page-cta {
+  padding-block: 60px 85px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 30px;
+  position: relative;
+}
+.page-cta h2 {
+  font-size: clamp(26px, 3vw, 43px);
+  max-width: 650px;
+}
+.page-cta .button {
+  flex-shrink: 0;
+}
+.home-paths h2 {
+  max-width: 800px;
+}
+.home-links {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  margin-top: 45px;
+}
+.home-links > .liquid-glass {
+  padding: 32px;
+}
+.home-links h3 {
+  font-size: 25px;
+  letter-spacing: -0.04em;
+}
+.home-links p {
+  font-size: 13px;
+  min-height: 65px;
+  margin: 18px 0;
+}
+.navbar a[aria-current="page"]:after {
+  transform: scaleX(1);
+}
+.hero h1 {
+  transform-origin: left center;
+}
+.plan-name {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 38px;
+}
+.saas-info-toggle {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+}
+.saas-info-toggle:hover {
+  background: #14263d10;
+}
+.saas-popover {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(470px, calc(100vw - 36px));
+  max-height: 75dvh;
+  overflow: auto;
+  border: 1px solid #e8d8be80;
+  border-radius: 22px;
+  padding: 25px;
+  background: var(--navy);
+  color: var(--sand);
+  box-shadow: 0 20px 70px #14263d44;
+}
+.saas-popover::backdrop {
+  background: #14263d25;
+}
+.saas-popover-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 18px;
+}
+.saas-popover-heading h4 {
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: -0.035em;
+}
+.saas-popover-heading button {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  border: 1px solid #e8d8be50;
+  border-radius: 50%;
+}
+.saas-popover p {
+  font-size: 13px;
+  line-height: 1.9;
+}
+.price-block .plan-price > .monthly-price {
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.4;
+}
+.monthly-price small {
+  font-size: 13px;
+  letter-spacing: 0;
+  margin-left: 4px;
+}
+.plan .price-block {
+  min-height: 220px;
+}
+.plan-price strong {
+  font-size: clamp(25px, 2.6vw, 40px);
+}
+.plan-price {
+  min-height: 132px !important;
+}
+.liquid-glass:before {
+  background: radial-gradient(
+    450px circle at var(--mouse-x, 50%) var(--mouse-y, 0px),
+    #ffffff50,
+    transparent 60%
+  );
+}
+.glass-static:hover {
+  rotate: none !important;
+  translate: none !important;
+}
+.glass-static:before {
+  display: none;
+}
+.glass-dark {
+  background: rgba(20, 38, 61, 0.94);
+  color: var(--sand);
+  border-color: #e8d8be45;
+}
+.glass-light {
+  background: rgba(240, 229, 211, 0.8);
+}
+.route-page .about:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 30% 60%, #ffffff28, transparent 60%);
+}
+.route-page .portfolio {
+  background: radial-gradient(ellipse at 80% 30%, #14263d08, transparent 65%);
+}
+.route-page .contact {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+}
+.route-page .contact:before {
+  content: "";
+  position: absolute;
+  width: 80%;
+  height: 100%;
+  inset: 0 -20% auto auto;
+  background: radial-gradient(ellipse, #8ba3b421, transparent 65%);
+  pointer-events: none;
+  z-index: -1;
+}
+.page-intro {
+  animation: route-entrance 0.35s var(--ease-premium) both;
+}
+@keyframes route-entrance {
+  from {
+    opacity: 0.65;
+    translate: 0 8px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@media (max-width: 768px) {
+  .page-intro {
+    padding-top: 140px;
+  }
+  .page-intro h1 {
+    font-size: clamp(38px, 8vw, 60px);
+  }
+  .page-cta {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .home-links {
+    grid-template-columns: 1fr;
+  }
+  .home-links p {
+    min-height: auto;
+  }
+  .plan-price strong {
+    font-size: 34px;
+  }
+  .route-page > section:first-of-type {
+    padding-top: 45px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-intro {
+    animation: none;
+  }
+  .hero h1 {
+    transform: none !important;
+    opacity: 1 !important;
+  }
+  .hero-description,
+  .hero-actions,
+  .hero-overlay {
+    transform: none !important;
+    opacity: 1 !important;
+  }
+  .glass-static,
+  .glass-interactive,
+  .glass-light,
+  .glass-dark {
+    rotate: none !important;
+    translate: none !important;
+  }
+}
+
+.contact > .container {
+  position: relative;
+  z-index: 1;
+}
+.route-page .contact > .ambient-background {
+  z-index: 0;
+}
+.contact .ambient-background > span {
+  background: radial-gradient(ellipse, #b8cada25, transparent 65%);
+}
+/* GSAP owns transform for reveal; pointer feedback uses independent properties. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .liquid-glass:not(.glass-static):hover {
+    rotate: var(--tilt-y, 0deg) !important;
+    translate: 0 -3px !important;
+  }
+  .liquid-glass.glass-panel:not(.glass-static):hover {
+    rotate: calc(var(--tilt-y, 0deg) * 0.3) !important;
+  }
+  .glass-button {
+    translate: var(--magnet-x, 0px) var(--magnet-y, 0px) !important;
+  }
+}

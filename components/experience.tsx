@@ -1,5 +1,7 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type Ref } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
@@ -10,52 +12,37 @@ import { navigation, mediaConfig } from "@/lib/site-config";
 import { faqs } from "@/lib/content";
 import { Logo, ContactButton } from "./ui";
 gsap.registerPlugin(ScrollTrigger);
-export function MotionSystem() {
+function GlobalScroll() {
   useEffect(() => {
     const mm = gsap.matchMedia();
     mm.add("(prefers-reduced-motion: no-preference)", () => {
-      const timeline = gsap.timeline({ defaults: { ease: "power3.out" } });
-      timeline
-        .from(".hero-line > span", {
-          yPercent: 110,
-          duration: 1.15,
-          stagger: 0.12,
-        })
-        .from(".hero-intro", { autoAlpha: 0, y: 18, duration: 0.7 }, 0.5)
-        .from(
-          ".hero-actions > *",
-          { autoAlpha: 0, y: 14, stagger: 0.1, duration: 0.6 },
-          0.8,
-        )
-        .from(
-          ".navbar .nav-inner",
-          { autoAlpha: 0, y: -10, duration: 0.65 },
-          0.25,
-        );
-      // Entrance owns the spans; scroll owns their parent, so transforms never compete.
-      const heroScroll = gsap.timeline({
-        scrollTrigger: {
-          trigger: ".hero",
-          start: "top top",
-          end: "bottom top",
-          scrub: 0.7,
-          invalidateOnRefresh: true,
-        },
+      const lenis = new Lenis({
+        duration: 1.05,
+        smoothWheel: true,
+        syncTouch: false,
+        anchors: { offset: -105 },
       });
-      heroScroll
-        .to(
-          ".hero-content",
-          {
-            scale: 0.94,
-            y: 60,
-            opacity: 0.65,
-            transformOrigin: "left center",
-            ease: "none",
-          },
-          0,
-        )
-        .to(".video-stack", { scale: 1.075, y: 35, ease: "none" }, 0)
-        .to(".hero-transition", { opacity: 1, ease: "none" }, 0.2);
+      lenis.on("scroll", ScrollTrigger.update);
+      const tick = (time: number) => lenis.raf(time * 1000);
+      gsap.ticker.add(tick);
+      const refresh = () => ScrollTrigger.refresh();
+      document.fonts.ready.then(refresh);
+      window.addEventListener("load", refresh);
+      return () => {
+        window.removeEventListener("load", refresh);
+        gsap.ticker.remove(tick);
+        lenis.destroy();
+      };
+    });
+    return () => mm.revert();
+  }, []);
+  return null;
+}
+function SectionMotion() {
+  const pathname = usePathname();
+  useEffect(() => {
+    const mm = gsap.matchMedia();
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
       gsap.utils.toArray<HTMLElement>(".section-heading").forEach((el) => {
         const title = el.querySelector(".section-title-mask > span");
         if (title)
@@ -97,54 +84,51 @@ export function MotionSystem() {
             scrollTrigger: { trigger: el, start: "top 93%", once: true },
           }),
         );
-      gsap.from(".project-browser", {
-        clipPath: "inset(8% 0 8% 0 round 20px)",
-        scale: 0.98,
-        duration: 1,
-        ease: "power3.out",
-        scrollTrigger: {
-          trigger: ".project-browser",
-          start: "top 90%",
-          once: true,
-        },
-      });
-      gsap.fromTo(
-        ".process-progress",
-        { scaleX: 0 },
-        {
-          scaleX: 1,
-          ease: "none",
+      if (document.querySelector(".project-browser"))
+        gsap.from(".project-browser", {
+          clipPath: "inset(8% 0 8% 0 round 20px)",
+          scale: 0.98,
+          duration: 1,
+          ease: "power3.out",
           scrollTrigger: {
-            trigger: ".process",
-            start: "top 65%",
-            end: "bottom 70%",
-            scrub: 0.5,
+            trigger: ".project-browser",
+            start: "top 90%",
+            once: true,
           },
-        },
-      );
-      const lenis = new Lenis({
-        duration: 1.05,
-        smoothWheel: true,
-        syncTouch: false,
-        anchors: { offset: -105 },
-      });
-      lenis.on("scroll", ScrollTrigger.update);
-      const tick = (time: number) => lenis.raf(time * 1000);
-      gsap.ticker.add(tick);
+        });
+      if (document.querySelector(".process-progress"))
+        gsap.fromTo(
+          ".process-progress",
+          { scaleX: 0 },
+          {
+            scaleX: 1,
+            ease: "none",
+            scrollTrigger: {
+              trigger: ".process",
+              start: "top 65%",
+              end: "bottom 70%",
+              scrub: 0.5,
+            },
+          },
+        );
       const refresh = () => ScrollTrigger.refresh();
       document.fonts.ready.then(refresh);
-      window.addEventListener("load", refresh);
-      return () => {
-        window.removeEventListener("load", refresh);
-        gsap.ticker.remove(tick);
-        lenis.destroy();
-      };
     });
     return () => mm.revert();
-  }, []);
+  }, [pathname]);
   return null;
 }
+export function MotionSystem() {
+  return (
+    <>
+      <GlobalScroll />
+      <SectionMotion />
+    </>
+  );
+}
 export function Navbar() {
+  const pathname = usePathname();
+  const isHome = pathname === "/";
   const [open, setOpen] = useState(false);
   const [solid, setSolid] = useState(false);
   const panel = useRef<HTMLDivElement>(null);
@@ -157,7 +141,7 @@ export function Navbar() {
     });
     io.observe(hero);
     return () => io.disconnect();
-  }, []);
+  }, [pathname]);
   useEffect(() => {
     if (!open) return;
     const previous = document.body.style.overflow;
@@ -198,20 +182,26 @@ export function Navbar() {
     };
   }, [open]);
   return (
-    <header className={`navbar ${solid || open ? "navbar-solid" : ""}`}>
+    <header
+      className={`navbar ${!isHome || solid || open ? "navbar-solid" : ""}`}
+    >
       <GlassNavigation className="nav-inner">
-        <a
-          href="#inicio"
+        <Link
+          href="/"
           aria-label="Openheimer — início"
           onClick={() => setOpen(false)}
         >
-          <Logo light={!solid && !open} />
-        </a>
+          <Logo light={isHome && !solid && !open} />
+        </Link>
         <nav className="desktop-nav" aria-label="Navegação principal">
           {navigation.map(([label, id]) => (
-            <a key={id} href={`#${id}`}>
+            <Link
+              key={id}
+              href={id}
+              aria-current={pathname === id ? "page" : undefined}
+            >
               {label}
-            </a>
+            </Link>
           ))}
         </nav>
         <div className="desktop-cta">
@@ -232,9 +222,9 @@ export function Navbar() {
         <div className="mobile-menu" id="mobile-menu" ref={panel}>
           <nav aria-label="Navegação mobile">
             {navigation.map(([label, id]) => (
-              <a key={id} href={`#${id}`} onClick={() => setOpen(false)}>
+              <Link key={id} href={id} onClick={() => setOpen(false)}>
                 {label}
-              </a>
+              </Link>
             ))}
           </nav>
           <ContactButton />
@@ -243,7 +233,13 @@ export function Navbar() {
     </header>
   );
 }
-export function HeroVideo() {
+export function HeroVideo({
+  layerRef,
+  overlayRef,
+}: {
+  layerRef?: Ref<HTMLDivElement>;
+  overlayRef?: Ref<HTMLDivElement>;
+}) {
   const refs = useRef<(HTMLVideoElement | null)[]>([]);
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -326,6 +322,7 @@ export function HeroVideo() {
   return (
     <div className="hero-media" ref={host}>
       <div
+        ref={layerRef}
         className="video-stack"
         aria-hidden="true"
         style={{ backgroundImage: `url("${mediaConfig.poster}")` }}
@@ -347,7 +344,7 @@ export function HeroVideo() {
           </video>
         ))}
       </div>
-      <div className="hero-overlay" />
+      <div ref={overlayRef} className="hero-overlay" />
       {!reduced && !failed && (
         <button
           className="video-control"

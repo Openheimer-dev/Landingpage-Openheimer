@@ -7,14 +7,26 @@ import {
   type PointerEvent,
 } from "react";
 import { motion, useReducedMotion, type HTMLMotionProps } from "motion/react";
-type Props = HTMLAttributes<HTMLDivElement> & { children: ReactNode };
-function Surface({ children, className = "", ...props }: Props) {
+type Props = HTMLAttributes<HTMLDivElement> & {
+  children: ReactNode;
+  variant?: "light" | "dark" | "interactive" | "static";
+};
+function Surface({
+  children,
+  className = "",
+  variant = "interactive",
+  ...props
+}: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const frame = useRef<number>(0);
   const reduced = useReducedMotion();
   useEffect(() => () => cancelAnimationFrame(frame.current), []);
   function move(e: PointerEvent<HTMLDivElement>) {
-    if (reduced || !matchMedia("(hover: hover) and (pointer: fine)").matches)
+    if (
+      variant === "static" ||
+      reduced ||
+      !matchMedia("(hover: hover) and (pointer: fine)").matches
+    )
       return;
     const el = ref.current;
     if (!el) return;
@@ -24,15 +36,15 @@ function Surface({ children, className = "", ...props }: Props) {
     frame.current = requestAnimationFrame(() => {
       if (!ref.current) return;
       const r = el.getBoundingClientRect();
-      el.style.setProperty("--light-x", `${x - r.left}px`);
-      el.style.setProperty("--light-y", `${y - r.top}px`);
+      el.style.setProperty("--mouse-x", `${x - r.left}px`);
+      el.style.setProperty("--mouse-y", `${y - r.top}px`);
       el.style.setProperty(
         "--tilt-x",
-        `${(-(y - r.top - r.height / 2) / r.height) * 2}deg`,
+        `${(-(y - r.top - r.height / 2) / r.height) * 5}deg`,
       );
       el.style.setProperty(
         "--tilt-y",
-        `${((x - r.left - r.width / 2) / r.width) * 2}deg`,
+        `${((x - r.left - r.width / 2) / r.width) * 5}deg`,
       );
     });
   }
@@ -45,7 +57,7 @@ function Surface({ children, className = "", ...props }: Props) {
     <div
       {...props}
       ref={ref}
-      className={`liquid-glass ${className}`}
+      className={`liquid-glass glass-${variant} ${className}`}
       onPointerMove={move}
       onPointerLeave={reset}
     >

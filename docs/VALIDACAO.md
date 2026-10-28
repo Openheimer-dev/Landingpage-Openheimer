@@ -1,3 +1,5 @@
+> Registro da implementação anterior. A arquitetura e o Premium atuais estão em [CORRECAO-PESSOAL.md](CORRECAO-PESSOAL.md).
+
 # Validação
 
 - Node 22.22.2; Next.js 15.5.28; React 19.

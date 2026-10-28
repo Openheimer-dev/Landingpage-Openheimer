@@ -1,6 +1,6 @@
 # Openheimer — Ímpeto
 
-Site institucional para criação de sites, web design, UI/UX e manutenção. Identidade em marinho e areia, fonte Manrope local e Hero com vídeo original.
+Portfólio pessoal de Miguel de Cassio Openheimer, profissional independente de desenvolvimento web, web design, UI/UX e manutenção. Identidade em marinho e areia, fonte Manrope local e Hero com vídeo original.
 
 ## Executar
 
@@ -22,6 +22,10 @@ npm run start
 
 Em serviços compatíveis com Next.js, como Vercel, use `npm run build` como comando de build. Nenhum backend ou segredo é necessário.
 
+## Páginas
+
+`/`, `/sobre`, `/servicos`, `/portfolio`, `/planos` e `/contato`, com navegação por rotas Next.js e scroll vertical natural.
+
 ## Conteúdo e contato
 
 - `lib/site-config.ts`: WhatsApp, metadados e fontes de mídia.
@@ -31,6 +35,8 @@ Em serviços compatíveis com Next.js, como Vercel, use `npm run build` como com
 - `public/media/`: MP4 compacto e poster local.
 
 ## Documentação
+
+- [Correção pessoal: relatório de requisitos, testes e limitações](docs/CORRECAO-PESSOAL.md)
 
 - [Conferência completa do V2 e preços](docs/V2-COMPLETO.md)
 - [Atualização V2](docs/V2.md)

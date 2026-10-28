@@ -4,11 +4,11 @@ export type PlanId = "essencial" | "plus" | "premium";
 export const planPrices: Record<PlanId, Record<Duration, number>> = {
   essencial: { 1: 680, 2: 990, 3: 1290 },
   plus: { 1: 850, 2: 1290, 3: 1690 },
-  premium: { 1: 1267, 2: 1735, 3: 2095 },
+  premium: { 1: 1278.88, 2: 1758.76, 3: 2238.64 },
 };
 export const premiumBilling = {
   setup: 799,
-  monthly: { 1: 39, 2: 39, 3: 36 },
+  monthly: { 1: 39.99, 2: 39.99, 3: 39.99 },
 } as const;
 export const formatPrice = (value: number) =>
   new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(

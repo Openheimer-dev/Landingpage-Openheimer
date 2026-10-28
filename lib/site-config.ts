@@ -1,9 +1,9 @@
 export const siteConfig = {
-  name: "Openheimer",
-  title: "Openheimer | Criação de Sites, Web Design e UI/UX",
+  name: "Miguel de Cassio Openheimer",
+  title: "Miguel de Cassio Openheimer | Desenvolvimento web e UI/UX",
   description:
-    "Criação de sites modernos, manutenção, web design e UI/UX. A Openheimer transforma ideias em experiências digitais únicas.",
-  url: process.env.NEXT_PUBLIC_SITE_URL || "",
+    "Desenvolvo sites modernos e interfaces intuitivas. Conheça meus serviços de desenvolvimento web, manutenção, web design e UI/UX.",
+  url: process.env.NEXT_PUBLIC_SITE_URL || "https://openpage-blush.vercel.app",
 };
 // Número fornecido pelo titular no site original. Substitua aqui para atualizar todos os CTAs.
 export const contactConfig = {
@@ -22,10 +22,10 @@ export const mediaConfig = {
   poster: process.env.NEXT_PUBLIC_HERO_POSTER || "/media/globe-poster.webp",
 };
 export const navigation = [
-  ["Início", "inicio"],
-  ["Sobre", "sobre"],
-  ["Serviços", "servicos"],
-  ["Projetos", "portfolio"],
-  ["Planos", "planos"],
-  ["Contato", "contato"],
+  ["Início", "/"],
+  ["Sobre", "/sobre"],
+  ["Serviços", "/servicos"],
+  ["Projetos", "/portfolio"],
+  ["Planos", "/planos"],
+  ["Contato", "/contato"],
 ] as const;

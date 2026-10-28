@@ -1,3 +1,5 @@
+> Registro da implementação anterior. A arquitetura e o Premium atuais estão em [CORRECAO-PESSOAL.md](CORRECAO-PESSOAL.md).
+
 # Openheimer — implementação
 
 ## Direção

@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { SaaSInfo } from "./saas-info";
 import { motion, useReducedMotion } from "motion/react";
 import { Check, ArrowUpRight } from "lucide-react";
 import { LiquidGlassCard } from "./glass";
@@ -52,6 +53,7 @@ export function Pricing() {
         {commercialPlans.map((plan) => (
           <LiquidGlassCard
             key={plan.id}
+            variant={plan.popular ? "dark" : "interactive"}
             className={`plan ${plan.popular ? "plan-featured" : ""}`}
             data-plan={plan.id}
           >
@@ -67,7 +69,10 @@ export function Pricing() {
                 <span className="popular-label">Mais Popular</span>
               )}
             </div>
-            <h3>{plan.name}</h3>
+            <div className="plan-name">
+              <h3>{plan.name}</h3>
+              {plan.id === "premium" && <SaaSInfo />}
+            </div>
             <p>{plan.description}</p>
             <div className="price-block">
               <div className="plan-price" aria-live="polite" aria-atomic="true">
@@ -76,11 +81,36 @@ export function Pricing() {
                   initial={reduced ? false : { opacity: 0.4, y: 5 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: reduced ? 0 : 0.22 }}
-                  data-price={planPrices[plan.id][duration]}
+                  data-price={
+                    plan.id === "premium"
+                      ? premiumBilling.setup
+                      : planPrices[plan.id][duration]
+                  }
                 >
-                  {formatPrice(planPrices[plan.id][duration])}
+                  {formatPrice(
+                    plan.id === "premium"
+                      ? premiumBilling.setup
+                      : planPrices[plan.id][duration],
+                  )}
                 </motion.strong>
+                {plan.id === "premium" && (
+                  <span className="monthly-price">
+                    + {formatPrice(premiumBilling.monthly[duration])}
+                    <small>/mês</small>
+                  </span>
+                )}
                 <span>
+                  {plan.id === "premium"
+                    ? "Implantação única + mensalidade do sistema"
+                    : "no período contratado"}
+                  {plan.id !== "premium" && (
+                    <>
+                      {" "}
+                      de {duration} {duration === 1 ? "ano" : "anos"}
+                    </>
+                  )}
+                </span>
+                <span className="sr-only">
                   no período contratado de {duration}{" "}
                   {duration === 1 ? "ano" : "anos"}
                 </span>
@@ -91,8 +121,12 @@ export function Pricing() {
                   : "Domínio, hospedagem e manutenção incluídos."}
               </p>
               {plan.id === "premium" && (
-                <span className="recurring-label">
-                  Implantação + cobrança mensal recorrente
+                <span
+                  className="recurring-label"
+                  data-total={planPrices.premium[duration]}
+                >
+                  Total durante o prazo contratado:{" "}
+                  {formatPrice(planPrices.premium[duration])}
                 </span>
               )}
             </div>
