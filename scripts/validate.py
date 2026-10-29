@@ -17,7 +17,7 @@ with sync_playwright() as p:
     assert banned not in text+meta,(path,banned)
    assert page.locator('header img').first.evaluate('(i)=>i.complete && i.naturalWidth>0')
    if path=='/portfolio':assert page.locator('#portfolio').count()==1 and page.locator('#certificados').count()==1
-   if path=='/planos':assert page.locator('[data-plan]').count()==3
+   if path=='/planos':assert page.locator('[data-plan]').count()==2
    if width==375:
     page.get_by_role('button',name='Abrir menu').click();page.keyboard.press('Escape');assert not page.locator('#mobile-menu').count()
    if width in [375,1440] and path in ['/','/planos','/servicos','/sobre','/contato']:

@@ -117,7 +117,7 @@ export function Pricing() {
               </div>
               <p className="billing-composition">
                 {plan.id === "premium"
-                  ? "Implantação única de R$ 799. Mensalidade de R$ 39,99 a partir do segundo mês."
+                  ? `Implantação única de ${formatPrice(premiumBilling.setup)}. Mensalidade de ${formatPrice(premiumBilling.monthly[duration])} a partir do segundo mês.`
                   : "Domínio, hospedagem e manutenção incluídos."}
               </p>
               {plan.id === "premium" && (

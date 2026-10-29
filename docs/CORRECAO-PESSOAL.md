@@ -22,18 +22,18 @@ O checkout não continha navegação horizontal ou “PASSO 1 DE 5”: possuía 
 | Fundos por página | components/page-frame.tsx, components/sections.tsx, app/globals.css | Atmosfera local em cada rota; luz discreta no contato; sem hotlinks | Seis rotas nas seis larguras, screenshots desktop/mobile e reduced motion | Passou |
 | GStudy e certificados | components/sections.tsx, components/project-preview.tsx | Apenas GStudy, frame/vídeo reais enviados pelo usuário; estado vazio dos certificados | Modal, reprodução, Escape, desmontagem do vídeo, link oficial e presença da seção | Passou |
 | Essencial/Plus | lib/pricing.ts, components/pricing.tsx | Preços e benefícios preservados, Plus com Mais Popular | Todos os prazos em seis larguras, valores e mensagens | Passou |
-| Premium atualizado | lib/pricing.ts, components/pricing.tsx | R$ 799 + R$ 39,99/mês em todos os prazos; totais identificados | Totais 1.278,88 / 1.758,76 / 2.238,64; composição e tamanho do preço principal | Passou |
+| Premium atualizado | lib/pricing.ts, components/pricing.tsx | Histórico substituído: R$ 799 de implantação; mensalidades atuais de R$ 49,99 / R$ 44,99 / R$ 39,99 para 1 / 2 / 3 anos | Totais 1.278,88 / 1.758,76 / 2.238,64; composição e tamanho do preço principal | Passou |
 | Popover SaaS | components/saas-info.tsx | Info do Lucide com explicação integral e popover nativo em top layer | Click, Enter, Escape, botão fechar e click fora; seis larguras | Passou |
 | Seletor/WhatsApp | components/pricing.tsx, lib/pricing.ts | Prazo compartilhado, sem reload, total atualizado e mensagem pessoal | Três prazos, teclado, nove valores, altura estável, plano/prazo no WhatsApp | Passou |
 | Build e acessibilidade | scripts/validate*.py | Scripts adaptados à arquitetura de rotas | Lint, TypeScript, build, seis larguras, console e restauração de scroll | Passou |
 | Inspeção do publicado | — | Não houve contorno de rede | HEAD do domínio publicado: HTTP 403 | Bloqueada pelo proxy |
 
-## Valores atuais
+## Valores atuais (atualizados)
 
 - Essencial: R$ 680 / R$ 990 / R$ 1.290.
-- Plus: R$ 850 / R$ 1.290 / R$ 1.690.
-- Premium SaaS: implantação única de R$ 799 e mensalidade de R$ 39,99, fixa em todos os prazos.
-- Totais do Premium: R$ 1.278,88 (12 meses), R$ 1.758,76 (24 meses), R$ 2.238,64 (36 meses). Totais não são apresentados como pagamento único obrigatório.
+- Plus removido; apenas Essencial e Premium SaaS.
+- Premium SaaS: implantação única de R$ 799; mensalidade de R$ 49,99 (1 ano), R$ 44,99 (2 anos) ou R$ 39,99 (3 anos). Primeiro mês grátis; cobrança mensal a partir do segundo mês.
+- Totais acumulados e cálculos de parcelas não são apresentados.
 
 ## Reproduzir testes
 

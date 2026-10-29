@@ -10,7 +10,7 @@ export const planPrices: Record<
 export const premiumBilling = {
   setup: 799,
   freeMonths: 1,
-  monthly: { 1: 39.99, 2: 39.99, 3: 39.99 },
+  monthly: { 1: 49.99, 2: 44.99, 3: 39.99 },
 } as const;
 export const formatPrice = (value: number) =>
   new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(
@@ -70,7 +70,7 @@ export const pricingConditions = [
   "Domínio, hospedagem e manutenção estão incluídos durante o período contratado.",
   "O desenvolvimento é realizado conforme as funcionalidades e os limites de cada plano.",
   "Funcionalidades adicionais e grandes modificações podem ter custos extras.",
-  "O Premium SaaS possui implantação única de R$ 799 e mensalidade de R$ 39,99, com o primeiro mês grátis. A cobrança mensal começa no segundo mês.",
+  `O Premium SaaS possui implantação única de ${formatPrice(premiumBilling.setup)} e mensalidade conforme o prazo: ${durations.map((year) => `${year} ${year === 1 ? "ano" : "anos"}: ${formatPrice(premiumBilling.monthly[year])}/mês`).join("; ")}. O primeiro mês é grátis e a cobrança mensal começa no segundo mês.`,
   "As funcionalidades do SaaS dependem da disponibilidade e da compatibilidade do sistema com o tipo de negócio.",
   "Os valores são promocionais de lançamento e estão sujeitos às condições do contrato.",
 ];
