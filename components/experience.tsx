@@ -15,7 +15,7 @@ gsap.registerPlugin(ScrollTrigger);
 function GlobalScroll() {
   useEffect(() => {
     const mm = gsap.matchMedia();
-    mm.add("(prefers-reduced-motion: no-preference)", () => {
+    mm.add("(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)", () => {
       const lenis = new Lenis({
         duration: 1.05,
         smoothWheel: true,

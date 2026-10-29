@@ -2644,3 +2644,11 @@ html {
   }
 }
 .saas-popover::backdrop{pointer-events:none}
+
+/* Older iOS lacks the native Popover API; portal avoids transformed cards. */
+.saas-popover[data-fallback] {
+  z-index: 1000;
+  height: fit-content;
+  max-height: 75vh;
+}
+.saas-popover[hidden] { display: none; }

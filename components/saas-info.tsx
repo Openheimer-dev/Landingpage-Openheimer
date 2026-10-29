@@ -1,23 +1,31 @@
 "use client";
 import { useRef, useState, useEffect, useCallback } from "react";
+import { createPortal } from "react-dom";
 import { Info, X } from "lucide-react";
 import { useOverlayMotion } from "./use-overlay-motion";
 export function SaaSInfo() {
   const panel = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  const [nativePopover, setNativePopover] = useState(true);
+  useEffect(() => {
+    setNativePopover(typeof HTMLElement.prototype.showPopover === "function");
+    setMounted(true);
+  }, []);
   const { reveal, dismiss } = useOverlayMotion(panel);
   const close = useCallback(
     (restoreFocus = true) =>
       dismiss(() => {
-        panel.current?.hidePopover();
+        if (nativePopover) panel.current?.hidePopover();
         setOpen(false);
         if (restoreFocus) trigger.current?.focus();
       }),
-    [dismiss],
+    [dismiss, nativePopover],
   );
   useEffect(() => {
     if (!open) return;
+    reveal(trigger.current);
     const outside = (e: PointerEvent) => {
       if (
         !panel.current?.contains(e.target as Node) &&
@@ -37,7 +45,7 @@ export function SaaSInfo() {
       document.removeEventListener("pointerdown", outside);
       document.removeEventListener("keydown", key);
     };
-  }, [open, close]);
+  }, [open, close, reveal]);
   return (
     <>
       <button
@@ -48,9 +56,8 @@ export function SaaSInfo() {
             close();
             return;
           }
-          panel.current?.showPopover();
+          if (nativePopover) panel.current?.showPopover();
           setOpen(true);
-          reveal(trigger.current);
         }}
         className="saas-info-toggle"
         aria-controls="saas-explanation"
@@ -60,10 +67,12 @@ export function SaaSInfo() {
       >
         <Info size={19} />
       </button>
-      <div
+      {mounted && createPortal(<div
         ref={panel}
         id="saas-explanation"
-        popover="manual"
+        popover={nativePopover ? "manual" : undefined}
+        hidden={!nativePopover && !open}
+        data-fallback={!nativePopover || undefined}
         className="saas-popover"
         role="dialog"
         aria-labelledby="saas-explanation-title"
@@ -87,7 +96,7 @@ export function SaaSInfo() {
           vez, enquanto a mensalidade corresponde ao uso e à manutenção do
           sistema durante a contratação.
         </p>
-      </div>
+      </div>, document.body)}
     </>
   );
 }
