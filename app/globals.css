@@ -2279,8 +2279,36 @@ html {
   pointer-events: none;
   z-index: -1;
 }
-.page-intro {
-  animation: route-entrance 0.35s var(--ease-premium) both;
+@media (prefers-reduced-motion: no-preference) {
+  .page-intro > .eyebrow,
+  .page-intro > h1 {
+    animation: route-entrance 0.3s var(--ease-premium) backwards;
+  }
+  .page-intro > h1 {
+    animation-delay: 60ms;
+  }
+  .mobile-menu {
+    animation: menu-entrance 0.24s var(--ease-premium) backwards;
+  }
+  .mobile-menu nav a {
+    animation: menu-entrance 0.24s var(--ease-premium) backwards;
+    animation-delay: calc(var(--menu-order, 0) * 25ms);
+  }
+  .mobile-menu nav a:nth-child(2) { --menu-order: 1; }
+  .mobile-menu nav a:nth-child(3) { --menu-order: 2; }
+  .mobile-menu nav a:nth-child(4) { --menu-order: 3; }
+  .mobile-menu nav a:nth-child(5) { --menu-order: 4; }
+  .mobile-menu nav a:nth-child(6) { --menu-order: 5; }
+}
+@keyframes menu-entrance {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 @keyframes route-entrance {
   from {

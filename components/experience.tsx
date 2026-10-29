@@ -84,6 +84,21 @@ function SectionMotion() {
             scrollTrigger: { trigger: el, start: "top 93%", once: true },
           }),
         );
+      // Brief, one-time reveals for the home paths and final contact invitation.
+      // matchMedia reverts them on route changes and when reduced motion changes.
+      gsap.utils
+        .toArray<HTMLElement>(".home-links,.page-cta")
+        .forEach((el) =>
+          gsap.from(el.children, {
+            y: 12,
+            opacity: 0,
+            duration: 0.3,
+            stagger: 0.06,
+            ease: "power3.out",
+            clearProps: "transform,opacity",
+            scrollTrigger: { trigger: el, start: "top 94%", once: true },
+          }),
+        );
       if (document.querySelector(".project-browser"))
         gsap.from(".project-browser", {
           clipPath: "inset(8% 0 8% 0 round 20px)",
