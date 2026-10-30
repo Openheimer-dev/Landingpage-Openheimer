@@ -11,7 +11,7 @@ export type AuthMode = 'login' | 'recover' | 'verify' | 'reset';
 const copy = {
   login: ['Bom ter você aqui.', 'Seu projeto está tomando forma. Entre para acompanhar cada detalhe.', 'Entrar na minha conta'],
   recover: ['Recuperar senha', 'Informe seu e-mail para receber as instruções de redefinição.', 'Enviar instruções'],
-  verify: ['Confirmar e-mail', 'Confirme o e-mail cadastrado para começar a acompanhar seu projeto.', 'Reenviar confirmação'],
+  verify: ['Confirmar e-mail', 'Você só precisa confirmar seu e-mail uma vez por conta. Depois, entre normalmente com e-mail e senha.', 'Reenviar confirmação'],
   reset: ['Crie sua nova senha.', 'Escolha uma senha segura para voltar a acessar sua área exclusiva.', 'Salvar nova senha'],
 };
 export function AuthExperience({ mode, resetLinkPresent = true }: {mode: AuthMode; resetLinkPresent?: boolean}) {
@@ -22,6 +22,8 @@ export function AuthExperience({ mode, resetLinkPresent = true }: {mode: AuthMod
   const [notice, setNotice] = useState(''); const [success, setSuccess] = useState(false);
   const [codeSent, setCodeSent] = useState(false); const [fieldError, setFieldError] = useState('');
   const [invalidLink, setInvalidLink] = useState(!resetLinkPresent);
+  const [verified, setVerified] = useState(false);
+  const [needsVerification, setNeedsVerification] = useState(false);
   const [title, description, action] = copy[mode];
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); if (busy) return;
@@ -33,8 +35,9 @@ export function AuthExperience({ mode, resetLinkPresent = true }: {mode: AuthMod
     try {
       if (mode === 'login') {
         const {data, error} = await authClient.signIn.email({email: email.trim(), password});
+        if (error?.code === 'EMAIL_NOT_VERIFIED') { setNeedsVerification(true); setNotice('Confirme seu e-mail uma única vez para ativar sua conta. Nos próximos acessos, use apenas e-mail e senha.'); return; }
         if (error) throw new Error('Não consegui validar seu acesso. Confira e-mail e senha e tente novamente.');
-        if (!data?.user.emailVerified) { await authClient.signOut(); setNotice('Confirme seu e-mail para continuar. Use o link abaixo.'); return; }
+        if (!data?.user.emailVerified) { await authClient.signOut(); setNeedsVerification(true); setNotice('Confirme seu e-mail uma única vez para ativar sua conta. Nos próximos acessos, use apenas e-mail e senha.'); return; }
         const response = await fetch('/api/portal/access', {cache:'no-store'});
         if (!response.ok) { await authClient.signOut(); throw new Error('Seu acesso ainda não está habilitado. Fale comigo para conferir seu convite.'); }
         const access=await response.json();
@@ -53,7 +56,7 @@ export function AuthExperience({ mode, resetLinkPresent = true }: {mode: AuthMod
         } else {
           const {error} = await authClient.emailOtp.verifyEmail({email:email.trim(), otp:code.trim()});
           if (error) throw new Error('Código inválido ou expirado. Confira o código ou solicite outro.');
-          setSuccess(true); setNotice('E-mail confirmado. Agora você pode entrar com sua senha.');
+          setVerified(true); setCode(''); setSuccess(true); setNotice('E-mail confirmado! Você não precisará confirmar novamente nos próximos acessos. Entre com seu e-mail e senha.');
         }
       }
       if (mode === 'reset') {
@@ -73,8 +76,8 @@ export function AuthExperience({ mode, resetLinkPresent = true }: {mode: AuthMod
       <Link href="/" className={s.brand} aria-label="Openheimer, voltar ao site"><Logo/></Link>
       <div className={s.content} key={mode}>
         <span className={s.eyebrow}><span/> SEU ESPAÇO, MAIS PERTO</span>
-        <h1>{mode==='reset'&&success?'Senha atualizada!':mode==='reset'&&invalidLink?'Este link não está mais disponível.':title}</h1><p className={s.description}>{mode==='reset'&&success?notice:mode==='reset'&&invalidLink?'Solicite um novo link para redefinir sua senha.':description}</p>
-        {mode==='reset'&&(success||invalidLink)?<Link className={s.primary} style={{marginTop:28}} href={success?'/cliente/entrar':'/cliente/recuperar'}>{success?'Ir para o login':'Solicitar novo link'}<ArrowRight size={18}/></Link>:<>
+        <h1>{mode==='verify'&&verified?'E-mail confirmado!':mode==='reset'&&success?'Senha atualizada!':mode==='reset'&&invalidLink?'Este link não está mais disponível.':title}</h1><p className={s.description}>{mode==='verify'&&verified?notice:mode==='reset'&&success?notice:mode==='reset'&&invalidLink?'Solicite um novo link para redefinir sua senha.':description}</p>
+        {mode==='verify'&&verified?<Link className={s.primary} style={{marginTop:28}} href="/cliente/entrar">Entrar na minha conta<ArrowRight size={18}/></Link>:mode==='reset'&&(success||invalidLink)?<Link className={s.primary} style={{marginTop:28}} href={success?'/cliente/entrar':'/cliente/recuperar'}>{success?'Ir para o login':'Solicitar novo link'}<ArrowRight size={18}/></Link>:<>
         <form onSubmit={submit} className={s.form} aria-busy={busy}>
           {mode !== 'reset' && <label>E-mail<input name="email" type="email" placeholder="voce@exemplo.com" autoComplete="email" required maxLength={254} value={email} onChange={e=>{setEmail(e.target.value);setCodeSent(false);setCode('');}} disabled={busy}/></label>}
           {(mode === 'login' || mode === 'reset') && <label>{mode==='reset'?'Nova senha':'Senha'}<span className={s.password}><input name="password" type={show?'text':'password'} placeholder={mode==='reset'?'Pelo menos 12 caracteres':'Sua senha'} autoComplete={mode==='reset'?'new-password':'current-password'} required minLength={mode==='reset'?12:1} maxLength={128} value={password} onChange={e=>setPassword(e.target.value)} disabled={busy}/><button type="button" onClick={()=>setShow(!show)} aria-label={show?'Ocultar senha':'Mostrar senha'} aria-pressed={show} disabled={busy}>{show?<EyeOff size={18}/>:<Eye size={18}/>}</button></span></label>}
@@ -87,7 +90,7 @@ export function AuthExperience({ mode, resetLinkPresent = true }: {mode: AuthMod
           {mode==='verify'&&codeSent&&<button type="button" className={s.textButton} disabled={busy} onClick={()=>{setCodeSent(false);setCode('');setNotice('');}}>Solicitar outro código</button>}
         </form>
         </>}
-        {mode==='login'?<div className={s.support}><span>Já recebeu seu convite?</span><Link href="/cliente/confirmar">Confirmar e-mail <ArrowRight size={14}/></Link></div>:<Link href="/cliente/entrar" className={s.back}><ArrowLeft size={15}/> Voltar para entrar</Link>}
+        {mode==='login'?<div className={s.support}><span>A confirmação do e-mail é feita apenas uma vez por conta.</span>{needsVerification&&<Link href="/cliente/confirmar">Confirmar e-mail <ArrowRight size={14}/></Link>}</div>:<Link href="/cliente/entrar" className={s.back}><ArrowLeft size={15}/> Voltar para entrar</Link>}
       </div>
       <p className={s.footnote}><LockKeyhole size={13}/> Acesso exclusivo para meus clientes. <Link href="/contato">Precisa de ajuda?</Link></p>
     </div>
