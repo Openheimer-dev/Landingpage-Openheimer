@@ -31,7 +31,7 @@ try {
   await page.route('**/api/auth/email-otp/send-verification-otp',r=>r.fulfill({status:200,contentType:'application/json',body:'{"success":true}'}));
   await page.route('**/api/auth/email-otp/verify-email',r=>r.fulfill({status:400,contentType:'application/json',body:'{"message":"Invalid OTP","code":"INVALID_OTP"}'}));
   await page.getByLabel('E-mail',{exact:true}).fill('test@example.invalid');
-  await page.getByRole('button',{name:'Reenviar confirmação'}).click();
+  await page.getByRole('button',{name:/Confirmar meu e-mail|Reenviar confirmação/}).first().click();
   await page.getByLabel('Código de confirmação').fill('123456');
   await page.getByRole('button',{name:'Confirmar meu e-mail'}).click();
   await page.getByRole('alert').filter({hasText:'Código inválido ou expirado'}).waitFor();
