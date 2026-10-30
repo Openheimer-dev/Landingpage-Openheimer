@@ -2680,3 +2680,17 @@ html {
   max-height: 75vh;
 }
 .saas-popover[hidden] { display: none; }
+
+/* Private portal: use the existing palette, typography and focus treatment. */
+.portal-content { padding-block: 35px 90px; }
+.portal-content > nav { margin-bottom: 30px; }
+.portal-card { margin-block: 24px; padding: clamp(20px,4vw,40px); border: 1px solid #14263d30; border-radius: 24px; background: #ffffff26; overflow-wrap: anywhere; }
+.portal-card p, .portal-content > p { margin-block: 16px; }
+.portal-form { display: grid; gap: 18px; max-width: 680px; margin-block: 24px; }
+.portal-form label { display: grid; gap: 8px; }
+.portal-form input:not([type=checkbox]), .portal-form select, .portal-form textarea { width: 100%; min-width: 0; padding: 12px; border: 1px solid #14263d70; border-radius: 10px; background: #ffffff55; color: #14263D; }
+.portal-form .portal-check { display: flex; gap: 12px; align-items: flex-start; }
+.portal-check input { flex-shrink: 0; margin-top: 5px; width: 18px; height: 18px; }
+.portal-form .button { justify-self: start; }
+.portal-content summary { cursor: pointer; padding-block: 12px; }
+.pix-key { overflow-wrap: anywhere; font-weight: 600; }
