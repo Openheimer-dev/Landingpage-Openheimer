@@ -5,8 +5,6 @@
 function unavailable(): never {
   throw new Error('O portal está em preparação. Acompanhe seu projeto pelo WhatsApp por enquanto.');
 }
-export async function login() { unavailable(); }
-export async function logout() { unavailable(); }
 export async function saveClient() { unavailable(); }
 export async function inviteClient() { unavailable(); }
 export async function saveProject() { unavailable(); }

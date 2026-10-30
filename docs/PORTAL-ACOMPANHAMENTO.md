@@ -4,11 +4,11 @@ O SDK Firebase está instalado e a configuração Web aponta para o projeto `ope
 
 A integração Supabase foi removida: SDKs, middleware de sessão, operações de banco, variáveis de ambiente e migração SQL. Nenhum projeto ou banco remoto foi excluído ou alterado. O código anterior permanece recuperável no histórico Git.
 
-As rotas `/cliente/entrar`, `/cliente`, `/cliente/projetos/[id]`, `/admin`, `/admin/clientes` e `/admin/projetos` permanecem existentes, mas mostram indisponibilidade temporária. Os componentes de apresentação, formulários, identidade e cálculo de progresso foram preservados para a próxima etapa. Todas as ações antigas estão bloqueadas, e callbacks antigos não criam sessões. Nenhum acesso é concedido sem a futura implementação de autorização Firebase.
+As rotas `/cliente/entrar`, `/cliente`, `/cliente/projetos/[id]`, `/admin`, `/admin/clientes` e `/admin/projetos` permanecem existentes. O login foi reativado com Firebase; as demais telas exigem sessão, e a gestão dos dados continua indisponível temporariamente. Os componentes de apresentação, formulários, identidade e cálculo de progresso foram preservados para a próxima etapa. As ações antigas de escrita estão bloqueadas, e callbacks antigos não criam sessões. Nenhum acesso é concedido sem a futura implementação de autorização Firebase.
 
 ## Próxima etapa
 
-Ainda será necessário implementar Firebase Authentication, persistência dos projetos (por exemplo, Cloud Firestore), gestão administrativa e regras de acesso com isolamento entre clientes. A configuração Web não substitui essas funções. Não habilite regras públicas de leitura/escrita para fazer o portal funcionar.
+O login Firebase por e-mail e senha foi implementado; veja [FIREBASE-LOGIN.md](FIREBASE-LOGIN.md) para ativar o provedor, as credenciais Admin e os testes pendentes. Ainda será necessário implementar persistência dos projetos (por exemplo, Cloud Firestore), gestão administrativa e regras de acesso com isolamento entre clientes. A configuração Web não substitui essas funções. Não habilite regras públicas de leitura/escrita para fazer o portal funcionar.
 
 O `npm run test:portal` verifica apenas o cálculo local do progresso nesta etapa. Os testes de login, persistência e permissões Firebase ainda não existem; os testes SQL antigos foram removidos com o provedor anterior.
 

@@ -1,6 +1,8 @@
+import { requireUser } from '@/lib/firebase/server';
 import { Unconfigured } from '@/components/project-portal/ui';
 
-// Authentication and persistence will be connected to Firebase in the next migration step.
-export default function Page() {
+// Firebase session is required; persistence is still awaiting migration.
+export default async function Page() {
+  await requireUser(false);
   return <Unconfigured />;
 }
