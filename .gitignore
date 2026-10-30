@@ -7,3 +7,4 @@ node_modules/
 .taste-skill/
 test-results/
 playwright-report/
+.neon
