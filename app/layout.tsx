@@ -1,5 +1,6 @@
 import { Navbar, MotionSystem } from "@/components/experience";
 import { Footer } from "@/components/footer";
+import { FirebaseSetup } from "@/components/firebase-setup";
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { siteConfig } from "@/lib/site-config";
@@ -40,6 +41,7 @@ export default function RootLayout({
         <a className="skip-link" href="#conteudo">
           Pular para conteúdo
         </a>
+        <FirebaseSetup />
         <Navbar />
         <MotionSystem />
         <main id="conteudo">{children}</main>
