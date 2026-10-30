@@ -1,0 +1,1 @@
+ALTER TABLE "openpage_messages" ADD COLUMN "sequence" serial NOT NULL;

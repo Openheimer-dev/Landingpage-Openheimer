@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {documentMime,maxDocumentBytes} from '../lib/documents/validation.ts';
+assert.equal(documentMime('proposta.pdf',Buffer.from('%PDF-1.7\n')), 'application/pdf');
+assert.equal(documentMime('imagem.png',Buffer.from([137,80,78,71,13,10,26,10])), 'image/png');
+assert.throws(()=>documentMime('pagina.html',Buffer.from('<html>')));
+assert.throws(()=>documentMime('falso.pdf',Buffer.from('MZ-executable')));
+assert.throws(()=>documentMime('ativo.pdf',Buffer.from('%PDF-1.7 /JavaScript')));
+assert.throws(()=>documentMime('ativo.pdf',Buffer.from('%PDF-1.7 /Java#53cript')));
+assert.throws(()=>documentMime('grande.pdf',Buffer.alloc(maxDocumentBytes+1)));
+console.log('PASS: document size, extension, magic bytes and explicit active PDF rejection. This is not malware scanning or authenticated download verification.');
