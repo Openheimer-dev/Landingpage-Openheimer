@@ -1,11 +1,11 @@
 import {NextRequest} from 'next/server';
-import {and,eq,desc,gt,count,lt} from 'drizzle-orm';
+import {and,eq,desc,gt,count,lt,sql} from 'drizzle-orm';
 import {currentUser} from '@/lib/auth/server';
 import {requireClient} from '@/lib/projects/portal';
 import {db} from '@/lib/db';
 import {conversations,messages,audit} from '@/lib/db/schema';
 import {geminiReply} from '@/lib/ai/gemini';
-const handoff='Não consegui resolver sua solicitação por aqui. Vou encaminhar nossa conversa para o responsável pelo projeto, que poderá continuar o atendimento.';
+const handoff='Não consegui resolver sua solicitação por aqui. Vou encaminhar a conversa para que eu possa continuar o atendimento diretamente.';
 export const maxDuration=60;
 const uuid=(s:unknown):s is string=>typeof s==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s);
 export async function GET(request:NextRequest){
@@ -46,4 +46,21 @@ export async function POST(request:NextRequest){
  });
  return Response.json({ok:true});
  }catch{return Response.json({error:'Não foi possível enviar agora. Aguarde um minuto e tente novamente.'},{status:503});}
+}
+export async function PATCH(request:NextRequest){
+ if(request.headers.get('origin')!==request.nextUrl.origin)return Response.json({error:'Origem inválida.'},{status:403});
+ const user=await currentUser();if(!user||!user.admin)return Response.json({error:'Sem acesso.'},{status:user?403:401});
+ let input;try{input=await request.json();}catch{return Response.json({error:'Dados inválidos.'},{status:400});}
+ if(!input||!uuid(input.thread)||!['claim','resolve','reopen','reactivate','read'].includes(input.action))return Response.json({error:'Ação inválida.'},{status:400});
+ if(input.action==='reactivate'&&(!process.env.GEMINI_API_KEY||!process.env.GEMINI_MODEL))return Response.json({error:'O assistente virtual ainda não está configurado.'},{status:409});
+ if(input.action==='read'&&(!Number.isSafeInteger(input.sequence)||input.sequence<0))return Response.json({error:'Posição inválida.'},{status:400});
+ const result=await db().transaction(async tx=>{
+  const[thread]=await tx.select().from(conversations).where(eq(conversations.id,input.thread)).for('update');if(!thread)return false;
+  if(input.action==='read'){
+   const[last]=await tx.select({sequence:messages.sequence}).from(messages).where(eq(messages.conversation_id,thread.id)).orderBy(desc(messages.sequence)).limit(1);
+   const sequence=Math.min(input.sequence,last?.sequence||0);await tx.update(conversations).set({owner_read_sequence:sql`greatest(${conversations.owner_read_sequence},${sequence})`}).where(eq(conversations.id,thread.id));
+  }else{
+   const status=input.action==='resolve'?'resolved':input.action==='reactivate'?'ai_active':'owner_active';await tx.update(conversations).set({status,updated_at:new Date().toISOString()}).where(eq(conversations.id,thread.id));await tx.insert(audit).values({actor_id:user.id,action:'chat_'+input.action,target_id:thread.id});
+  }return true;
+ });return Response.json({ok:result},{status:result?200:404});
 }

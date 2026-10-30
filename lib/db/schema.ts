@@ -48,6 +48,7 @@ export const documents=pgTable('openpage_documents',{
  id:uuid().primaryKey().defaultRandom(),client_id:uuid().notNull().references(()=>clients.id),project_id:uuid().references(()=>projects.id),title:text().notNull(),category:text().notNull(),description:text().notNull().default(''),filename:text().notNull(),mime:text().notNull(),size:integer().notNull(),content:bytea().notNull(),uploaded_by:text().notNull(),created_at:timestamp({withTimezone:true,mode:'string'}).notNull().defaultNow(),removed_at:timestamp({withTimezone:true}),
 },t=>[index('openpage_document_client').on(t.client_id),check('openpage_document_size',sql`${t.size}>0 AND ${t.size}<=2097152`)]);
 export const conversations=pgTable('openpage_conversations',{
+ owner_read_sequence:integer().notNull().default(0),
  id:uuid().primaryKey().defaultRandom(),client_id:uuid().notNull().unique().references(()=>clients.id),status:text().notNull().default('ai_active'),updated_at:timestamp({withTimezone:true,mode:'string'}).notNull().defaultNow(),
 },t=>[check('openpage_chat_status',sql`${t.status} IN ('ai_active','waiting_for_owner','owner_active','resolved')`)]);
 export const messages=pgTable('openpage_messages',{
