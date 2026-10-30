@@ -1,0 +1,1 @@
+ALTER TABLE "openpage_conversations" ADD COLUMN "owner_read_sequence" integer DEFAULT 0 NOT NULL;

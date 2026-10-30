@@ -14,6 +14,7 @@ export function Footer() {
             <p>Design, tecnologia e criatividade em cada detalhe.</p>
           </div>
           <nav aria-label="Navegação do rodapé">
+            <Link href="/cliente/entrar" style={{display:'inline-flex',alignItems:'center',gap:8}}>Já sou cliente <ArrowRight size={14}/></Link>
             {[...navigation, ["Certificados", "/portfolio#certificados"]].map(
               ([label, id]) => (
                 <Link key={id} href={id}>

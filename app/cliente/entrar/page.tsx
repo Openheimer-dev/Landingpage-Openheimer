@@ -1,8 +1,7 @@
 import {redirect} from 'next/navigation';
-import {currentUser} from '@/lib/firebase/server';
-import {Frame,s} from '@/components/project-portal/ui';
-import {LoginForm} from '@/components/project-portal/login';
+import {currentUser} from '@/lib/auth/server';
+import {AuthExperience} from '@/components/project-portal/auth-experience';
 export default async function Page(){
- if(await currentUser())redirect('/cliente');
- return <Frame title="Entre para acompanhar."><article className={s.card}><p>Use o e-mail e a senha da conta que você combinou comigo pelo WhatsApp.</p><LoginForm/><p>Ainda não tem acesso? Fale comigo para habilitar sua conta.</p></article></Frame>;
+ const user=await currentUser();if(user)redirect(user.admin?'/admin':'/cliente');
+ return <AuthExperience mode="login"/>;
 }
