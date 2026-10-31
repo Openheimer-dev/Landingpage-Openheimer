@@ -18,6 +18,9 @@ export type Client = {
   id: string;
   name: string;
   email: string;
+  phone?: string | null;
+  whatsapp_consent?: boolean;
+  whatsapp_consent_at?: Date | string | null;
   enabled: boolean;
   user_id: string | null;
 };
@@ -34,12 +37,14 @@ export type Invitation = {
   id: string;
   client_id: string;
   token_hash: string;
-  expires_at: string;
-  accepted_at: string | null;
+  expires_at: Date | string;
+  accepted_at: Date | string | null;
   status: string;
-  created_at: string;
-  sent_at: string | null;
+  created_at: Date | string;
+  sent_at: Date | string | null;
   delivery_error: string | null;
+  whatsapp_opened_at?: Date | string | null;
+  whatsapp_confirmed_at?: Date | string | null;
 };
 
 export const specialDeliveryLabels: Record<string, string> = {
@@ -57,6 +62,9 @@ export const invitationStatusLabels: Record<string, string> = {
   accepted: 'Ativado',
   expired: 'Convite expirado',
   failed: 'Falha no envio',
+  wa_prepared: 'Convite preparado',
+  wa_opened: 'WhatsApp aberto',
+  wa_confirmed: 'Envio confirmado no WhatsApp',
 };
 
 export const labels: Record<string, string> = {

@@ -1,48 +1,122 @@
 'use client';
 
-import { useState, useTransition } from 'react';
-import { sendClientInvitation, generateClientActivationLink } from '@/lib/projects/invitations';
-import { Send, Check, Copy, AlertCircle, RefreshCw, Link as LinkIcon, MessageCircle, ExternalLink, ShieldAlert } from 'lucide-react';
+import { useState, useTransition, useEffect, useRef } from 'react';
+import {
+  sendClientInvitation,
+  generateClientActivationLink,
+  updateClientWhatsAppPhone,
+  prepareWhatsAppInvitation,
+  confirmWhatsAppSent,
+} from '@/lib/projects/invitations';
+import {
+  Send,
+  Check,
+  Copy,
+  AlertCircle,
+  RefreshCw,
+  Link as LinkIcon,
+  MessageCircle,
+  ExternalLink,
+  ShieldAlert,
+  Phone,
+  X,
+  Edit2,
+  CheckCircle2,
+} from 'lucide-react';
 
 interface ClientInvitationActionsProps {
   clientId: string;
   clientName: string;
+  clientPhone?: string | null;
+  clientConsent?: boolean;
   isActivated: boolean;
   hasInvitation: boolean;
   invitationStatus?: string;
   lastSentAt?: string | null;
+  whatsappOpenedAt?: string | null;
+  whatsappConfirmedAt?: string | null;
+}
+
+function applyPhoneMask(raw: string): string {
+  const digits = raw.replace(/\D/g, '').slice(0, 11);
+  if (digits.length === 0) return '';
+  if (digits.length <= 2) return `(${digits}`;
+  if (digits.length <= 6) return `(${digits.slice(0, 2)}) ${digits.slice(2)}`;
+  if (digits.length <= 10) return `(${digits.slice(0, 2)}) ${digits.slice(2, 6)}-${digits.slice(6)}`;
+  return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
 }
 
 export function ClientInvitationActions({
   clientId,
   clientName,
+  clientPhone,
+  clientConsent = false,
   isActivated,
   hasInvitation,
   invitationStatus,
   lastSentAt,
+  whatsappOpenedAt,
+  whatsappConfirmedAt,
 }: ClientInvitationActionsProps) {
   const [isPendingEmail, startEmailTransition] = useTransition();
   const [isPendingLink, startLinkTransition] = useTransition();
   const [isPendingWhatsApp, startWhatsAppTransition] = useTransition();
+  const [isPendingConfirm, startConfirmTransition] = useTransition();
+  const [isSavingPhone, startSavingPhoneTransition] = useTransition();
+
+  const [currentPhone, setCurrentPhone] = useState<string | null>(clientPhone || null);
+  const [currentConsent, setCurrentConsent] = useState(Boolean(clientConsent));
+  const [hasOpenedWa, setHasOpenedWa] = useState(Boolean(whatsappOpenedAt));
+  const [hasConfirmedWa, setHasConfirmedWa] = useState(Boolean(whatsappConfirmedAt));
+
   const [copiedLink, setCopiedLink] = useState(false);
   const [copiedMessage, setCopiedMessage] = useState(false);
   const [activeUrl, setActiveUrl] = useState<string | null>(null);
+
+  // Modal de Telefone
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [phoneInputValue, setPhoneInputValue] = useState(clientPhone ? applyPhoneMask(clientPhone) : '');
+  const [consentCheckbox, setConsentCheckbox] = useState(true);
+  const [modalError, setModalError] = useState<string | null>(null);
+
   const [feedback, setFeedback] = useState<{
     type: 'success' | 'warning' | 'error' | 'test-mode';
     message: string;
     details?: string;
   } | null>(null);
 
-  function getWhatsAppMessage(url: string) {
+  const phoneInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (isModalOpen) {
+      setTimeout(() => {
+        phoneInputRef.current?.focus();
+      }, 50);
+    }
+  }, [isModalOpen]);
+
+  // Fechar modal com tecla Esc
+  useEffect(() => {
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape' && isModalOpen) {
+        setIsModalOpen(false);
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isModalOpen]);
+
+  function getFormattedMessage(url: string) {
+    const firstName = clientName.trim().split(/\s+/)[0] || 'Cliente';
     return (
-      `Olá, ${clientName}! Aqui é o Miguel de Cassio Openheimer.\n\n` +
+      `Olá, ${firstName}! Aqui é o Miguel de Cassio Openheimer.\n\n` +
       `Preparei o seu acesso exclusivo ao portal do cliente OpenPage para acompanharmos o desenvolvimento do seu projeto com total transparência.\n\n` +
       `Para ativar sua conta e definir sua senha segura, utilize o link oficial abaixo (válido por 7 dias):\n${url}\n\n` +
       `Qualquer dúvida, estou à disposição por aqui!`
     );
   }
 
-  function handleSendInvite() {
+  function handleSendInviteEmail() {
     setFeedback(null);
     startEmailTransition(async () => {
       try {
@@ -61,7 +135,7 @@ export function ClientInvitationActions({
           setFeedback({
             type: 'test-mode',
             message: 'Modo de testes do Resend ativo (domínio não verificado)',
-            details: `O envio automático por e-mail está restrito ao seu endereço autorizado (${res.authorizedTestEmail || 'mi.c.openheimer@gmail.com'}). Para este cliente, utilize o botão verde abaixo para enviar o convite com link seguro pelo WhatsApp.`,
+            details: `O envio automático por e-mail está restrito ao seu endereço autorizado (${res.authorizedTestEmail || 'mi.c.openheimer@gmail.com'}). Para este cliente, utilize o botão do WhatsApp abaixo.`,
           });
         } else {
           setFeedback({
@@ -80,42 +154,119 @@ export function ClientInvitationActions({
     });
   }
 
+  /**
+   * Executa a preparação do envio por WhatsApp:
+   * - Se o cliente não tem telefone, abre o modal.
+   * - Se tem, gera o link seguro, formata a mensagem e abre o WhatsApp Web / App.
+   */
   function handleWhatsAppInvite() {
-    if (activeUrl) {
-      const msg = getWhatsAppMessage(activeUrl);
-      const waUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`;
-      window.open(waUrl, '_blank', 'noopener,noreferrer');
-      setFeedback({
-        type: 'success',
-        message: 'Link de ativação pronto e mensagem aberta para envio no WhatsApp!',
-      });
+    if (!currentPhone) {
+      setModalError(null);
+      setIsModalOpen(true);
       return;
     }
 
     setFeedback(null);
     startWhatsAppTransition(async () => {
       try {
-        const res = await generateClientActivationLink(clientId);
-        if (res.success && res.inviteUrl) {
-          setActiveUrl(res.inviteUrl);
-          const msg = getWhatsAppMessage(res.inviteUrl);
-          const waUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`;
-          window.open(waUrl, '_blank', 'noopener,noreferrer');
+        const res = await prepareWhatsAppInvitation({ clientId });
+        if (res.needsPhone) {
+          setModalError(null);
+          setIsModalOpen(true);
+          return;
+        }
+
+        if (res.success && res.clickToChatUrl) {
+          if (res.inviteUrl) {
+            setActiveUrl(res.inviteUrl);
+          }
+          setHasOpenedWa(true);
+          // Abre o wa.me em nova janela
+          window.open(res.clickToChatUrl, '_blank', 'noopener,noreferrer');
           setFeedback({
             type: 'success',
-            message: 'Link de ativação gerado e WhatsApp aberto para envio!',
+            message: `WhatsApp preparado e aberto para ${res.formattedPhone || currentPhone}!`,
+            details:
+              'A conversa oficial foi iniciada com a mensagem personalizada e o link seguro de 7 dias. Lembre-se de confirmar o envio no aplicativo do WhatsApp.',
           });
         } else {
           setFeedback({
             type: 'error',
-            message: res.error || 'Não foi possível gerar o link de ativação.',
+            message: res.error || 'Não foi possível preparar o convite para o WhatsApp.',
+            details: res.details,
           });
         }
       } catch (err) {
         setFeedback({
           type: 'error',
-          message: 'Erro ao gerar link para o WhatsApp.',
+          message: 'Erro ao conectar ao WhatsApp.',
           details: err instanceof Error ? err.message : String(err),
+        });
+      }
+    });
+  }
+
+  function handleSavePhoneAndContinue(e: React.FormEvent) {
+    e.preventDefault();
+    setModalError(null);
+
+    const clean = phoneInputValue.replace(/\D/g, '');
+    if (clean.length < 10) {
+      setModalError('Informe o DDD (2 dígitos) e o número completo do celular (9 dígitos).');
+      return;
+    }
+
+    startSavingPhoneTransition(async () => {
+      try {
+        const res = await updateClientWhatsAppPhone({
+          clientId,
+          phone: phoneInputValue,
+          whatsappConsent: consentCheckbox,
+        });
+
+        if (!res.success) {
+          setModalError(res.error || 'Não foi possível salvar o telefone.');
+          return;
+        }
+
+        setCurrentPhone(res.formattedPhone || phoneInputValue);
+        setCurrentConsent(consentCheckbox);
+        setIsModalOpen(false);
+
+        // Prossegue automaticamente com o envio pelo WhatsApp
+        const inviteRes = await prepareWhatsAppInvitation({ clientId });
+        if (inviteRes.success && inviteRes.clickToChatUrl) {
+          if (inviteRes.inviteUrl) {
+            setActiveUrl(inviteRes.inviteUrl);
+          }
+          setHasOpenedWa(true);
+          window.open(inviteRes.clickToChatUrl, '_blank', 'noopener,noreferrer');
+          setFeedback({
+            type: 'success',
+            message: `Telefone salvo e WhatsApp aberto para ${res.formattedPhone}!`,
+            details: 'A conversa oficial foi iniciada com o link de ativação seguro.',
+          });
+        }
+      } catch (err) {
+        setModalError('Erro inesperado ao salvar telefone.');
+      }
+    });
+  }
+
+  function handleConfirmManualSent() {
+    startConfirmTransition(async () => {
+      try {
+        await confirmWhatsAppSent(clientId);
+        setHasConfirmedWa(true);
+        setFeedback({
+          type: 'success',
+          message: 'Envio registrado como confirmado no WhatsApp!',
+          details: 'Aguardando o cliente acessar o link e criar sua senha para ativação da conta.',
+        });
+      } catch (err) {
+        setFeedback({
+          type: 'error',
+          message: 'Não foi possível registrar a confirmação.',
         });
       }
     });
@@ -140,7 +291,7 @@ export function ClientInvitationActions({
           setTimeout(() => setCopiedLink(false), 2500);
           setFeedback({
             type: 'success',
-            message: 'Link de ativação gerado e copiado para a área de transferência!',
+            message: 'Link de ativação oficial gerado e copiado para a área de transferência!',
           });
         } else {
           setFeedback({
@@ -152,7 +303,6 @@ export function ClientInvitationActions({
         setFeedback({
           type: 'error',
           message: 'Erro ao gerar link de ativação.',
-          details: err instanceof Error ? err.message : String(err),
         });
       }
     });
@@ -160,7 +310,7 @@ export function ClientInvitationActions({
 
   function handleCopyWhatsAppMessage() {
     if (!activeUrl) return;
-    const msg = getWhatsAppMessage(activeUrl);
+    const msg = getFormattedMessage(activeUrl);
     navigator.clipboard.writeText(msg);
     setCopiedMessage(true);
     setTimeout(() => setCopiedMessage(false), 2500);
@@ -169,18 +319,19 @@ export function ClientInvitationActions({
   if (isActivated) {
     return (
       <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: '#2d6a4f', fontWeight: 600 }}>
-        <Check size={14} />
-        <span>Conta ativa e credenciais configuradas</span>
+        <CheckCircle2 size={15} />
+        <span>Conta ativada via Neon Auth com credenciais configuradas</span>
       </div>
     );
   }
 
-  const isBusy = isPendingEmail || isPendingLink || isPendingWhatsApp;
+  const isBusy = isPendingEmail || isPendingLink || isPendingWhatsApp || isPendingConfirm;
 
   return (
     <div style={{ display: 'grid', gap: 10, marginTop: 10 }}>
+      {/* Linha de Ações Principais */}
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
-        {/* Convidar via WhatsApp (Ação Principal no Modo de Testes) */}
+        {/* Botão de Envio via WhatsApp */}
         <button
           type="button"
           onClick={handleWhatsAppInvite}
@@ -201,21 +352,82 @@ export function ClientInvitationActions({
             cursor: isBusy ? 'wait' : 'pointer',
             boxShadow: '0 2px 8px rgba(18, 140, 126, 0.25)',
           }}
+          title={currentPhone ? `Enviar para ${currentPhone}` : 'Cadastrar telefone e abrir WhatsApp'}
         >
           {isPendingWhatsApp ? (
             <>
               <RefreshCw size={13} style={{ animation: 'spin 1s linear infinite' }} />
-              <span>Preparando WhatsApp…</span>
+              <span>Preparando conversa…</span>
             </>
           ) : (
             <>
               <MessageCircle size={14} />
-              <span>Convidar via WhatsApp</span>
+              <span>{currentPhone ? 'Enviar convite por WhatsApp' : 'Informar WhatsApp e convidar'}</span>
             </>
           )}
         </button>
 
-        {/* Copiar link direto */}
+        {/* Botão de Editar Telefone (se já cadastrado) */}
+        {currentPhone && (
+          <button
+            type="button"
+            onClick={() => {
+              setPhoneInputValue(applyPhoneMask(currentPhone));
+              setModalError(null);
+              setIsModalOpen(true);
+            }}
+            disabled={isBusy}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 5,
+              fontSize: 11,
+              padding: '6px 10px',
+              minHeight: 32,
+              background: 'rgba(20, 38, 61, 0.05)',
+              border: '1px solid rgba(20, 38, 61, 0.12)',
+              borderRadius: 6,
+              color: '#14263D',
+              cursor: 'pointer',
+            }}
+            title="Alterar número de WhatsApp cadastrado"
+          >
+            <Edit2 size={11} />
+            <span>Editar número</span>
+          </button>
+        )}
+
+        {/* Botão de Confirmar Envio Manual */}
+        {hasOpenedWa && !hasConfirmedWa && (
+          <button
+            type="button"
+            onClick={handleConfirmManualSent}
+            disabled={isPendingConfirm}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 6,
+              fontSize: 11,
+              fontWeight: 600,
+              padding: '7px 11px',
+              minHeight: 34,
+              background: 'rgba(232, 216, 190, 0.4)',
+              border: '1px solid rgba(180, 83, 9, 0.3)',
+              color: '#78350f',
+              borderRadius: 7,
+              cursor: isPendingConfirm ? 'wait' : 'pointer',
+            }}
+          >
+            {isPendingConfirm ? (
+              <RefreshCw size={12} style={{ animation: 'spin 1s linear infinite' }} />
+            ) : (
+              <Check size={13} />
+            )}
+            <span>Marcar como enviado no WhatsApp</span>
+          </button>
+        )}
+
+        {/* Copiar Link de Ativação Seguro */}
         <button
           type="button"
           onClick={handleCopyActivationLink}
@@ -227,7 +439,7 @@ export function ClientInvitationActions({
             gap: 7,
             fontSize: 12,
             fontWeight: 600,
-            padding: '8px 14px',
+            padding: '8px 13px',
             minHeight: 36,
             background: 'rgba(232, 216, 190, 0.35)',
             border: '1px solid rgba(20, 38, 61, 0.18)',
@@ -249,44 +461,39 @@ export function ClientInvitationActions({
           ) : (
             <>
               <Copy size={13} />
-              <span>{activeUrl ? 'Copiar link de ativação' : 'Gerar e copiar link'}</span>
+              <span>{activeUrl ? 'Copiar link' : 'Gerar e copiar link'}</span>
             </>
           )}
         </button>
 
-        {/* Enviar por e-mail (Preservado para testes e futuro domínio verificado) */}
+        {/* Disparo por E-mail (Preservado para testes e futuro domínio verificado) */}
         <button
           type="button"
-          onClick={handleSendInvite}
+          onClick={handleSendInviteEmail}
           disabled={isBusy}
           className="button secondary"
           style={{
             display: 'inline-flex',
             alignItems: 'center',
-            gap: 7,
-            fontSize: 12,
+            gap: 6,
+            fontSize: 11.5,
             fontWeight: 500,
-            padding: '8px 13px',
-            minHeight: 36,
+            padding: '7px 11px',
+            minHeight: 34,
             background: 'transparent',
-            border: '1px solid rgba(20, 38, 61, 0.16)',
+            border: '1px solid rgba(20, 38, 61, 0.14)',
             color: '#556575',
-            borderRadius: 8,
+            borderRadius: 7,
             cursor: isBusy ? 'wait' : 'pointer',
           }}
-          title="Envia e-mail se o destinatário for o e-mail autorizado ou quando o domínio estiver verificado."
+          title="Dispara e-mail se for o endereço de teste autorizado ou quando o domínio estiver verificado."
         >
           {isPendingEmail ? (
-            <>
-              <RefreshCw size={13} style={{ animation: 'spin 1s linear infinite' }} />
-              <span>Enviando…</span>
-            </>
+            <RefreshCw size={12} style={{ animation: 'spin 1s linear infinite' }} />
           ) : (
-            <>
-              <Send size={13} />
-              <span>{hasInvitation ? 'Testar reenvio por e-mail' : 'Testar envio por e-mail'}</span>
-            </>
+            <Send size={12} />
           )}
+          <span>{hasInvitation ? 'Testar e-mail' : 'Disparar e-mail'}</span>
         </button>
       </div>
 
@@ -347,7 +554,7 @@ export function ClientInvitationActions({
               }}
             >
               {copiedMessage ? <Check size={12} /> : <Copy size={12} />}
-              <span>{copiedMessage ? 'Mensagem completa do WhatsApp copiada!' : 'Copiar texto formatado para o WhatsApp'}</span>
+              <span>{copiedMessage ? 'Mensagem copiada!' : 'Copiar mensagem completa formatada para o WhatsApp'}</span>
             </button>
           </div>
         </div>
@@ -398,6 +605,247 @@ export function ClientInvitationActions({
             {feedback.details && (
               <span style={{ fontSize: 11.5, lineHeight: 1.5, opacity: 0.95 }}>{feedback.details}</span>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* =========================================================================
+          MODAL: "Qual é o WhatsApp deste cliente?"
+          Padrão Apple Design, Liquid Glass, Acessível e Responsivo
+          ========================================================================= */}
+      {isModalOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="modal-whatsapp-title"
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 9999,
+            display: 'grid',
+            placeItems: 'center',
+            padding: 16,
+            background: 'rgba(20, 38, 61, 0.48)',
+            backdropFilter: 'blur(16px)',
+            WebkitBackdropFilter: 'blur(16px)',
+            animation: 'fadeIn 180ms ease forwards',
+          }}
+          onClick={(e) => {
+            if (e.target === e.currentTarget && !isSavingPhone) {
+              setIsModalOpen(false);
+            }
+          }}
+        >
+          <div
+            style={{
+              position: 'relative',
+              width: '100%',
+              maxWidth: 460,
+              background: '#FFFFFF',
+              borderRadius: 22,
+              padding: '28px 24px',
+              border: '1px solid rgba(20, 38, 61, 0.12)',
+              boxShadow: '0 24px 64px rgba(20, 38, 61, 0.24)',
+              color: '#14263D',
+              fontFamily: 'inherit',
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Botão Fechar */}
+            <button
+              type="button"
+              onClick={() => setIsModalOpen(false)}
+              disabled={isSavingPhone}
+              style={{
+                position: 'absolute',
+                top: 18,
+                right: 18,
+                background: 'rgba(20, 38, 61, 0.06)',
+                border: 'none',
+                borderRadius: '50%',
+                width: 30,
+                height: 30,
+                display: 'grid',
+                placeItems: 'center',
+                cursor: 'pointer',
+                color: '#14263D',
+              }}
+              title="Fechar"
+            >
+              <X size={16} />
+            </button>
+
+            {/* Cabeçalho */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
+              <div
+                style={{
+                  width: 36,
+                  height: 36,
+                  borderRadius: 10,
+                  background: 'rgba(18, 140, 126, 0.12)',
+                  color: '#128C7E',
+                  display: 'grid',
+                  placeItems: 'center',
+                }}
+              >
+                <Phone size={18} />
+              </div>
+              <h3 id="modal-whatsapp-title" style={{ margin: 0, fontSize: 18, fontWeight: 700 }}>
+                Qual é o WhatsApp deste cliente?
+              </h3>
+            </div>
+
+            <p style={{ margin: '0 0 20px', fontSize: 13, color: '#556575', lineHeight: 1.5 }}>
+              Informe o número de <strong>{clientName}</strong> com DDD. O contato será salvo no cadastro
+              e o WhatsApp Web abrirá imediatamente com o link oficial de ativação.
+            </p>
+
+            <form onSubmit={handleSavePhoneAndContinue} style={{ display: 'grid', gap: 16 }}>
+              {/* Campo com máscara e seletor de país */}
+              <div>
+                <label style={{ display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 7, color: '#14263D' }}>
+                  Celular / WhatsApp (com DDD)
+                </label>
+                <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                  <div
+                    style={{
+                      padding: '11px 12px',
+                      background: '#FAF7F2',
+                      border: '1px solid rgba(20, 38, 61, 0.16)',
+                      borderRadius: 12,
+                      fontSize: 13,
+                      fontWeight: 600,
+                      color: '#14263D',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 6,
+                      userSelect: 'none',
+                    }}
+                  >
+                    <span>🇧🇷</span>
+                    <span>+55</span>
+                  </div>
+
+                  <input
+                    ref={phoneInputRef}
+                    type="tel"
+                    inputMode="tel"
+                    required
+                    value={phoneInputValue}
+                    onChange={(e) => setPhoneInputValue(applyPhoneMask(e.target.value))}
+                    placeholder="(11) 98765-4321"
+                    disabled={isSavingPhone}
+                    style={{
+                      flex: 1,
+                      padding: '11px 14px',
+                      background: '#FAF7F2',
+                      border: '1px solid rgba(20, 38, 61, 0.16)',
+                      borderRadius: 12,
+                      fontSize: 15,
+                      fontFamily: 'inherit',
+                      color: '#14263D',
+                      outline: 'none',
+                    }}
+                  />
+                </div>
+              </div>
+
+              {/* Checkbox de Consentimento */}
+              <label
+                style={{
+                  display: 'flex',
+                  alignItems: 'flex-start',
+                  gap: 10,
+                  fontSize: 12,
+                  color: '#475467',
+                  cursor: 'pointer',
+                  lineHeight: 1.45,
+                }}
+              >
+                <input
+                  type="checkbox"
+                  checked={consentCheckbox}
+                  onChange={(e) => setConsentCheckbox(e.target.checked)}
+                  disabled={isSavingPhone}
+                  style={{ marginTop: 2, accentColor: '#128C7E', width: 16, height: 16 }}
+                />
+                <span>
+                  Registrar que o cliente <strong>autorizou o contato</strong> e o envio de notificações sobre o projeto via WhatsApp.
+                </span>
+              </label>
+
+              {/* Erro no Modal */}
+              {modalError && (
+                <div
+                  style={{
+                    padding: '9px 12px',
+                    borderRadius: 8,
+                    background: 'rgba(185, 28, 28, 0.08)',
+                    border: '1px solid rgba(185, 28, 28, 0.25)',
+                    color: '#991b1b',
+                    fontSize: 12,
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 8,
+                  }}
+                >
+                  <AlertCircle size={15} />
+                  <span>{modalError}</span>
+                </div>
+              )}
+
+              {/* Botões do Modal */}
+              <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', marginTop: 10 }}>
+                <button
+                  type="button"
+                  onClick={() => setIsModalOpen(false)}
+                  disabled={isSavingPhone}
+                  style={{
+                    padding: '9px 16px',
+                    fontSize: 13,
+                    fontWeight: 500,
+                    borderRadius: 10,
+                    background: 'transparent',
+                    border: '1px solid rgba(20, 38, 61, 0.16)',
+                    color: '#556575',
+                    cursor: 'pointer',
+                  }}
+                >
+                  Cancelar
+                </button>
+
+                <button
+                  type="submit"
+                  disabled={isSavingPhone}
+                  style={{
+                    padding: '9px 18px',
+                    fontSize: 13,
+                    fontWeight: 600,
+                    borderRadius: 10,
+                    background: '#128C7E',
+                    color: '#FFFFFF',
+                    border: 'none',
+                    cursor: isSavingPhone ? 'wait' : 'pointer',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 8,
+                    boxShadow: '0 2px 8px rgba(18, 140, 126, 0.3)',
+                  }}
+                >
+                  {isSavingPhone ? (
+                    <>
+                      <RefreshCw size={13} style={{ animation: 'spin 1s linear infinite' }} />
+                      <span>Salvando…</span>
+                    </>
+                  ) : (
+                    <>
+                      <Check size={14} />
+                      <span>Salvar e abrir WhatsApp</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

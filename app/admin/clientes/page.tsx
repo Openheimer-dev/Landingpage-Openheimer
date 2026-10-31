@@ -4,7 +4,7 @@ import { ClientForm } from '@/components/project-portal/forms';
 import { ClientInvitationActions } from '@/components/project-portal/client-invitation-actions';
 import { db } from '@/lib/db';
 import { clients, invitations } from '@/lib/db/schema';
-import { Users, Mail, UserCheck, Clock, AlertTriangle, ShieldCheck, Plus, MessageCircle } from 'lucide-react';
+import { Users, Mail, UserCheck, Clock, AlertTriangle, ShieldCheck, Plus, MessageCircle, Check } from 'lucide-react';
 
 export const metadata = {
   title: 'Gestão de Clientes — Painel Administrativo',
@@ -37,7 +37,7 @@ export default async function AdminClientesPage() {
             <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700 }}>Cadastrar novo cliente</h2>
           </div>
           <p style={{ fontSize: 13, color: '#657078', marginBottom: 20 }}>
-            Adicione o nome e e-mail do cliente para habilitar acesso ao portal e vincular projetos.
+            Adicione o nome, e-mail e WhatsApp do cliente para habilitar o acesso ao portal e vincular projetos.
           </p>
           <ClientForm />
         </article>
@@ -73,24 +73,17 @@ export default async function AdminClientesPage() {
               let badgeText = 'Não convidado';
               let badgeIcon = <Mail size={12} />;
 
-              if (isActivated) {
+              // Diferenciação dos 4 estados de ativação e convite
+              if (isActivated || invitation?.status === 'accepted') {
                 badgeStyle = {
                   background: '#edf2e9',
-                  color: '#3b5534',
-                  border: '1px solid #64815b30',
+                  color: '#2d6a4f',
+                  border: '1px solid #2d6a4f30',
                 };
-                badgeText = 'Ativado';
+                badgeText = 'Conta ativada';
                 badgeIcon = <UserCheck size={12} />;
               } else if (invitation) {
-                if (invitation.status === 'accepted') {
-                  badgeStyle = {
-                    background: '#edf2e9',
-                    color: '#3b5534',
-                    border: '1px solid #64815b30',
-                  };
-                  badgeText = 'Ativado';
-                  badgeIcon = <UserCheck size={12} />;
-                } else if (isExpired) {
+                if (isExpired) {
                   badgeStyle = {
                     background: '#fbefeb',
                     color: '#853d34',
@@ -98,6 +91,22 @@ export default async function AdminClientesPage() {
                   };
                   badgeText = 'Convite expirado';
                   badgeIcon = <AlertTriangle size={12} />;
+                } else if (invitation.whatsapp_confirmed_at) {
+                  badgeStyle = {
+                    background: '#edf2e9',
+                    color: '#128C7E',
+                    border: '1px solid #128C7E30',
+                  };
+                  badgeText = 'Envio confirmado no WhatsApp';
+                  badgeIcon = <Check size={12} />;
+                } else if (invitation.whatsapp_opened_at) {
+                  badgeStyle = {
+                    background: '#e9f0f8',
+                    color: '#1e4a7a',
+                    border: '1px solid #1e4a7a30',
+                  };
+                  badgeText = 'WhatsApp aberto';
+                  badgeIcon = <MessageCircle size={12} />;
                 } else if (invitation.status === 'sent') {
                   badgeStyle = {
                     background: '#e9f0f8',
@@ -121,15 +130,13 @@ export default async function AdminClientesPage() {
                   badgeText = 'Falha no envio';
                   badgeIcon = <AlertTriangle size={12} />;
                 } else {
-                  // Status: pending
-                  const isWhatsAppNotice = invitation.delivery_error?.includes('WhatsApp') || Boolean(invitation.token_hash);
                   badgeStyle = {
                     background: '#fdf5e6',
                     color: '#8a5e12',
                     border: '1px solid #8a5e1230',
                   };
-                  badgeText = isWhatsAppNotice ? 'Aguardando ativação (WhatsApp)' : 'Aguardando ativação';
-                  badgeIcon = isWhatsAppNotice ? <MessageCircle size={12} /> : <Clock size={12} />;
+                  badgeText = 'Convite preparado';
+                  badgeIcon = <Clock size={12} />;
                 }
               }
 
@@ -158,9 +165,32 @@ export default async function AdminClientesPage() {
                       <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: '#14263D' }}>
                         {client.name}
                       </h3>
-                      <p style={{ margin: '3px 0 0', fontSize: 12, color: '#657078' }}>
-                        {client.email}
-                      </p>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 4 }}>
+                        <span style={{ fontSize: 12, color: '#657078' }}>{client.email}</span>
+                        {client.phone ? (
+                          <span
+                            style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: 4,
+                              fontSize: 11,
+                              color: '#128C7E',
+                              fontWeight: 600,
+                              background: 'rgba(18, 140, 126, 0.08)',
+                              padding: '2px 8px',
+                              borderRadius: 6,
+                            }}
+                            title={client.whatsapp_consent ? 'Consentimento WhatsApp registrado' : 'Consentimento pendente'}
+                          >
+                            <MessageCircle size={11} />
+                            {client.phone}
+                          </span>
+                        ) : (
+                          <span style={{ fontSize: 11, color: '#8A97A5', fontStyle: 'italic' }}>
+                            (Sem WhatsApp cadastrado)
+                          </span>
+                        )}
+                      </div>
                     </div>
 
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -187,10 +217,14 @@ export default async function AdminClientesPage() {
                     <ClientInvitationActions
                       clientId={client.id}
                       clientName={client.name}
+                      clientPhone={client.phone}
+                      clientConsent={client.whatsapp_consent}
                       isActivated={isActivated}
                       hasInvitation={Boolean(invitation)}
                       invitationStatus={invitation?.status}
                       lastSentAt={invitation?.sent_at?.toISOString()}
+                      whatsappOpenedAt={invitation?.whatsapp_opened_at?.toISOString()}
+                      whatsappConfirmedAt={invitation?.whatsapp_confirmed_at?.toISOString()}
                     />
                   )}
 

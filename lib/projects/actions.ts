@@ -8,6 +8,7 @@ import { db } from '@/lib/db';
 import { clients, projects, steps, updates, audit } from '@/lib/db/schema';
 import { sendEmail } from '@/lib/email/resend';
 import { projectUpdateEmailTemplate } from '@/lib/email/templates';
+import { validateAndFormatPhone } from '@/lib/whatsapp/phone';
 
 function field(data: FormData, key: string, max = 5000) {
   const value = data.get(key);
@@ -30,16 +31,45 @@ export async function saveClient(data: FormData) {
   const name = field(data, 'name', 120);
   if (name.length < 2) throw new Error('Informe o nome.');
 
+  const rawPhone = data.has('phone') ? field(data, 'phone', 35) : '';
+  let phoneToSave: string | null = null;
+  if (rawPhone) {
+    const phoneVal = validateAndFormatPhone(rawPhone);
+    if (!phoneVal.valid) {
+      throw new Error(phoneVal.error || 'Número de WhatsApp inválido.');
+    }
+    phoneToSave = phoneVal.e164;
+  }
+  const whatsappConsent = data.get('whatsapp_consent') === 'on' || data.get('whatsapp_consent') === 'true';
+
   await db().transaction(async tx => {
     const id = data.has('id') ? uuid(field(data, 'id')) : null;
     let target: string;
     if (id) {
-      await tx.update(clients).set({ name, enabled: data.get('enabled') === 'on' }).where(eq(clients.id, id));
+      await tx
+        .update(clients)
+        .set({
+          name,
+          phone: phoneToSave,
+          whatsapp_consent: whatsappConsent,
+          whatsapp_consent_at: whatsappConsent ? new Date() : null,
+          enabled: data.get('enabled') === 'on' || data.get('enabled') === 'true',
+        })
+        .where(eq(clients.id, id));
       target = id;
     } else {
       const email = field(data, 'email', 254).toLowerCase();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('E-mail inválido.');
-      const [client] = await tx.insert(clients).values({ name, email }).returning();
+      const [client] = await tx
+        .insert(clients)
+        .values({
+          name,
+          email,
+          phone: phoneToSave,
+          whatsapp_consent: whatsappConsent,
+          whatsapp_consent_at: whatsappConsent ? new Date() : null,
+        })
+        .returning();
       target = client.id;
     }
     await tx.insert(audit).values({ actor_id: user.id, action: 'client_saved', target_id: target });

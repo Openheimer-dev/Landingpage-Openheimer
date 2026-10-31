@@ -5,6 +5,9 @@ export const clients = pgTable('openpage_clients', {
   id: uuid().primaryKey().defaultRandom(),
   name: text().notNull(),
   email: text().notNull(),
+  phone: text(),
+  whatsapp_consent: boolean().notNull().default(false),
+  whatsapp_consent_at: timestamp({ withTimezone: true }),
   enabled: boolean().notNull().default(true),
   user_id: text().unique(),
 }, t => [uniqueIndex('openpage_client_email').on(t.email)]);
@@ -100,6 +103,8 @@ export const invitations = pgTable('openpage_invitations', {
   created_at: timestamp({ withTimezone: true }).notNull().defaultNow(),
   sent_at: timestamp({ withTimezone: true }),
   delivery_error: text(),
+  whatsapp_opened_at: timestamp({ withTimezone: true }),
+  whatsapp_confirmed_at: timestamp({ withTimezone: true }),
 });
 
 const bytea = customType<{ data: Buffer; driverData: Buffer }>({ dataType() { return 'bytea'; } });

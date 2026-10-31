@@ -9,6 +9,13 @@ import { sendEmail } from '@/lib/email/resend';
 import { inviteEmailTemplate, accountActivatedEmailTemplate } from '@/lib/email/templates';
 import { evaluatePassword } from '@/lib/auth/password';
 import { revalidatePath } from 'next/cache';
+import {
+  validateAndFormatPhone,
+  buildPersonalizedWhatsAppMessage,
+  buildClickToChatUrl,
+  extractFirstName,
+} from '@/lib/whatsapp/phone';
+import { sendWhatsAppCloudApiInvitation } from '@/lib/whatsapp/cloud-api';
 
 function hashToken(token: string): string {
   return createHash('sha256').update(token.trim()).digest('hex');
@@ -22,6 +29,8 @@ export type InvitationDetail = {
   accepted_at: Date | null;
   created_at: Date;
   sent_at: Date | null;
+  whatsapp_opened_at?: Date | null;
+  whatsapp_confirmed_at?: Date | null;
 };
 
 export type SendInvitationResponse = {
@@ -30,6 +39,21 @@ export type SendInvitationResponse = {
   error?: string;
   isTestingRestriction?: boolean;
   authorizedTestEmail?: string;
+};
+
+export type PrepareWhatsAppResponse = {
+  success: boolean;
+  needsPhone?: boolean;
+  clientName?: string;
+  phone?: string | null;
+  formattedPhone?: string;
+  inviteUrl?: string;
+  clickToChatUrl?: string;
+  message?: string;
+  mode?: 'wa_me' | 'cloud_api';
+  messageId?: string;
+  error?: string;
+  details?: string;
 };
 
 /**
@@ -90,6 +114,208 @@ export async function generateClientActivationLink(clientId: string): Promise<{ 
   return {
     success: true,
     inviteUrl,
+  };
+}
+
+/**
+ * Atualiza o número de telefone e o consentimento do cliente com validação E.164.
+ * Exclusivo para administradores autenticados.
+ */
+export async function updateClientWhatsAppPhone({
+  clientId,
+  phone,
+  whatsappConsent,
+}: {
+  clientId: string;
+  phone: string;
+  whatsappConsent: boolean;
+}): Promise<{
+  success: boolean;
+  formattedPhone?: string;
+  cleanDigits?: string;
+  error?: string;
+}> {
+  const actor = await requireUser(true);
+  const database = db();
+
+  const validation = validateAndFormatPhone(phone);
+  if (!validation.valid) {
+    return { success: false, error: validation.error || 'Número de telefone inválido.' };
+  }
+
+  const [client] = await database.select().from(clients).where(eq(clients.id, clientId)).limit(1);
+  if (!client) {
+    return { success: false, error: 'Cliente não encontrado.' };
+  }
+
+  await database.transaction(async tx => {
+    await tx
+      .update(clients)
+      .set({
+        phone: validation.e164,
+        whatsapp_consent: whatsappConsent,
+        whatsapp_consent_at: whatsappConsent ? new Date() : null,
+      })
+      .where(eq(clients.id, clientId));
+
+    await tx.insert(audit).values({
+      actor_id: actor.id,
+      action: 'client_whatsapp_phone_updated',
+      target_id: client.id,
+    });
+  });
+
+  revalidatePath('/admin/clientes');
+
+  return {
+    success: true,
+    formattedPhone: validation.formatted,
+    cleanDigits: validation.cleanDigits,
+  };
+}
+
+/**
+ * Registra que o WhatsApp Web / App foi aberto pelo administrador para este convite.
+ */
+export async function recordWhatsAppOpened(clientId: string): Promise<{ success: boolean }> {
+  await requireUser(true);
+  const database = db();
+  await database
+    .update(invitations)
+    .set({
+      whatsapp_opened_at: new Date(),
+    })
+    .where(eq(invitations.client_id, clientId));
+
+  revalidatePath('/admin/clientes');
+  return { success: true };
+}
+
+/**
+ * Registra confirmação manual de envio no WhatsApp pelo administrador.
+ * Nota: A ativação real da conta ainda depende exclusivamente do Neon Auth no momento do cadastro da senha.
+ */
+export async function confirmWhatsAppSent(clientId: string): Promise<{ success: boolean }> {
+  await requireUser(true);
+  const database = db();
+  await database
+    .update(invitations)
+    .set({
+      whatsapp_confirmed_at: new Date(),
+    })
+    .where(eq(invitations.client_id, clientId));
+
+  revalidatePath('/admin/clientes');
+  return { success: true };
+}
+
+/**
+ * Prepara o envio por WhatsApp para o cliente:
+ * - Se não houver telefone cadastrado, solicita abertura do modal de telefone.
+ * - Valida formato E.164.
+ * - Gera o link seguro e temporário de 7 dias.
+ * - Formata a mensagem com o primeiro nome do cliente.
+ * - Abre o link oficial wa.me (ou executa via Cloud API caso configurada e com consentimento).
+ */
+export async function prepareWhatsAppInvitation({
+  clientId,
+  sendViaCloudApi = false,
+}: {
+  clientId: string;
+  sendViaCloudApi?: boolean;
+}): Promise<PrepareWhatsAppResponse> {
+  const actor = await requireUser(true);
+  const database = db();
+
+  const [client] = await database.select().from(clients).where(eq(clients.id, clientId)).limit(1);
+  if (!client) {
+    return { success: false, error: 'Cliente não encontrado.' };
+  }
+  if (!client.enabled) {
+    return { success: false, error: 'Cliente desabilitado. Habilite o acesso antes de enviar o convite.' };
+  }
+
+  // Se o cliente não tem telefone, indicar necessidade do modal
+  if (!client.phone) {
+    return {
+      success: false,
+      needsPhone: true,
+      clientName: client.name,
+      error: 'Cliente não possui WhatsApp cadastrado.',
+    };
+  }
+
+  const phoneValidation = validateAndFormatPhone(client.phone);
+  if (!phoneValidation.valid) {
+    return {
+      success: false,
+      needsPhone: true,
+      clientName: client.name,
+      error: `Telefone cadastrado é inválido: ${phoneValidation.error}`,
+    };
+  }
+
+  // Gera o link seguro temporário (7 dias)
+  const linkRes = await generateClientActivationLink(client.id);
+  if (!linkRes.success || !linkRes.inviteUrl) {
+    return { success: false, error: linkRes.error || 'Falha ao gerar link seguro de ativação.' };
+  }
+
+  const inviteUrl = linkRes.inviteUrl;
+  const firstName = extractFirstName(client.name);
+  const message = buildPersonalizedWhatsAppMessage({ clientName: client.name, inviteUrl });
+
+  // Tentar envio via Cloud API caso requisitado e com consentimento
+  if (sendViaCloudApi) {
+    const cloudApiRes = await sendWhatsAppCloudApiInvitation({
+      toCleanPhone: phoneValidation.cleanDigits,
+      clientFirstName: firstName,
+      inviteUrl,
+      hasConsent: Boolean(client.whatsapp_consent),
+    });
+
+    if (cloudApiRes.success) {
+      await database
+        .update(invitations)
+        .set({
+          whatsapp_opened_at: new Date(),
+          whatsapp_confirmed_at: new Date(),
+        })
+        .where(eq(invitations.client_id, client.id));
+
+      revalidatePath('/admin/clientes');
+
+      return {
+        success: true,
+        mode: 'cloud_api',
+        messageId: cloudApiRes.messageId,
+        inviteUrl,
+        formattedPhone: phoneValidation.formatted,
+      };
+    }
+  }
+
+  // Modo padrão gratuito e oficial: Click-to-chat (wa.me)
+  const clickToChatUrl = buildClickToChatUrl(phoneValidation.cleanDigits, message);
+
+  // Registrar que o WhatsApp foi preparado e aberto
+  await database
+    .update(invitations)
+    .set({
+      whatsapp_opened_at: new Date(),
+    })
+    .where(eq(invitations.client_id, client.id));
+
+  revalidatePath('/admin/clientes');
+
+  return {
+    success: true,
+    mode: 'wa_me',
+    clickToChatUrl,
+    message,
+    inviteUrl,
+    phone: client.phone,
+    formattedPhone: phoneValidation.formatted,
   };
 }
 
@@ -219,7 +445,7 @@ export async function validateInvitationToken(rawToken: string) {
   }
 
   const [client] = await database
-    .select({ id: clients.id, name: clients.name, email: clients.email })
+    .select({ id: clients.id, name: clients.name, email: clients.email, phone: clients.phone })
     .from(clients)
     .where(eq(clients.id, invitation.client_id))
     .limit(1);

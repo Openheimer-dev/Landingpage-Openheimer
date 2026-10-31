@@ -23,6 +23,24 @@ export function ClientForm({ client }: { client?: Client }) {
           <input name="email" type="email" required autoComplete="email" />
         </label>
       )}
+      <label>
+        WhatsApp / Celular com DDD
+        <input
+          name="phone"
+          type="tel"
+          defaultValue={client?.phone || ''}
+          placeholder="(11) 98765-4321"
+        />
+      </label>
+      <label style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer', fontSize: 12 }}>
+        <input
+          name="whatsapp_consent"
+          type="checkbox"
+          defaultChecked={client?.whatsapp_consent ?? true}
+          style={{ width: 'auto' }}
+        />
+        <span>Cliente autorizou contato comercial e notificações do projeto via WhatsApp</span>
+      </label>
       {client && (
         <label style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer' }}>
           <input name="enabled" type="checkbox" defaultChecked={client.enabled} style={{ width: 'auto' }} />
