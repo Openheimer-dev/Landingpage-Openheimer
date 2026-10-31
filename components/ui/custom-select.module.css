@@ -1,0 +1,173 @@
+.wrapper {
+  position: relative;
+  width: 100%;
+  font-family: inherit;
+}
+
+.trigger {
+  width: 100%;
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background-color: #FAF7F2;
+  border: 1px solid rgba(20, 38, 61, 0.18);
+  border-radius: 12px;
+  color: #14263D;
+  font-size: 14.5px;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+  user-select: none;
+}
+
+.trigger:hover:not(:disabled) {
+  border-color: rgba(20, 38, 61, 0.35);
+  background-color: #FFFFFF;
+}
+
+.trigger:focus-visible {
+  outline: none;
+  border-color: #14263D;
+  box-shadow: 0 0 0 3px rgba(20, 38, 61, 0.12);
+}
+
+.triggerOpen {
+  border-color: #14263D;
+  background-color: #FFFFFF;
+  box-shadow: 0 0 0 3px rgba(20, 38, 61, 0.10);
+}
+
+.trigger:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.valueText {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.placeholder {
+  color: #828F9E;
+  font-weight: 400;
+}
+
+.chevron {
+  color: #14263D;
+  opacity: 0.7;
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  flex-shrink: 0;
+}
+
+.chevronOpen {
+  transform: rotate(180deg);
+}
+
+.dropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 999;
+  max-height: 280px;
+  overflow-y: auto;
+  background-color: #FFFFFF;
+  border: 1px solid rgba(20, 38, 61, 0.14);
+  border-radius: 14px;
+  padding: 6px;
+  box-shadow: 0 14px 36px rgba(20, 38, 61, 0.14), 0 2px 8px rgba(20, 38, 61, 0.04);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  animation: dropdownIn 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes dropdownIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #14263D;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  text-align: left;
+  transition: background-color 120ms ease, color 120ms ease;
+  user-select: none;
+}
+
+.option:hover,
+.optionFocused {
+  background-color: #F3EFE7;
+  color: #14263D;
+}
+
+.optionSelected {
+  background-color: rgba(20, 38, 61, 0.06);
+  font-weight: 600;
+}
+
+.optionLabel {
+  flex: 1;
+  min-width: 0;
+}
+
+.optionDescription {
+  display: block;
+  font-size: 12px;
+  color: #6C7A8A;
+  font-weight: 400;
+  margin-top: 1px;
+}
+
+.checkIcon {
+  color: #14263D;
+  flex-shrink: 0;
+}
+
+.empty {
+  padding: 14px;
+  text-align: center;
+  font-size: 13px;
+  color: #828F9E;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dropdown {
+    animation: none;
+  }
+  .chevron {
+    transition: none;
+  }
+}
+
+
+.fieldLabel {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: #34475a;
+  margin-bottom: 8px;
+}

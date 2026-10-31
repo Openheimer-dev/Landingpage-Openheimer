@@ -1,10 +1,11 @@
 'use client';
 import Link from 'next/link';
-import { useState, type FormEvent } from 'react';
+import { useState, useEffect, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, ArrowLeft, Eye, EyeOff, LockKeyhole, Check, Layers3 } from 'lucide-react';
+import { ArrowRight, ArrowLeft, Eye, EyeOff, LockKeyhole, Layers3, Sparkles, Check } from 'lucide-react';
 import { authClient } from '@/lib/auth/client';
 import { Logo } from '@/components/ui';
+import { Notice } from '@/components/ui/notice';
 import s from './auth.module.css';
 
 export type AuthMode = 'login' | 'recover' | 'verify' | 'reset';
@@ -32,8 +33,22 @@ export function AuthExperience({
   const [code, setCode] = useState('');
   const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState('');
-  const [success, setSuccess] = useState(false);
+  const [notice, setNotice] = useState(() => {
+    if (typeof window !== 'undefined' && mode === 'login') {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('activated') === '1') {
+        return 'Sua conta foi ativada com sucesso! Você já pode entrar com seu e-mail e a senha criada.';
+      }
+    }
+    return '';
+  });
+  const [success, setSuccess] = useState(() => {
+    if (typeof window !== 'undefined' && mode === 'login') {
+      const params = new URLSearchParams(window.location.search);
+      return params.get('activated') === '1';
+    }
+    return false;
+  });
   const [codeSent, setCodeSent] = useState(false);
   const [fieldError, setFieldError] = useState('');
   const [invalidLink, setInvalidLink] = useState(!resetLinkPresent);
@@ -304,10 +319,12 @@ export function AuthExperience({
                   </Link>
                 )}
                 {notice && (
-                  <div className={success ? s.notice : s.alert} role={success ? 'status' : 'alert'} aria-live="polite">
-                    {success && <Check size={18} />}
-                    <div style={{ display: 'grid', gap: 6, width: '100%' }}>
-                      <p>{notice}</p>
+                  <Notice
+                    variant={success ? 'success' : 'error'}
+                    title={success ? 'Tudo certo' : 'Atenção'}
+                  >
+                    <div>
+                      <p style={{ margin: 0 }}>{notice}</p>
                       {needsVerification && (
                         <Link
                           className={s.primary}
@@ -317,9 +334,13 @@ export function AuthExperience({
                           Confirmar meu e-mail <ArrowRight size={15} />
                         </Link>
                       )}
-                      {!success && mode === 'reset' && <Link href="/cliente/recuperar">Solicitar outro link</Link>}
+                      {!success && mode === 'reset' && (
+                        <Link href="/cliente/recuperar" style={{ display: 'inline-block', marginTop: 8, fontSize: 12 }}>
+                          Solicitar outro link
+                        </Link>
+                      )}
                     </div>
-                  </div>
+                  </Notice>
                 )}
                 <button className={s.primary} disabled={busy || (success && mode === 'reset')} type="submit">
                   {busy ? (
@@ -367,12 +388,32 @@ export function AuthExperience({
               </form>
             )}
             {mode === 'login' ? (
-              <div className={s.support}>
-                <span>Primeiro acesso ou precisa ativar sua conta?</span>
-                <Link href="/cliente/confirmar">
-                  Confirmar meu e-mail <ArrowRight size={14} />
-                </Link>
-              </div>
+              <>
+                <div className={s.support}>
+                  <span>Primeiro acesso ou precisa ativar sua conta?</span>
+                  <Link href="/cliente/confirmar">
+                    Confirmar meu e-mail <ArrowRight size={14} />
+                  </Link>
+                </div>
+
+                <div className={s.nonClientCard}>
+                  <div className={s.nonClientHeader}>
+                    <Sparkles size={15} style={{ color: '#14263D' }} />
+                    <span>Ainda não tem acesso à sua área exclusiva?</span>
+                  </div>
+                  <p className={s.nonClientText}>
+                    Este portal é restrito aos projetos ativos que desenvolvo. Quer tirar sua ideia do papel com um site de alto padrão?
+                  </p>
+                  <a
+                    href="https://wa.me/5514998218151?text=Ol%C3%A1%20Miguel!%20Gostaria%20de%20solicitar%20um%20or%C3%A7amento%20para%20o%20meu%20projeto."
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={s.nonClientCta}
+                  >
+                    Vamos começar seu projeto <ArrowRight size={14} />
+                  </a>
+                </div>
+              </>
             ) : (
               <Link href="/cliente/entrar" className={s.back}>
                 <ArrowLeft size={15} /> Voltar para entrar

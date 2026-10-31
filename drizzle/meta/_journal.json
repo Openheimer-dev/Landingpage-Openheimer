@@ -36,6 +36,13 @@
       "when": 1793380077306,
       "tag": "0004_supreme_supreme_intelligence",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1793397000000,
+      "tag": "0005_special_delivery_and_invitations",
+      "breakpoints": true
     }
   ]
 }

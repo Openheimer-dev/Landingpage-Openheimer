@@ -11,7 +11,7 @@
     "start": "next start --hostname 0.0.0.0",
     "lint": "eslint app components lib --max-warnings=0",
     "typecheck": "tsc --noEmit",
-    "test:portal": "node scripts/test_project_portal.mjs"
+    "test:portal": "tsx scripts/test_project_portal.mjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
@@ -27,7 +27,8 @@
     "next": "^16.4.3",
     "pg": "^8.23.1",
     "react": "19.0.0",
-    "react-dom": "19.0.0"
+    "react-dom": "19.0.0",
+    "resend": "^6.37.0"
   },
   "devDependencies": {
     "@types/node": "22.19.0",

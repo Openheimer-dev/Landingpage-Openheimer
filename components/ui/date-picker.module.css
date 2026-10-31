@@ -1,0 +1,254 @@
+.wrapper {
+  position: relative;
+  width: 100%;
+  font-family: inherit;
+}
+
+.trigger {
+  width: 100%;
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  background-color: #FAF7F2;
+  border: 1px solid rgba(20, 38, 61, 0.18);
+  border-radius: 12px;
+  color: #14263D;
+  font-size: 14.5px;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+  user-select: none;
+}
+
+.trigger:hover:not(:disabled) {
+  border-color: rgba(20, 38, 61, 0.35);
+  background-color: #FFFFFF;
+}
+
+.trigger:focus-visible {
+  outline: none;
+  border-color: #14263D;
+  box-shadow: 0 0 0 3px rgba(20, 38, 61, 0.12);
+}
+
+.triggerOpen {
+  border-color: #14263D;
+  background-color: #FFFFFF;
+  box-shadow: 0 0 0 3px rgba(20, 38, 61, 0.10);
+}
+
+.trigger:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.triggerContent {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+}
+
+.calendarIcon {
+  color: #14263D;
+  opacity: 0.7;
+  flex-shrink: 0;
+}
+
+.valueText {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.placeholder {
+  color: #828F9E;
+  font-weight: 400;
+}
+
+.clearButton {
+  border: none;
+  background: transparent;
+  color: #7A8795;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 120ms ease, background-color 120ms ease;
+}
+
+.clearButton:hover {
+  color: #14263D;
+  background-color: rgba(20, 38, 61, 0.08);
+}
+
+.popover {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 999;
+  width: 310px;
+  background-color: #FFFFFF;
+  border: 1px solid rgba(20, 38, 61, 0.14);
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: 0 16px 40px rgba(20, 38, 61, 0.14), 0 2px 8px rgba(20, 38, 61, 0.04);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  animation: popoverIn 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes popoverIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.monthLabel {
+  font-size: 15px;
+  font-weight: 600;
+  color: #14263D;
+  text-transform: capitalize;
+}
+
+.navButton {
+  border: 1px solid rgba(20, 38, 61, 0.12);
+  background: #FAF7F2;
+  color: #14263D;
+  cursor: pointer;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.navButton:hover {
+  background-color: #F0ECE3;
+  border-color: rgba(20, 38, 61, 0.25);
+}
+
+.daysHeader {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  text-align: center;
+  margin-bottom: 8px;
+}
+
+.dayOfWeek {
+  font-size: 11px;
+  font-weight: 600;
+  color: #8C99A8;
+  text-transform: uppercase;
+  padding-block: 2px;
+}
+
+.daysGrid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.dayCell {
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #14263D;
+  border: none;
+  background: transparent;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+  user-select: none;
+}
+
+.dayCell:hover:not(:disabled) {
+  background-color: #F3EFE7;
+}
+
+.dayCellOutside {
+  opacity: 0.3;
+}
+
+.dayCellToday {
+  font-weight: 700;
+  border: 1px solid rgba(20, 38, 61, 0.35);
+}
+
+.dayCellSelected {
+  background-color: #14263D !important;
+  color: #FFFFFF !important;
+  font-weight: 700;
+}
+
+.dayCellDisabled {
+  opacity: 0.25;
+  cursor: not-allowed;
+}
+
+.footerActions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(20, 38, 61, 0.08);
+}
+
+.actionBtn {
+  background: none;
+  border: none;
+  color: #14263D;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: 6px;
+  transition: opacity 120ms ease;
+}
+
+.actionBtn:hover {
+  opacity: 0.7;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .popover {
+    animation: none;
+  }
+}
+
+
+.fieldLabel {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: #34475a;
+  margin-bottom: 8px;
+}
