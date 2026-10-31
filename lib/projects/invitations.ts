@@ -24,6 +24,67 @@ export type InvitationDetail = {
   sent_at: Date | null;
 };
 
+/**
+ * Gera um link de ativação exclusivo para o cliente sem disparar e-mail,
+ * permitindo que o administrador copie e envie diretamente (ex: WhatsApp).
+ */
+export async function generateClientActivationLink(clientId: string): Promise<{ success: boolean; inviteUrl?: string; error?: string }> {
+  const actor = await requireUser(true);
+  const database = db();
+
+  const [client] = await database.select().from(clients).where(eq(clients.id, clientId)).limit(1);
+  if (!client) {
+    return { success: false, error: 'Cliente não encontrado.' };
+  }
+  if (!client.enabled) {
+    return { success: false, error: 'Cliente desabilitado. Habilite o acesso antes de gerar o link.' };
+  }
+
+  const rawToken = randomBytes(32).toString('hex');
+  const tokenHash = hashToken(rawToken);
+  const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000); // 7 dias
+
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://openpage-blush.vercel.app';
+  const inviteUrl = `${siteUrl.replace(/\/$/, '')}/cliente/ativar?token=${rawToken}`;
+
+  await database.transaction(async tx => {
+    const [existing] = await tx.select().from(invitations).where(eq(invitations.client_id, client.id)).limit(1);
+    if (existing) {
+      await tx
+        .update(invitations)
+        .set({
+          token_hash: tokenHash,
+          expires_at: expiresAt,
+          accepted_at: null,
+          status: 'pending',
+          created_at: new Date(),
+          delivery_error: null,
+        })
+        .where(eq(invitations.id, existing.id));
+    } else {
+      await tx.insert(invitations).values({
+        client_id: client.id,
+        token_hash: tokenHash,
+        expires_at: expiresAt,
+        status: 'pending',
+      });
+    }
+
+    await tx.insert(audit).values({
+      actor_id: actor.id,
+      action: 'client_activation_link_generated',
+      target_id: client.id,
+    });
+  });
+
+  revalidatePath('/admin/clientes');
+
+  return {
+    success: true,
+    inviteUrl,
+  };
+}
+
 export async function sendClientInvitation(clientId: string): Promise<{ success: boolean; inviteUrl?: string; error?: string }> {
   const actor = await requireUser(true);
   const database = db();
@@ -38,7 +99,7 @@ export async function sendClientInvitation(clientId: string): Promise<{ success:
 
   const rawToken = randomBytes(32).toString('hex');
   const tokenHash = hashToken(rawToken);
-  const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000); // 7 days
+  const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000); // 7 dias
 
   // Get app base URL
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://openpage-blush.vercel.app';
@@ -76,7 +137,7 @@ export async function sendClientInvitation(clientId: string): Promise<{ success:
     });
   });
 
-  // Dispatch Email via Resend
+  // Dispatch Email via Nodemailer (lib/email/mailer via lib/email/resend)
   const { subject, html } = inviteEmailTemplate({
     clientName: client.name,
     inviteUrl,
@@ -104,7 +165,7 @@ export async function sendClientInvitation(clientId: string): Promise<{ success:
       .update(invitations)
       .set({
         status: 'failed',
-        delivery_error: emailResult.error || 'Falha ao enviar e-mail',
+        delivery_error: emailResult.error || 'Falha ao enviar e-mail via Nodemailer',
       })
       .where(eq(invitations.client_id, client.id));
   }

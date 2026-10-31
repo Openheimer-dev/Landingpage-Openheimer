@@ -26,6 +26,14 @@ function isReplay(eventId: string): boolean {
 
 export async function POST(request: NextRequest) {
   try {
+    const secret = process.env.NEON_AUTH_WEBHOOK_SECRET;
+    if (secret) {
+      const headerSecret = request.headers.get('x-neon-auth-webhook-secret') || request.headers.get('x-webhook-secret');
+      if (headerSecret !== secret) {
+        return NextResponse.json({ error: 'Assinatura/Segredo inválido' }, { status: 401 });
+      }
+    }
+
     const rawBody = await request.text();
     if (!rawBody) {
       return NextResponse.json({ error: 'Corpo da requisição vazio' }, { status: 400 });
@@ -106,9 +114,11 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: true, event: eventType }, { status: 200 });
     }
 
-    return NextResponse.json({ received: true, event: eventType }, { status: 200 });
+    // Unknown event
+    return NextResponse.json({ received: true, unhandledEvent: eventType }, { status: 200 });
   } catch (err) {
-    console.error('[auth-webhook] Erro ao processar webhook do Neon Auth:', err instanceof Error ? err.message : err);
-    return NextResponse.json({ error: 'Falha interna ao processar evento' }, { status: 500 });
+    const message = err instanceof Error ? err.message : String(err);
+    console.error('[webhook/auth] Erro ao processar evento:', message);
+    return NextResponse.json({ error: 'Erro interno ao processar evento de e-mail' }, { status: 500 });
   }
 }
