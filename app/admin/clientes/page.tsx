@@ -4,7 +4,7 @@ import { ClientForm } from '@/components/project-portal/forms';
 import { ClientInvitationActions } from '@/components/project-portal/client-invitation-actions';
 import { db } from '@/lib/db';
 import { clients, invitations } from '@/lib/db/schema';
-import { Users, Mail, UserCheck, Clock, AlertTriangle, ShieldCheck, Plus } from 'lucide-react';
+import { Users, Mail, UserCheck, Clock, AlertTriangle, ShieldCheck, Plus, MessageCircle } from 'lucide-react';
 
 export const metadata = {
   title: 'Gestão de Clientes — Painel Administrativo',
@@ -110,7 +110,7 @@ export default async function AdminClientesPage() {
                         month: '2-digit',
                       })
                     : '';
-                  badgeText = dateStr ? `Convite enviado em ${dateStr}` : 'Convite enviado';
+                  badgeText = dateStr ? `E-mail enviado em ${dateStr}` : 'E-mail enviado';
                   badgeIcon = <Mail size={12} />;
                 } else if (invitation.status === 'failed') {
                   badgeStyle = {
@@ -121,13 +121,15 @@ export default async function AdminClientesPage() {
                   badgeText = 'Falha no envio';
                   badgeIcon = <AlertTriangle size={12} />;
                 } else {
+                  // Status: pending
+                  const isWhatsAppNotice = invitation.delivery_error?.includes('WhatsApp') || Boolean(invitation.token_hash);
                   badgeStyle = {
                     background: '#fdf5e6',
                     color: '#8a5e12',
                     border: '1px solid #8a5e1230',
                   };
-                  badgeText = 'Aguardando ativação';
-                  badgeIcon = <Clock size={12} />;
+                  badgeText = isWhatsAppNotice ? 'Aguardando ativação (WhatsApp)' : 'Aguardando ativação';
+                  badgeIcon = isWhatsAppNotice ? <MessageCircle size={12} /> : <Clock size={12} />;
                 }
               }
 

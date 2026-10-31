@@ -24,9 +24,17 @@ export type InvitationDetail = {
   sent_at: Date | null;
 };
 
+export type SendInvitationResponse = {
+  success: boolean;
+  inviteUrl?: string;
+  error?: string;
+  isTestingRestriction?: boolean;
+  authorizedTestEmail?: string;
+};
+
 /**
  * Gera um link de ativação exclusivo para o cliente sem disparar e-mail,
- * permitindo que o administrador copie e envie diretamente (ex: WhatsApp).
+ * permitindo que o administrador convide diretamente via WhatsApp com token oficial de 7 dias.
  */
 export async function generateClientActivationLink(clientId: string): Promise<{ success: boolean; inviteUrl?: string; error?: string }> {
   const actor = await requireUser(true);
@@ -85,7 +93,7 @@ export async function generateClientActivationLink(clientId: string): Promise<{ 
   };
 }
 
-export async function sendClientInvitation(clientId: string): Promise<{ success: boolean; inviteUrl?: string; error?: string }> {
+export async function sendClientInvitation(clientId: string): Promise<SendInvitationResponse> {
   const actor = await requireUser(true);
   const database = db();
 
@@ -107,7 +115,6 @@ export async function sendClientInvitation(clientId: string): Promise<{ success:
 
   // Insert or update invitation
   await database.transaction(async tx => {
-    // Check existing pending invitation
     const [existing] = await tx.select().from(invitations).where(eq(invitations.client_id, client.id)).limit(1);
     if (existing) {
       await tx
@@ -161,11 +168,15 @@ export async function sendClientInvitation(clientId: string): Promise<{ success:
       })
       .where(eq(invitations.client_id, client.id));
   } else {
+    // IMPORTANTE: Não marcar como 'sent' quando o Resend bloquear ou falhar a entrega!
+    // Manter como 'pending' para permitir ativação via WhatsApp
     await database
       .update(invitations)
       .set({
-        status: 'failed',
-        delivery_error: emailResult.error || 'Falha ao enviar e-mail via Nodemailer',
+        status: 'pending',
+        delivery_error: emailResult.isTestingRestriction
+          ? 'Modo de testes do Resend (envio via WhatsApp disponível)'
+          : (emailResult.error || 'Falha na entrega por e-mail'),
       })
       .where(eq(invitations.client_id, client.id));
   }
@@ -176,6 +187,8 @@ export async function sendClientInvitation(clientId: string): Promise<{ success:
     success: emailResult.success,
     inviteUrl,
     error: emailResult.error,
+    isTestingRestriction: emailResult.isTestingRestriction,
+    authorizedTestEmail: emailResult.authorizedTestEmail,
   };
 }
 
@@ -316,7 +329,7 @@ export async function activateClientAccount(formData: FormData): Promise<{ succe
       });
     });
 
-    // Send welcome confirmation email
+    // Send welcome confirmation email (if in test mode and not authorized email, sendMail will gracefully handle it)
     const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://openpage-blush.vercel.app';
     const portalUrl = `${siteUrl.replace(/\/$/, '')}/cliente/entrar`;
     const { subject, html } = accountActivatedEmailTemplate({

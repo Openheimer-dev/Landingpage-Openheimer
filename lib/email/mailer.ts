@@ -29,10 +29,29 @@ export interface SendMailResult {
   code?: string;
   accepted?: string[];
   rejected?: string[];
+  isTestingRestriction?: boolean;
+  authorizedTestEmail?: string;
 }
 
 let cachedTransporter: Transporter<SMTPTransport.SentMessageInfo> | null = null;
 let cachedResend: Resend | null = null;
+
+export function getAuthorizedTestEmail(): string {
+  return process.env.AUTHORIZED_TEST_EMAIL || 'mi.c.openheimer@gmail.com';
+}
+
+export function isTestingRestrictionError(message: string, code?: string): boolean {
+  const m = (message || '').toLowerCase();
+  const c = (code || '').toLowerCase();
+  return (
+    m.includes('only send testing emails') ||
+    m.includes('verify your domain') ||
+    m.includes('resend.com/domains') ||
+    m.includes('testing emails to your own email address') ||
+    c.includes('testing') ||
+    (c === 'smtp_rejected' && m.includes('testing'))
+  );
+}
 
 export function getSmtpConfig(): SmtpConfig {
   const host = process.env.SMTP_HOST || 'smtp.resend.com';
@@ -144,7 +163,8 @@ export async function verifySmtpConnection(): Promise<{ ok: boolean; error?: str
 
 /**
  * Envia e-mail via Nodemailer SMTP (com fallback automático para API Resend em caso de bloqueio de portas em serverless).
- * NUNCA retorna sucesso falso quando não houver envio real.
+ * Detecta explicitamente a restrição de modo de testes do Resend (quando o domínio ainda não foi verificado),
+ * preservando o envio de testes para o endereço autorizado da conta e sinalizando a restrição para os demais.
  */
 export async function sendMail(options: SendMailOptions): Promise<SendMailResult> {
   const config = getSmtpConfig();
@@ -152,6 +172,7 @@ export async function sendMail(options: SendMailOptions): Promise<SendMailResult
   const toList = Array.isArray(options.to) ? options.to : [options.to];
   const transporter = getSmtpTransporter();
   const resendApi = getResendApiClient();
+  const authorizedTestEmail = getAuthorizedTestEmail();
 
   if (!transporter && !resendApi) {
     const errorMsg = 'Nenhum provedor de e-mail configurado (defina SMTP_PASSWORD ou RESEND_API_KEY).';
@@ -161,6 +182,7 @@ export async function sendMail(options: SendMailOptions): Promise<SendMailResult
       transport: 'smtp',
       error: errorMsg,
       code: 'NO_CONFIG',
+      authorizedTestEmail,
     };
   }
 
@@ -191,11 +213,16 @@ export async function sendMail(options: SendMailOptions): Promise<SendMailResult
       const rejected = (info.rejected || []).map(String);
 
       if (rejected.length > 0 && accepted.length === 0) {
+        const isRestricted = isTestingRestrictionError(rejected.join(' '), 'SMTP_REJECTED');
         return {
           success: false,
           transport: 'smtp',
-          error: `Destinatários rejeitados pelo servidor SMTP: ${rejected.join(', ')}`,
-          code: 'SMTP_REJECTED',
+          error: isRestricted
+            ? `O Resend está em modo de testes e permite envio apenas para o e-mail autorizado (${authorizedTestEmail}).`
+            : `Destinatários rejeitados pelo servidor SMTP: ${rejected.join(', ')}`,
+          code: isRestricted ? 'TEST_MODE_RESTRICTION' : 'SMTP_REJECTED',
+          isTestingRestriction: isRestricted,
+          authorizedTestEmail,
           rejected,
         };
       }
@@ -207,9 +234,23 @@ export async function sendMail(options: SendMailOptions): Promise<SendMailResult
         messageId: info.messageId,
         accepted,
         rejected,
+        authorizedTestEmail,
       };
     } catch (smtpErr) {
       const smtpMessage = smtpErr instanceof Error ? smtpErr.message : String(smtpErr);
+      const isRestrictedSmtp = isTestingRestrictionError(smtpMessage);
+
+      if (isRestrictedSmtp) {
+        return {
+          success: false,
+          transport: 'smtp',
+          error: `O Resend está em modo de testes (domínio não verificado) e permite envio apenas para o e-mail autorizado (${authorizedTestEmail}).`,
+          code: 'TEST_MODE_RESTRICTION',
+          isTestingRestriction: true,
+          authorizedTestEmail,
+        };
+      }
+
       console.warn(`[mailer] Falha no envio SMTP (${smtpMessage}).`);
 
       // Se tivermos a API Resend como fallback (ex: em Vercel Functions onde portas SMTP são restritas)
@@ -226,11 +267,16 @@ export async function sendMail(options: SendMailOptions): Promise<SendMailResult
           });
 
           if (apiRes.error) {
+            const isRestrictedApi = isTestingRestrictionError(apiRes.error.message, apiRes.error.name);
             return {
               success: false,
               transport: 'resend_api',
-              error: apiRes.error.message,
-              code: apiRes.error.name,
+              error: isRestrictedApi
+                ? `O Resend está em modo de testes e permite envio apenas para o e-mail autorizado (${authorizedTestEmail}).`
+                : apiRes.error.message,
+              code: isRestrictedApi ? 'TEST_MODE_RESTRICTION' : apiRes.error.name,
+              isTestingRestriction: isRestrictedApi,
+              authorizedTestEmail,
             };
           }
 
@@ -240,14 +286,20 @@ export async function sendMail(options: SendMailOptions): Promise<SendMailResult
             transport: 'resend_api',
             messageId: apiRes.data?.id,
             accepted: toList,
+            authorizedTestEmail,
           };
         } catch (apiErr) {
           const apiMessage = apiErr instanceof Error ? apiErr.message : String(apiErr);
+          const isRestrictedApi = isTestingRestrictionError(apiMessage);
           return {
             success: false,
             transport: 'resend_api',
-            error: `Falha SMTP (${smtpMessage}) e falha Resend API (${apiMessage})`,
-            code: 'ALL_TRANSPORTS_FAILED',
+            error: isRestrictedApi
+              ? `O Resend está em modo de testes e permite envio apenas para o e-mail autorizado (${authorizedTestEmail}).`
+              : `Falha SMTP (${smtpMessage}) e falha Resend API (${apiMessage})`,
+            code: isRestrictedApi ? 'TEST_MODE_RESTRICTION' : 'ALL_TRANSPORTS_FAILED',
+            isTestingRestriction: isRestrictedApi,
+            authorizedTestEmail,
           };
         }
       }
@@ -257,6 +309,7 @@ export async function sendMail(options: SendMailOptions): Promise<SendMailResult
         transport: 'smtp',
         error: `Falha no servidor SMTP: ${smtpMessage}`,
         code: 'SMTP_ERROR',
+        authorizedTestEmail,
       };
     }
   }
@@ -274,11 +327,16 @@ export async function sendMail(options: SendMailOptions): Promise<SendMailResult
       });
 
       if (apiRes.error) {
+        const isRestricted = isTestingRestrictionError(apiRes.error.message, apiRes.error.name);
         return {
           success: false,
           transport: 'resend_api',
-          error: apiRes.error.message,
-          code: apiRes.error.name,
+          error: isRestricted
+            ? `O Resend está em modo de testes e permite envio apenas para o e-mail autorizado (${authorizedTestEmail}).`
+            : apiRes.error.message,
+          code: isRestricted ? 'TEST_MODE_RESTRICTION' : apiRes.error.name,
+          isTestingRestriction: isRestricted,
+          authorizedTestEmail,
         };
       }
 
@@ -287,13 +345,20 @@ export async function sendMail(options: SendMailOptions): Promise<SendMailResult
         transport: 'resend_api',
         messageId: apiRes.data?.id,
         accepted: toList,
+        authorizedTestEmail,
       };
     } catch (apiErr) {
+      const apiMessage = apiErr instanceof Error ? apiErr.message : String(apiErr);
+      const isRestricted = isTestingRestrictionError(apiMessage);
       return {
         success: false,
         transport: 'resend_api',
-        error: apiErr instanceof Error ? apiErr.message : String(apiErr),
-        code: 'API_ERROR',
+        error: isRestricted
+          ? `O Resend está em modo de testes e permite envio apenas para o e-mail autorizado (${authorizedTestEmail}).`
+          : apiMessage,
+        code: isRestricted ? 'TEST_MODE_RESTRICTION' : 'API_ERROR',
+        isTestingRestriction: isRestricted,
+        authorizedTestEmail,
       };
     }
   }
@@ -303,5 +368,6 @@ export async function sendMail(options: SendMailOptions): Promise<SendMailResult
     transport: 'smtp',
     error: 'Configuração de transporte de e-mail não encontrada.',
     code: 'NOT_CONFIGURED',
+    authorizedTestEmail,
   };
 }

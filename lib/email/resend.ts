@@ -7,11 +7,13 @@ export type SendEmailResult = {
   transport?: string;
   error?: string;
   code?: string;
+  isTestingRestriction?: boolean;
+  authorizedTestEmail?: string;
 };
 
 /**
  * Envia e-mail através da infraestrutura centralizada Nodemailer SMTP + Resend API.
- * Nunca retorna sucesso simulado.
+ * Detecta e sinaliza modo de testes sem retornar sucessos falsos.
  */
 export async function sendEmail(params: SendEmailParams): Promise<SendEmailResult> {
   const result: SendMailResult = await sendMail(params);
@@ -21,5 +23,7 @@ export async function sendEmail(params: SendEmailParams): Promise<SendEmailResul
     transport: result.transport,
     error: result.error,
     code: result.code,
+    isTestingRestriction: result.isTestingRestriction,
+    authorizedTestEmail: result.authorizedTestEmail,
   };
 }

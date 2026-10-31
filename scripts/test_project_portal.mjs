@@ -9,6 +9,7 @@ import {
   projectUpdateEmailTemplate,
   supportReplyEmailTemplate,
 } from '../lib/email/templates/index.ts';
+import { isTestingRestrictionError, getAuthorizedTestEmail } from '../lib/email/mailer.ts';
 
 // 1. Progress calculation tests
 assert.equal(progress([]), 0);
@@ -86,5 +87,18 @@ const reply = supportReplyEmailTemplate({
 });
 assert.ok(reply.html.includes('Já ajustei as cores'));
 console.log('✓ Testes dos 6 templates transacionais de e-mail (Resend): PASSOU');
+
+// 4. Test Resend testing mode restriction detection & authorized email
+assert.equal(
+  isTestingRestrictionError('You can only send testing emails to your own email address (mi.c.openheimer@gmail.com).'),
+  true
+);
+assert.equal(
+  isTestingRestrictionError('To send to other addresses, please verify your domain at resend.com/domains.'),
+  true
+);
+assert.equal(isTestingRestrictionError('Connection timeout to SMTP server'), false);
+assert.equal(getAuthorizedTestEmail(), 'mi.c.openheimer@gmail.com');
+console.log('✓ Testes de detecção de modo de testes do Resend e e-mail autorizado: PASSOU');
 
 console.log('\nTODOS OS TESTES AUTOMATIZADOS DO PORTAL PASSARAM COM SUCESSO!');
