@@ -128,8 +128,11 @@ export const frCa: Dictionary = {
       "L'excellence dans les expériences numériques repose sur l'apprentissage soutenu, la pratique rigoureuse et la maîtrise des technologies d'avant-garde.",
     statusCompleted: "Complété",
     completedTooltip: "Module d'apprentissage validé avec document officiel de réussite",
+    featuredLabel: "En vedette",
     categories: {
       all: "Tous",
+      featured: "En vedette",
+      security: "Cybersécurité",
       dev: "Développement",
       ai: "Intelligence artificielle",
       cloud: "Infonuagique",

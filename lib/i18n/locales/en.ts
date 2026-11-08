@@ -128,8 +128,11 @@ export const en: Dictionary = {
       "Crafting world-class digital experiences stems from dedicated research, hands-on practice, and continuous professional mastery.",
     statusCompleted: "Completed",
     completedTooltip: "Official module completion verified on certificate document",
+    featuredLabel: "Featured",
     categories: {
       all: "All",
+      featured: "Featured",
+      security: "Cybersecurity",
       dev: "Development",
       ai: "Artificial Intelligence",
       cloud: "Cloud Computing",

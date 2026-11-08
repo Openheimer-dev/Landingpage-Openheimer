@@ -64,11 +64,11 @@ export const projects: Project[] = [
   },
 ];
 
-export type CertificateCategory = "dev" | "ai" | "cloud" | "data";
+export type CertificateCategory = "security" | "dev" | "ai" | "cloud" | "data";
 
 export type Certificate = {
   id: string;
-  title: string;
+  title: Record<string, string>;
   issuer: string;
   date?: string;
   image?: string;
@@ -76,12 +76,40 @@ export type Certificate = {
   pdf?: string;
   portrait?: boolean;
   category: CertificateCategory;
+  featured?: boolean;
 };
+
+export function getCertificateTitle(c: Certificate, locale?: string): string {
+  if (typeof c.title === "string") return c.title;
+  if (!locale) return c.title["pt-br"] || Object.values(c.title)[0] || "";
+  const key = locale.toLowerCase();
+  return c.title[key] || c.title["pt-br"] || Object.values(c.title)[0] || "";
+}
 
 export const certificates: Certificate[] = [
   {
+    id: "cisco-cybersecurity",
+    title: {
+      "pt-br": "Introdução à Cibersegurança",
+      en: "Introduction to Cybersecurity",
+      es: "Introducción a la Ciberseguridad",
+      "fr-ca": "Introduction à la cybersécurité",
+    },
+    issuer: "Cisco Networking Academy",
+    date: "2026-11-03",
+    image: "/certificates/cisco-cybersecurity.webp",
+    pdf: "/certificates/cisco-cybersecurity.pdf",
+    category: "security",
+    featured: true,
+  },
+  {
     id: "front-end",
-    title: "Bibliotecas de desenvolvimento front-end V8",
+    title: {
+      "pt-br": "Bibliotecas de desenvolvimento front-end V8",
+      en: "Front End Development Libraries V8",
+      es: "Librerías de desarrollo front-end V8",
+      "fr-ca": "Bibliothèques de développement front-end V8",
+    },
     issuer: "freeCodeCamp",
     date: "2026-10-23",
     image: "/certificates/front-end.webp",
@@ -89,10 +117,51 @@ export const certificates: Certificate[] = [
     verificationUrl:
       "https://www.freecodecamp.org/certification/fcc-0369815e-8b8c-4ed5-b7dc-e3259f85f041/front-end-development-libraries",
     category: "dev",
+    featured: true,
+  },
+  {
+    id: "web-design",
+    title: {
+      "pt-br": "Legacy Responsive Web Design V8",
+      en: "Legacy Responsive Web Design V8",
+      es: "Legacy Responsive Web Design V8",
+      "fr-ca": "Legacy Responsive Web Design V8",
+    },
+    issuer: "freeCodeCamp",
+    date: "2026-10-23",
+    image: "/certificates/web-design.webp",
+    pdf: "/certificates/web-design.pdf",
+    portrait: true,
+    verificationUrl:
+      "https://www.freecodecamp.org/certification/fcc-0369815e-8b8c-4ed5-b7dc-e3259f85f041/responsive-web-design",
+    category: "dev",
+    featured: true,
+  },
+  {
+    id: "claude-code-101",
+    title: {
+      "pt-br": "Claude Code 101",
+      en: "Claude Code 101",
+      es: "Claude Code 101",
+      "fr-ca": "Claude Code 101",
+    },
+    issuer: "Claude Academy",
+    date: "2026-11-03",
+    image: "/certificates/claude-code-101.webp",
+    pdf: "/certificates/claude-code-101.pdf",
+    verificationUrl:
+      "https://academy.claude.com/verify/ddee57d3552257c290b780bbfa81ce61",
+    category: "ai",
+    featured: true,
   },
   {
     id: "claude-101",
-    title: "Claude 101",
+    title: {
+      "pt-br": "Claude 101",
+      en: "Claude 101",
+      es: "Claude 101",
+      "fr-ca": "Claude 101",
+    },
     issuer: "Claude Academy",
     date: "2026-10-23",
     image: "/certificates/claude-101.webp",
@@ -102,20 +171,13 @@ export const certificates: Certificate[] = [
     category: "ai",
   },
   {
-    id: "web-design",
-    title: "Legacy Responsive Web Design V8",
-    issuer: "freeCodeCamp",
-    date: "2026-10-23",
-    image: "/certificates/web-design.webp",
-    pdf: "/certificates/web-design.pdf",
-    portrait: true,
-    verificationUrl:
-      "https://www.freecodecamp.org/certification/fcc-0369815e-8b8c-4ed5-b7dc-e3259f85f041/responsive-web-design",
-    category: "dev",
-  },
-  {
     id: "ms-ia-fundamentos-lideres",
-    title: "Entender os fundamentos da IA generativa para líderes empresariais",
+    title: {
+      "pt-br": "Entender os fundamentos da IA generativa para líderes empresariais",
+      en: "Understand generative AI fundamentals for business leaders",
+      es: "Comprender los aspectos básicos de la IA generativa para líderes empresariales",
+      "fr-ca": "Comprendre les principes fondamentaux de l'IA générative pour les dirigeants d'entreprise",
+    },
     issuer: "Microsoft",
     date: "2026-11-05",
     image: "/certificates/ms-ia-fundamentos-lideres.webp",
@@ -124,7 +186,12 @@ export const certificates: Certificate[] = [
   },
   {
     id: "ms-ia-solucoes-eficazes",
-    title: "Crie soluções eficazes de IA generativa em sua organização",
+    title: {
+      "pt-br": "Crie soluções eficazes de IA generativa em sua organização",
+      en: "Build effective generative AI solutions in your organization",
+      es: "Crear soluciones eficaces de IA generativa en su organización",
+      "fr-ca": "Créer des solutions efficaces d'IA générative au sein de votre organisation",
+    },
     issuer: "Microsoft",
     date: "2026-11-05",
     image: "/certificates/ms-ia-solucoes-eficazes.webp",
@@ -133,7 +200,12 @@ export const certificates: Certificate[] = [
   },
   {
     id: "ms-ia-copilot-valor-comercial",
-    title: "Aumente o valor comercial com as soluções do Microsoft Copilot",
+    title: {
+      "pt-br": "Aumente o valor comercial com as soluções do Microsoft Copilot",
+      en: "Drive business value with Microsoft Copilot solutions",
+      es: "Aumente el valor empresarial con las soluciones de Microsoft Copilot",
+      "fr-ca": "Générer de la valeur commerciale grâce aux solutions Microsoft Copilot",
+    },
     issuer: "Microsoft",
     date: "2026-11-05",
     image: "/certificates/ms-ia-copilot-valor-comercial.webp",
@@ -142,7 +214,12 @@ export const certificates: Certificate[] = [
   },
   {
     id: "ms-ia-ferramentas-fundicao",
-    title: "Aumente o valor comercial com IA usando as Ferramentas de Fundição da Microsoft",
+    title: {
+      "pt-br": "Aumente o valor comercial com IA usando as Ferramentas de Fundição da Microsoft",
+      en: "Drive business value with AI using Microsoft Foundry tools",
+      es: "Aumente el valor empresarial con IA mediante las herramientas de Microsoft Foundry",
+      "fr-ca": "Générer de la valeur commerciale avec l'IA grâce aux outils Microsoft Foundry",
+    },
     issuer: "Microsoft",
     date: "2026-11-05",
     image: "/certificates/ms-ia-ferramentas-fundicao.webp",
@@ -151,7 +228,12 @@ export const certificates: Certificate[] = [
   },
   {
     id: "ms-nuvem-beneficios",
-    title: "Descrever os benefícios do uso de serviços de nuvem",
+    title: {
+      "pt-br": "Descrever os benefícios do uso de serviços de nuvem",
+      en: "Describe the benefits of using cloud services",
+      es: "Describir las ventajas del uso de los servicios en la nube",
+      "fr-ca": "Décrire les avantages de l'utilisation des services infonuagiques",
+    },
     issuer: "Microsoft",
     date: "2026-10-20",
     image: "/certificates/ms-nuvem-beneficios.webp",
@@ -160,7 +242,12 @@ export const certificates: Certificate[] = [
   },
   {
     id: "ms-nuvem-tipos-servico",
-    title: "Descrever tipos de serviço de nuvem",
+    title: {
+      "pt-br": "Descrever tipos de serviço de nuvem",
+      en: "Describe cloud service types",
+      es: "Describir tipos de servicio en la nube",
+      "fr-ca": "Décrire les types de services infonuagiques",
+    },
     issuer: "Microsoft",
     date: "2026-10-20",
     image: "/certificates/ms-nuvem-tipos-servico.webp",
@@ -169,7 +256,12 @@ export const certificates: Certificate[] = [
   },
   {
     id: "ms-nuvem-computacao",
-    title: "Descreva a computação em nuvem",
+    title: {
+      "pt-br": "Descreva a computação em nuvem",
+      en: "Describe cloud computing",
+      es: "Describir la informática en la nube",
+      "fr-ca": "Décrire l'infonuagique",
+    },
     issuer: "Microsoft",
     date: "2026-10-20",
     image: "/certificates/ms-nuvem-computacao.webp",
@@ -178,7 +270,12 @@ export const certificates: Certificate[] = [
   },
   {
     id: "ms-dados-analise-insights",
-    title: "Explorar o processo de análise que transforma dados em insights",
+    title: {
+      "pt-br": "Explorar o processo de análise que transforma dados em insights",
+      en: "Explore the analytics process that turns data into insights",
+      es: "Explorar el proceso de análisis que transforma los datos en conclusiones",
+      "fr-ca": "Explorer le processus d'analyse qui transforme les données en informations stratégiques",
+    },
     issuer: "Microsoft",
     date: "2026-11-05",
     image: "/certificates/ms-dados-analise-insights.webp",

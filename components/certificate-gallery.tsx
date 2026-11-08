@@ -2,14 +2,19 @@
 
 import { useRef, useState, useEffect, useMemo } from "react";
 import Image from "next/image";
-import { X, CheckCircle2, ArrowUpRight, ZoomIn, Download, Layers } from "lucide-react";
-import { certificates, type Certificate, type CertificateCategory } from "@/lib/content";
+import { X, CheckCircle2, ArrowUpRight, ZoomIn, Download, Sparkles } from "lucide-react";
+import {
+  certificates,
+  getCertificateTitle,
+  type Certificate,
+  type CertificateCategory,
+} from "@/lib/content";
 import { LiquidGlassCard } from "./glass";
 import { useOverlayMotion } from "./use-overlay-motion";
 import { useI18n } from "@/lib/i18n/context";
 import { formatCertificateDate } from "@/lib/i18n/config";
 
-type FilterTab = "all" | CertificateCategory;
+type FilterTab = "all" | "featured" | CertificateCategory;
 
 export function CertificateGallery() {
   const { locale, t } = useI18n();
@@ -33,12 +38,24 @@ export function CertificateGallery() {
   }, [selected, reveal]);
 
   const filteredCertificates = useMemo(() => {
-    if (activeCategory === "all") return certificates;
+    if (activeCategory === "featured") {
+      return certificates.filter((c) => c.featured);
+    }
+    if (activeCategory === "all") {
+      // In "all", sort featured certificates to the top
+      return [...certificates].sort((a, b) => {
+        if (a.featured && !b.featured) return -1;
+        if (!a.featured && b.featured) return 1;
+        return 0;
+      });
+    }
     return certificates.filter((c) => c.category === activeCategory);
   }, [activeCategory]);
 
   const categories: Array<{ id: FilterTab; label: string }> = [
     { id: "all", label: t.certificates.categories.all },
+    { id: "featured", label: t.certificates.categories.featured },
+    { id: "security", label: t.certificates.categories.security },
     { id: "dev", label: t.certificates.categories.dev },
     { id: "ai", label: t.certificates.categories.ai },
     { id: "cloud", label: t.certificates.categories.cloud },
@@ -55,6 +72,8 @@ export function CertificateGallery() {
     </span>
   );
 
+  const selectedTitle = selected ? getCertificateTitle(selected, locale) : "";
+
   return (
     <>
       <div
@@ -67,6 +86,8 @@ export function CertificateGallery() {
           const count =
             cat.id === "all"
               ? certificates.length
+              : cat.id === "featured"
+              ? certificates.filter((c) => c.featured).length
               : certificates.filter((c) => c.category === cat.id).length;
           return (
             <button
@@ -85,51 +106,62 @@ export function CertificateGallery() {
       </div>
 
       <div className="certificate-grid">
-        {filteredCertificates.map((c) => (
-          <LiquidGlassCard
-            key={c.id}
-            variant="static"
-            className="certificate-card"
-          >
-            <button
-              type="button"
-              aria-label={`${t.certificates.modal.zoomAria}: ${c.title}`}
-              onClick={(e) => {
-                trigger.current = e.currentTarget;
-                setSelected(c);
-              }}
-              className="certificate-open"
+        {filteredCertificates.map((c) => {
+          const certTitle = getCertificateTitle(c, locale);
+          return (
+            <LiquidGlassCard
+              key={c.id}
+              variant="static"
+              className={`certificate-card ${c.featured ? "certificate-card-featured" : ""}`}
             >
-              <div
-                className={`certificate-thumb certificate-artwork artwork-${c.id} ${c.portrait ? "portrait-document" : ""}`}
+              <button
+                type="button"
+                aria-label={`${t.certificates.modal.zoomAria}: ${certTitle}`}
+                onClick={(e) => {
+                  trigger.current = e.currentTarget;
+                  setSelected(c);
+                }}
+                className="certificate-open"
               >
-                {c.image && (
-                  <Image
-                    src={c.image}
-                    alt={`${t.certificates.statusCompleted}: ${c.title}`}
-                    width={1200}
-                    height={850}
-                    loading="lazy"
-                    sizes="(max-width: 640px) 100vw, (max-width: 1080px) 50vw, 33vw"
-                  />
-                )}
-                <span className="certificate-zoom">
-                  <ZoomIn size={20} aria-hidden="true" />
-                </span>
-              </div>
-              <div className="certificate-card-copy">
-                <span>{c.issuer}</span>
-                <h3>{c.title}</h3>
-                <div>
-                  {badge}
-                  <time dateTime={c.date}>
-                    {c.date && formatCertificateDate(c.date, locale)}
-                  </time>
+                <div
+                  className={`certificate-thumb certificate-artwork artwork-${c.id} ${c.portrait ? "portrait-document" : ""}`}
+                >
+                  {c.image && (
+                    <Image
+                      src={c.image}
+                      alt={`${t.certificates.statusCompleted}: ${certTitle}`}
+                      width={1200}
+                      height={850}
+                      loading="lazy"
+                      sizes="(max-width: 640px) 100vw, (max-width: 1080px) 50vw, 33vw"
+                    />
+                  )}
+                  <span className="certificate-zoom">
+                    <ZoomIn size={20} aria-hidden="true" />
+                  </span>
                 </div>
-              </div>
-            </button>
-          </LiquidGlassCard>
-        ))}
+                <div className="certificate-card-copy">
+                  <div className="certificate-card-meta">
+                    <span className="certificate-issuer">{c.issuer}</span>
+                    {c.featured && (
+                      <span className="certificate-featured-badge">
+                        <Sparkles size={12} aria-hidden="true" />
+                        {t.certificates.featuredLabel}
+                      </span>
+                    )}
+                  </div>
+                  <h3>{certTitle}</h3>
+                  <div>
+                    {badge}
+                    <time dateTime={c.date}>
+                      {c.date && formatCertificateDate(c.date, locale)}
+                    </time>
+                  </div>
+                </div>
+              </button>
+            </LiquidGlassCard>
+          );
+        })}
       </div>
 
       <dialog
@@ -153,8 +185,16 @@ export function CertificateGallery() {
           <>
             <div className="certificate-modal-header">
               <div>
-                <span>{selected.issuer}</span>
-                <h3 id="certificate-title">{selected.title}</h3>
+                <div className="certificate-modal-meta">
+                  <span className="certificate-issuer">{selected.issuer}</span>
+                  {selected.featured && (
+                    <span className="certificate-featured-badge">
+                      <Sparkles size={12} aria-hidden="true" />
+                      {t.certificates.featuredLabel}
+                    </span>
+                  )}
+                </div>
+                <h3 id="certificate-title">{selectedTitle}</h3>
               </div>
               <button
                 type="button"
@@ -170,7 +210,7 @@ export function CertificateGallery() {
               {selected.image && (
                 <Image
                   src={selected.image}
-                  alt={`${t.certificates.statusCompleted}: ${selected.title}`}
+                  alt={`${t.certificates.statusCompleted}: ${selectedTitle}`}
                   width={1600}
                   height={1130}
                   sizes="(max-width: 768px) 95vw, 1050px"

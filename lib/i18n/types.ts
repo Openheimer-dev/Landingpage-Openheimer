@@ -86,8 +86,11 @@ export type Dictionary = {
     description: string;
     statusCompleted: string;
     completedTooltip: string;
+    featuredLabel: string;
     categories: {
       all: string;
+      featured: string;
+      security: string;
       dev: string;
       ai: string;
       cloud: string;

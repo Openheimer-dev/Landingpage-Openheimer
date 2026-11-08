@@ -2443,6 +2443,45 @@ html {
 .certificate-card-copy {
   padding: 22px;
 }
+.certificate-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.certificate-issuer {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--navy-muted, #5f748d);
+  font-weight: 600;
+}
+.certificate-featured-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 9999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: linear-gradient(135deg, rgba(232, 216, 190, 0.5) 0%, rgba(212, 175, 122, 0.3) 100%);
+  color: #7a5418;
+  border: 1px solid rgba(184, 134, 11, 0.38);
+  box-shadow: 0 1px 4px rgba(184, 134, 11, 0.12);
+}
+.certificate-card.certificate-card-featured {
+  border-color: rgba(184, 134, 11, 0.32);
+  box-shadow: 0 12px 32px -8px rgba(184, 134, 11, 0.12), 0 4px 12px -2px rgba(6, 20, 38, 0.04);
+}
+.certificate-modal-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 4px;
+}
 .certificate-card-copy > span {
   font-size: 11px;
 }

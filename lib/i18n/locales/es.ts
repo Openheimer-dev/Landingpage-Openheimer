@@ -128,8 +128,11 @@ export const es: Dictionary = {
       "El desarrollo de grandes experiencias digitales comienza con estudio continuo, práctica rigurosa y superación constante.",
     statusCompleted: "Completado",
     completedTooltip: "Módulo de formación completado según documento oficial",
+    featuredLabel: "Destacado",
     categories: {
       all: "Todos",
+      featured: "Destacados",
+      security: "Ciberseguridad",
       dev: "Desarrollo",
       ai: "Inteligencia Artificial",
       cloud: "Nube",

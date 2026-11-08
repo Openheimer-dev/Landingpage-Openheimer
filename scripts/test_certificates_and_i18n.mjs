@@ -1,7 +1,7 @@
 import assert from "node:assert";
 import fs from "node:fs";
 import path from "node:path";
-import { certificates } from "../lib/content.ts";
+import { certificates, getCertificateTitle } from "../lib/content.ts";
 import {
   supportedLocales,
   defaultLocale,
@@ -18,16 +18,20 @@ import robots from "../app/robots.ts";
 
 console.log("=== INICIANDO TESTES DE CERTIFICADOS E I18N ===");
 
-// 1. TESTES DOS 11 CERTIFICADOS
-console.log("\n[1] Verificando galeria de 11 certificados...");
+// 1. TESTES DOS 13 CERTIFICADOS
+console.log("\n[1] Verificando galeria de 13 certificados...");
 assert.strictEqual(
   certificates.length,
-  11,
-  `Esperado 11 certificados, encontrado: ${certificates.length}`,
+  13,
+  `Esperado 13 certificados, encontrado: ${certificates.length}`,
 );
 
-const existingIds = ["front-end", "claude-101", "web-design"];
-const msIds = [
+const allIds = [
+  "cisco-cybersecurity",
+  "front-end",
+  "web-design",
+  "claude-code-101",
+  "claude-101",
   "ms-ia-fundamentos-lideres",
   "ms-ia-solucoes-eficazes",
   "ms-ia-copilot-valor-comercial",
@@ -38,7 +42,14 @@ const msIds = [
   "ms-dados-analise-insights",
 ];
 
-for (const id of [...existingIds, ...msIds]) {
+const featuredIds = [
+  "cisco-cybersecurity",
+  "front-end",
+  "web-design",
+  "claude-code-101",
+];
+
+for (const id of allIds) {
   const cert = certificates.find((c) => c.id === id);
   assert(cert, `Certificado com id '${id}' não foi encontrado!`);
   assert(cert.title, `Certificado ${id} sem título`);
@@ -46,9 +57,26 @@ for (const id of [...existingIds, ...msIds]) {
   assert(cert.date, `Certificado ${id} sem data`);
   assert(cert.category, `Certificado ${id} sem categoria`);
   assert(
-    ["dev", "ai", "cloud", "data"].includes(cert.category),
+    ["security", "dev", "ai", "cloud", "data"].includes(cert.category),
     `Categoria inválida: ${cert.category}`,
   );
+
+  // Verificar tradução nos 4 idiomas
+  for (const loc of supportedLocales) {
+    const titleInLoc = getCertificateTitle(cert, loc);
+    assert(
+      titleInLoc && titleInLoc.length > 0,
+      `Título vazio para ${id} no idioma ${loc}`,
+    );
+  }
+
+  // Verificar destaques
+  if (featuredIds.includes(id)) {
+    assert(
+      cert.featured === true,
+      `Certificado ${id} deveria estar em destaque (featured: true)`,
+    );
+  }
 
   // Verificar arquivo WebP existente
   if (cert.image) {
@@ -85,32 +113,37 @@ for (const id of [...existingIds, ...msIds]) {
   }
 
   // Verificar regra de URL oficial verificável
-  if (existingIds.includes(id)) {
+  const verifiedIds = ["front-end", "web-design", "claude-101", "claude-code-101"];
+  if (verifiedIds.includes(id)) {
     assert(
       cert.verificationUrl && cert.verificationUrl.startsWith("https://"),
-      `Certificado existente ${id} deve possuir verificationUrl válida`,
+      `Certificado ${id} deve possuir verificationUrl válida`,
     );
   } else {
-    // Microsoft: comprovantes de aprendizado sem verificationUrl falso
+    // Cisco e Microsoft: sem inventar URLs não oficiais
     assert(
       cert.verificationUrl === undefined,
-      `Certificado Microsoft ${id} não deve inventar verificationUrl`,
+      `Certificado ${id} não deve inventar verificationUrl`,
     );
   }
 }
 
 // Categorias
+const securityCount = certificates.filter((c) => c.category === "security").length;
 const devCount = certificates.filter((c) => c.category === "dev").length;
 const aiCount = certificates.filter((c) => c.category === "ai").length;
 const cloudCount = certificates.filter((c) => c.category === "cloud").length;
 const dataCount = certificates.filter((c) => c.category === "data").length;
+const featuredCount = certificates.filter((c) => c.featured).length;
 
-assert.strictEqual(devCount, 2, "Esperado 2 certificados dev");
-assert.strictEqual(aiCount, 5, "Esperado 5 certificados ai");
-assert.strictEqual(cloudCount, 3, "Esperado 3 certificados cloud");
-assert.strictEqual(dataCount, 1, "Esperado 1 certificado data");
+assert.strictEqual(securityCount, 1, "Esperado 1 certificado security (Cisco)");
+assert.strictEqual(devCount, 2, "Esperado 2 certificados dev (freeCodeCamp)");
+assert.strictEqual(aiCount, 6, "Esperado 6 certificados ai (Claude + Microsoft)");
+assert.strictEqual(cloudCount, 3, "Esperado 3 certificados cloud (Microsoft)");
+assert.strictEqual(dataCount, 1, "Esperado 1 certificado data (Microsoft)");
+assert(featuredCount >= 3, "Esperado pelo menos 3 certificados em destaque");
 console.log(
-  `✓ 11 Certificados verificados (Dev: ${devCount}, IA: ${aiCount}, Nuvem: ${cloudCount}, Dados: ${dataCount})`,
+  `✓ 13 Certificados verificados (Security: ${securityCount}, Dev: ${devCount}, IA: ${aiCount}, Nuvem: ${cloudCount}, Dados: ${dataCount}, Destaques: ${featuredCount})`,
 );
 
 // 2. TESTES DE INTERNACIONALIZAÇÃO (I18N)
@@ -143,6 +176,14 @@ for (const loc of supportedLocales) {
   );
   assert(dict.faq.items.length === 6, `FAQ deve ter 6 itens em ${loc}`);
   assert(dict.certificates.categories.all, `Falta categoria 'all' em ${loc}`);
+  assert(
+    dict.certificates.categories.featured,
+    `Falta categoria 'featured' em ${loc}`,
+  );
+  assert(
+    dict.certificates.categories.security,
+    `Falta categoria 'security' em ${loc}`,
+  );
   assert(dict.certificates.categories.dev, `Falta categoria 'dev' em ${loc}`);
   assert(dict.certificates.categories.ai, `Falta categoria 'ai' em ${loc}`);
   assert(
@@ -150,6 +191,10 @@ for (const loc of supportedLocales) {
     `Falta categoria 'cloud' em ${loc}`,
   );
   assert(dict.certificates.categories.data, `Falta categoria 'data' em ${loc}`);
+  assert(
+    dict.certificates.featuredLabel,
+    `Falta featuredLabel em ${loc}`,
+  );
   assert.strictEqual(
     dict.certificates.statusCompleted !== "Válido",
     true,

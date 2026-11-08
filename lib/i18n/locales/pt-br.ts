@@ -128,8 +128,11 @@ export const ptBr: Dictionary = {
       "O desenvolvimento de boas experiências digitais começa com conhecimento, prática e aprimoramento contínuo.",
     statusCompleted: "Concluído",
     completedTooltip: "Módulo de aprendizado concluído com certificado oficial",
+    featuredLabel: "Destaque",
     categories: {
       all: "Todos",
+      featured: "Destaques",
+      security: "Cibersegurança",
       dev: "Desenvolvimento",
       ai: "Inteligência Artificial",
       cloud: "Nuvem",

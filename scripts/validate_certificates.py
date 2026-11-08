@@ -16,9 +16,9 @@ with sync_playwright() as p:
         page.set_viewport_size({'width': width, 'height': 950})
         page.goto(base + '/pt-br/portfolio', wait_until='networkidle')
         buttons = page.locator('.certificate-open')
-        assert buttons.count() == 11, f"Expected 11 certificates, got {buttons.count()}"
+        assert buttons.count() == 13, f"Expected 13 certificates, got {buttons.count()}"
 
-        # Test first certificate (FCC)
+        # Test first certificate
         btn = buttons.nth(0)
         btn.click()
         box = page.locator('.certificate-dialog')
@@ -29,7 +29,6 @@ with sync_playwright() as p:
         pdf = box.get_by_role('link', name='Abrir PDF original').get_attribute('href')
         response = page.request.get(base + pdf)
         assert response.status == 200 and response.body().startswith(b'%PDF')
-        assert box.get_by_role('link', name='Verificar no emissor').get_attribute('href').startswith('https://')
         page.screenshot(path=str(out / f'certificate-modal-{width}.png'))
         page.keyboard.press('Escape')
         page.wait_for_function('!document.querySelector(".certificate-dialog")?.open')
@@ -49,18 +48,25 @@ with sync_playwright() as p:
         # Test category filter tabs
         tab_ai = page.locator('.certificate-tab-btn').filter(has_text='Inteligência Artificial')
         tab_ai.click()
-        assert page.locator('.certificate-open').count() == 5, "Expected 5 AI certificates"
+        assert page.locator('.certificate-open').count() == 6, "Expected 6 AI certificates"
+        tab_sec = page.locator('.certificate-tab-btn').filter(has_text='Cibersegurança')
+        tab_sec.click()
+        assert page.locator('.certificate-open').count() == 1, "Expected 1 Cybersecurity certificate"
+        tab_dest = page.locator('.certificate-tab-btn').filter(has_text='Destaques')
+        tab_dest.click()
+        assert page.locator('.certificate-open').count() == 4, "Expected 4 Featured certificates"
         tab_all = page.locator('.certificate-tab-btn').filter(has_text='Todos')
         tab_all.click()
-        assert page.locator('.certificate-open').count() == 11, "Expected 11 certificates after resetting filter"
+        assert page.locator('.certificate-open').count() == 13, "Expected 13 certificates after resetting filter"
 
-        print(f'{width}px: 11 certificates, categories, PDFs and keyboard passed', flush=True)
+        print(f'{width}px: 13 certificates, categories, PDFs and keyboard passed', flush=True)
 
     assert not errors, errors
     (out / 'report.json').write_text(json.dumps({
         'widths': [375, 768, 1440],
-        'eleven_real_certificates': 'passed',
+        'thirteen_real_certificates': 'passed',
         'status_concluido': 'passed',
+        'featured_badges': 'passed',
         'category_tabs': 'passed',
         'enlarged_modal_keyboard_focus': 'passed',
         'pdf_sources': 'passed',

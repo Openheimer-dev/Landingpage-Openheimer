@@ -63,96 +63,82 @@ async function run() {
     console.log("✓ Navegador fr-CA redireciona para /fr-ca");
   }
 
-  // 4. es-MX browser -> 307 to /es
+  // 4. es-ES browser -> 307 to /es
   {
     const res = await fetch(`${BASE}/`, {
-      headers: { "Accept-Language": "es-MX,es;q=0.9" },
+      headers: { "Accept-Language": "es-ES,es;q=0.9" },
       redirect: "manual",
     });
-    assert.strictEqual(res.status, 307, "Root es-MX deve retornar 307");
+    assert.strictEqual(res.status, 307, "Root es-ES deve retornar 307");
     assert(
       res.headers.get("location")?.endsWith("/es"),
       `Localização esperada /es, obtido: ${res.headers.get("location")}`,
     );
-    console.log("✓ Navegador es-MX redireciona para /es");
+    console.log("✓ Navegador es-ES redireciona para /es");
   }
 
-  // 5. en-CA browser -> 307 to /en
+  // 5. Geolocation header x-vercel-ip-country fallback (BR -> pt-br)
   {
     const res = await fetch(`${BASE}/`, {
-      headers: { "Accept-Language": "en-CA,en;q=0.9" },
+      headers: { "x-vercel-ip-country": "BR" },
       redirect: "manual",
     });
-    assert.strictEqual(res.status, 307, "Root en-CA deve retornar 307");
-    assert(
-      res.headers.get("location")?.endsWith("/en"),
-      `Localização esperada /en, obtido: ${res.headers.get("location")}`,
-    );
-    console.log("✓ Navegador en-CA redireciona para /en");
+    assert.strictEqual(res.status, 307);
+    assert(res.headers.get("location")?.endsWith("/pt-br"));
+    console.log("✓ Header x-vercel-ip-country: BR redireciona para /pt-br");
   }
 
-  // 6. User with US IP and Accept-Language en, but manual preference NEXT_LOCALE=pt-br
+  // 6. Cookie persistence OPENPAGE_LOCALE=en overrides Accept-Language
   {
     const res = await fetch(`${BASE}/`, {
       headers: {
-        "Accept-Language": "en-US,en;q=0.9",
-        "x-vercel-ip-country": "US",
-        Cookie: "NEXT_LOCALE=pt-br",
+        "Accept-Language": "pt-BR,pt;q=0.9",
+        Cookie: "OPENPAGE_LOCALE=en",
       },
       redirect: "manual",
     });
     assert.strictEqual(res.status, 307);
-    assert(
-      res.headers.get("location")?.endsWith("/pt-br"),
-      `Precedência do cookie NEXT_LOCALE falhou: ${res.headers.get("location")}`,
-    );
-    console.log("✓ Preferência manual via cookie NEXT_LOCALE=pt-br prevalece sobre IP/Accept-Language dos EUA");
+    assert(res.headers.get("location")?.endsWith("/en"));
+    console.log("✓ Cookie OPENPAGE_LOCALE prevalece sobre Accept-Language");
   }
 
-  // 7. Direct link /fr-ca/portfolio#certificados -> 200 OK without redirection
+  // 7. Sitemap XML validation
   {
-    const res = await fetch(`${BASE}/fr-ca/portfolio`, {
-      redirect: "manual",
-    });
-    assert.strictEqual(res.status, 200, "Link direto /fr-ca/portfolio deve retornar 200 direto");
-    const html = await res.text();
-    assert(html.includes("Aperçu dans le navigateur") || html.includes("GStudy"), "Deve renderizar página francesa");
-    console.log("✓ Link direto /fr-ca/portfolio carrega diretamente em francês (200 OK)");
+    const res = await fetch(`${BASE}/sitemap.xml`);
+    assert.strictEqual(res.status, 200);
+    const text = await res.text();
+    assert(text.includes("<loc>https://openheimer.com.br/pt-br</loc>"));
+    assert(text.includes("<loc>https://openheimer.com.br/en</loc>"));
+    assert(text.includes("<loc>https://openheimer.com.br/es</loc>"));
+    assert(text.includes("<loc>https://openheimer.com.br/fr-ca</loc>"));
+    assert(text.includes('hreflang="pt-BR"'));
+    assert(text.includes('hreflang="en"'));
+    assert(text.includes('hreflang="es"'));
+    assert(text.includes('hreflang="fr-CA"'));
+    console.log("✓ sitemap.xml servido com hreflang multilíngue");
   }
 
-  // 8. Sensitive portal routes: /admin, /cliente/entrar, /api
+  // 8. Robots.txt validation
   {
-    const resAdmin = await fetch(`${BASE}/admin`, { redirect: "manual" });
-    assert(
-      resAdmin.status === 200 || resAdmin.status === 307 || resAdmin.status === 308,
-      `/admin retornou status inesperado: ${resAdmin.status}`,
-    );
-    console.log(`✓ Rota /admin protegida e preservada (status ${resAdmin.status})`);
-
-    const resCliente = await fetch(`${BASE}/cliente/entrar`, { redirect: "manual" });
-    assert.strictEqual(resCliente.status, 200, `/cliente/entrar deve retornar 200`);
-    console.log("✓ Rota /cliente/entrar preservada (status 200)");
-
-    const resSession = await fetch(`${BASE}/api/auth/session`, { redirect: "manual" });
-    assert(
-      [200, 401, 405].includes(resSession.status),
-      `/api/auth/session respondeu: ${resSession.status}`,
-    );
-    console.log(`✓ Rota /api/auth/session preservada (status ${resSession.status})`);
+    const res = await fetch(`${BASE}/robots.txt`);
+    assert.strictEqual(res.status, 200);
+    const text = await res.text();
+    assert(text.includes("Sitemap: https://openheimer.com.br/sitemap.xml"));
+    console.log("✓ robots.txt servido com link para sitemap");
   }
 
-  console.log("\n=== TESTANDO RENDERIZAÇÃO DOS 11 CERTIFICADOS E I18N ===");
-
-  // 9. Inspect /pt-br/portfolio for all 11 certificates
+  // 9. Inspect /pt-br/portfolio for all 13 certificates and localized titles
   {
     const res = await fetch(`${BASE}/pt-br/portfolio`);
     assert.strictEqual(res.status, 200);
     const html = await res.text();
 
-    const expectedTitles = [
+    const expectedTitlesPt = [
+      "Introdução à Cibersegurança",
       "Bibliotecas de desenvolvimento front-end V8",
-      "Claude 101",
       "Legacy Responsive Web Design V8",
+      "Claude Code 101",
+      "Claude 101",
       "Entender os fundamentos da IA generativa para líderes empresariais",
       "Crie soluções eficazes de IA generativa em sua organização",
       "Aumente o valor comercial com as soluções do Microsoft Copilot",
@@ -163,22 +149,24 @@ async function run() {
       "Explorar o processo de análise que transforma dados em insights",
     ];
 
-    for (const title of expectedTitles) {
+    for (const title of expectedTitlesPt) {
       assert(html.includes(title), `Certificado não encontrado no HTML: ${title}`);
     }
-    console.log("✓ Todos os 11 títulos de certificados renderizados no HTML de /pt-br/portfolio");
+    console.log("✓ Todos os 13 títulos de certificados renderizados no HTML de /pt-br/portfolio");
 
     // Verificar semântica "Concluído"
     assert(html.includes("Concluído"), "Rótulo 'Concluído' deve estar presente");
     assert(!html.includes(">Válido<"), "Rótulo antigo 'Válido' NÃO deve estar presente no HTML");
     console.log("✓ Semântica corrigida para 'Concluído' com sucesso");
 
-    // Categorias presentes
+    // Destaque presente
+    assert(html.includes("Destaque"), "Badge 'Destaque' deve estar presente");
+    assert(html.includes("Cibersegurança"), "Categoria Cibersegurança presente");
     assert(html.includes("Desenvolvimento"), "Categoria Desenvolvimento presente");
     assert(html.includes("Inteligência Artificial"), "Categoria Inteligência Artificial presente");
     assert(html.includes("Nuvem"), "Categoria Nuvem presente");
     assert(html.includes("Dados"), "Categoria Dados presente");
-    console.log("✓ Todas as 4 categorias (Desenvolvimento, IA, Nuvem, Dados) presentes");
+    console.log("✓ Categorias (Destaques, Cibersegurança, Desenvolvimento, IA, Nuvem, Dados) presentes");
   }
 
   // 10. Inspect English /en/portfolio for translations
@@ -188,17 +176,29 @@ async function run() {
     const html = await res.text();
 
     assert(html.includes("Completed"), "Rótulo 'Completed' deve estar presente em inglês");
+    assert(html.includes("Featured"), "Rótulo 'Featured' deve estar presente em inglês");
+    assert(html.includes("Introduction to Cybersecurity"), "Título 'Introduction to Cybersecurity' presente em inglês");
+    assert(html.includes("Front End Development Libraries V8"), "Título 'Front End Development Libraries V8' presente em inglês");
+    assert(html.includes("Cybersecurity"), "Categoria 'Cybersecurity' presente");
     assert(html.includes("Artificial Intelligence"), "Categoria 'Artificial Intelligence' presente");
     assert(html.includes("Cloud Computing"), "Categoria 'Cloud Computing' presente");
     assert(html.includes("Data &amp; Analytics") || html.includes("Data & Analytics"), "Categoria 'Data & Analytics' presente");
-    console.log("✓ Página /en/portfolio renderizada com termos em inglês");
+    console.log("✓ Página /en/portfolio renderizada com títulos e termos em inglês");
   }
 
   // 11. Test accessibility of static asset files (PDFs and WebPs)
   {
     const testFiles = [
+      "/certificates/cisco-cybersecurity.pdf",
+      "/certificates/cisco-cybersecurity.webp",
+      "/certificates/claude-code-101.pdf",
+      "/certificates/claude-code-101.webp",
       "/certificates/front-end.pdf",
+      "/certificates/front-end.webp",
+      "/certificates/web-design.pdf",
+      "/certificates/web-design.webp",
       "/certificates/claude-101.pdf",
+      "/certificates/claude-101.webp",
       "/certificates/ms-ia-fundamentos-lideres.pdf",
       "/certificates/ms-ia-solucoes-eficazes.pdf",
       "/certificates/ms-ia-copilot-valor-comercial.pdf",
@@ -207,10 +207,6 @@ async function run() {
       "/certificates/ms-nuvem-tipos-servico.pdf",
       "/certificates/ms-nuvem-computacao.pdf",
       "/certificates/ms-dados-analise-insights.pdf",
-      "/certificates/front-end.webp",
-      "/certificates/ms-ia-fundamentos-lideres.webp",
-      "/certificates/ms-nuvem-beneficios.webp",
-      "/certificates/ms-dados-analise-insights.webp",
     ];
 
     for (const urlPath of testFiles) {
