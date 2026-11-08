@@ -1,7 +1,11 @@
+"use client";
+
 import Image from "next/image";
 import { GlassButton } from "./glass";
 import { ArrowUpRight } from "lucide-react";
 import { whatsappUrl } from "@/lib/site-config";
+import { useI18n } from "@/lib/i18n/context";
+
 export function Logo({
   light = false,
   symbol = false,
@@ -20,8 +24,9 @@ export function Logo({
     />
   );
 }
+
 export function ContactButton({
-  children = "Solicitar orçamento",
+  children,
   message,
   outline = false,
 }: {
@@ -29,7 +34,9 @@ export function ContactButton({
   message?: string;
   outline?: boolean;
 }) {
-  const href = whatsappUrl(message);
+  const { t } = useI18n();
+  const label = children ?? t.contact.cta;
+  const href = whatsappUrl(message ?? t.contact.whatsappMessage);
   return href ? (
     <GlassButton
       className={`button ${outline ? "button-outline" : ""}`}
@@ -37,13 +44,14 @@ export function ContactButton({
       target="_blank"
       rel="noopener noreferrer"
     >
-      {children}
+      {label}
       <ArrowUpRight size={18} aria-hidden="true" />
     </GlassButton>
   ) : (
-    <span className="contact-pending">Contato em breve — em configuração</span>
+    <span className="contact-pending">{t.contact.pendingConfig}</span>
   );
 }
+
 export function SectionHeading({
   eyebrow,
   title,

@@ -1,4 +1,5 @@
 "use client";
+
 import { useEffect, useRef, useState, type Ref } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -8,36 +9,43 @@ import Lenis from "lenis";
 import { GlassNavigation } from "./glass";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Menu, X, ArrowDown, Pause, Play, Plus } from "lucide-react";
-import { navigation, mediaConfig } from "@/lib/site-config";
-import { faqs } from "@/lib/content";
+import { mediaConfig } from "@/lib/site-config";
 import { Logo, ContactButton } from "./ui";
+import { LanguageSwitcher } from "./language-switcher";
+import { useI18n } from "@/lib/i18n/context";
+
 gsap.registerPlugin(ScrollTrigger);
+
 function GlobalScroll() {
   useEffect(() => {
     const mm = gsap.matchMedia();
-    mm.add("(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)", () => {
-      const lenis = new Lenis({
-        duration: 1.05,
-        smoothWheel: true,
-        syncTouch: false,
-        anchors: { offset: -105 },
-      });
-      lenis.on("scroll", ScrollTrigger.update);
-      const tick = (time: number) => lenis.raf(time * 1000);
-      gsap.ticker.add(tick);
-      const refresh = () => ScrollTrigger.refresh();
-      document.fonts.ready.then(refresh);
-      window.addEventListener("load", refresh);
-      return () => {
-        window.removeEventListener("load", refresh);
-        gsap.ticker.remove(tick);
-        lenis.destroy();
-      };
-    });
+    mm.add(
+      "(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)",
+      () => {
+        const lenis = new Lenis({
+          duration: 1.05,
+          smoothWheel: true,
+          syncTouch: false,
+          anchors: { offset: -105 },
+        });
+        lenis.on("scroll", ScrollTrigger.update);
+        const tick = (time: number) => lenis.raf(time * 1000);
+        gsap.ticker.add(tick);
+        const refresh = () => ScrollTrigger.refresh();
+        document.fonts.ready.then(refresh);
+        window.addEventListener("load", refresh);
+        return () => {
+          window.removeEventListener("load", refresh);
+          gsap.ticker.remove(tick);
+          lenis.destroy();
+        };
+      },
+    );
     return () => mm.revert();
   }, []);
   return null;
 }
+
 function SectionMotion() {
   const pathname = usePathname();
   useEffect(() => {
@@ -84,8 +92,6 @@ function SectionMotion() {
             scrollTrigger: { trigger: el, start: "top 93%", once: true },
           }),
         );
-      // Brief, one-time reveals for the home paths and final contact invitation.
-      // matchMedia reverts them on route changes and when reduced motion changes.
       gsap.utils
         .toArray<HTMLElement>(".home-links,.page-cta")
         .forEach((el) =>
@@ -99,40 +105,12 @@ function SectionMotion() {
             scrollTrigger: { trigger: el, start: "top 94%", once: true },
           }),
         );
-      if (document.querySelector(".project-browser"))
-        gsap.from(".project-browser", {
-          clipPath: "inset(8% 0 8% 0 round 20px)",
-          scale: 0.98,
-          duration: 1,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: ".project-browser",
-            start: "top 90%",
-            once: true,
-          },
-        });
-      if (document.querySelector(".process-progress"))
-        gsap.fromTo(
-          ".process-progress",
-          { scaleX: 0 },
-          {
-            scaleX: 1,
-            ease: "none",
-            scrollTrigger: {
-              trigger: ".process",
-              start: "top 65%",
-              end: "bottom 70%",
-              scrub: 0.5,
-            },
-          },
-        );
-      const refresh = () => ScrollTrigger.refresh();
-      document.fonts.ready.then(refresh);
     });
     return () => mm.revert();
   }, [pathname]);
   return null;
 }
+
 export function MotionSystem() {
   return (
     <>
@@ -141,13 +119,25 @@ export function MotionSystem() {
     </>
   );
 }
+
 export function Navbar() {
   const pathname = usePathname();
-  const isHome = pathname === "/";
+  const { locale, t } = useI18n();
+  const isHome = pathname === "/" || pathname === `/${locale}`;
   const [open, setOpen] = useState(false);
   const [solid, setSolid] = useState(false);
   const panel = useRef<HTMLDivElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
+
+  const navItems: Array<[string, string]> = [
+    [t.nav.home, `/${locale}`],
+    [t.nav.about, `/${locale}/sobre`],
+    [t.nav.services, `/${locale}/servicos`],
+    [t.nav.projects, `/${locale}/portfolio`],
+    [t.nav.plans, `/${locale}/planos`],
+    [t.nav.contact, `/${locale}/contato`],
+  ];
+
   useEffect(() => {
     const hero = document.getElementById("inicio");
     if (!hero) return;
@@ -157,6 +147,7 @@ export function Navbar() {
     io.observe(hero);
     return () => io.disconnect();
   }, [pathname]);
+
   useEffect(() => {
     if (!open) return;
     const previous = document.body.style.overflow;
@@ -196,30 +187,32 @@ export function Navbar() {
       window.removeEventListener("resize", resize);
     };
   }, [open]);
+
   return (
     <header
       className={`navbar ${!isHome || solid || open ? "navbar-solid" : ""}`}
     >
       <GlassNavigation className="nav-inner">
         <Link
-          href="/"
-          aria-label="Openheimer — início"
+          href={`/${locale}`}
+          aria-label={`${t.meta.title} — ${t.nav.home}`}
           onClick={() => setOpen(false)}
         >
           <Logo light={isHome && !solid && !open} />
         </Link>
-        <nav className="desktop-nav" aria-label="Navegação principal">
-          {navigation.map(([label, id]) => (
+        <nav className="desktop-nav" aria-label={t.nav.mainNavAria}>
+          {navItems.map(([label, href]) => (
             <Link
-              key={id}
-              href={id}
-              aria-current={pathname === id ? "page" : undefined}
+              key={href}
+              href={href}
+              aria-current={pathname === href ? "page" : undefined}
             >
               {label}
             </Link>
           ))}
         </nav>
         <div className="desktop-cta">
+          <LanguageSwitcher variant="dropdown" />
           <ContactButton />
         </div>
         <button
@@ -227,27 +220,32 @@ export function Navbar() {
           className="menu-toggle"
           aria-expanded={open}
           aria-controls="mobile-menu"
-          aria-label={open ? "Fechar menu" : "Abrir menu"}
+          aria-label={open ? t.nav.closeMenu : t.nav.openMenu}
           onClick={() => setOpen(!open)}
         >
-          {open ? <X /> : <Menu />}
+          {open ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
         </button>
       </GlassNavigation>
       {open && (
         <div className="mobile-menu" id="mobile-menu" ref={panel}>
-          <nav aria-label="Navegação mobile">
-            {navigation.map(([label, id]) => (
-              <Link key={id} href={id} onClick={() => setOpen(false)}>
+          <nav aria-label={t.nav.mobileNavAria}>
+            {navItems.map(([label, href]) => (
+              <Link key={href} href={href} onClick={() => setOpen(false)}>
                 {label}
               </Link>
             ))}
           </nav>
+          <LanguageSwitcher
+            variant="inline"
+            onSelect={() => setOpen(false)}
+          />
           <ContactButton />
         </div>
       )}
     </header>
   );
 }
+
 export function HeroVideo({
   layerRef,
   overlayRef,
@@ -255,12 +253,14 @@ export function HeroVideo({
   layerRef?: Ref<HTMLDivElement>;
   overlayRef?: Ref<HTMLDivElement>;
 }) {
+  const { locale } = useI18n();
   const refs = useRef<(HTMLVideoElement | null)[]>([]);
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
   const [reduced, setReduced] = useState(true);
   const [failed, setFailed] = useState(false);
   const host = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     const query = matchMedia("(prefers-reduced-motion: reduce)");
     const update = () => setReduced(query.matches);
@@ -268,10 +268,11 @@ export function HeroVideo({
     query.addEventListener("change", update);
     return () => query.removeEventListener("change", update);
   }, []);
+
   useEffect(() => {
-    const videos = refs.current.slice();
+    const videoList = refs.current.slice();
     if (paused || reduced || failed) {
-      refs.current.forEach((v) => v?.pause());
+      videoList.forEach((v) => v?.pause());
       return;
     }
     let visible = true;
@@ -281,7 +282,7 @@ export function HeroVideo({
     const play = () => {
       if (visible && !document.hidden)
         refs.current[current]?.play().catch(() => setPaused(true));
-      else refs.current.forEach((v) => v?.pause());
+      else videoList.forEach((v) => v?.pause());
     };
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
@@ -329,11 +330,28 @@ export function HeroVideo({
       clearTimeout(timer);
       observer.disconnect();
       document.removeEventListener("visibilitychange", play);
-      videos.forEach((v) => v?.pause());
+      videoList.forEach((v) => v?.pause());
     };
-    // Active video is owned by this loop; state only controls CSS crossfade.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [paused, reduced, failed]);
+  }, [paused, reduced, failed, active]);
+
+  const pauseLabel =
+    locale === "en"
+      ? "Pause background animation"
+      : locale === "fr-ca"
+        ? "Mettre l'animation en pause"
+        : locale === "es"
+          ? "Pausar animación de fondo"
+          : "Pausar animação de fundo";
+
+  const playLabel =
+    locale === "en"
+      ? "Play background animation"
+      : locale === "fr-ca"
+        ? "Reprendre l'animation d'arrière-plan"
+        : locale === "es"
+          ? "Reproducir animación de fondo"
+          : "Reproduzir animação de fundo";
+
   return (
     <div className="hero-media" ref={host}>
       <div
@@ -363,31 +381,40 @@ export function HeroVideo({
       {!reduced && !failed && (
         <button
           className="video-control"
-          aria-label={
-            paused ? "Reproduzir animação de fundo" : "Pausar animação de fundo"
-          }
+          aria-label={paused ? playLabel : pauseLabel}
           onClick={() => setPaused(!paused)}
         >
-          {paused ? <Play size={15} /> : <Pause size={15} />}
+          {paused ? (
+            <Play size={15} aria-hidden="true" />
+          ) : (
+            <Pause size={15} aria-hidden="true" />
+          )}
         </button>
       )}
     </div>
   );
 }
+
 export function ScrollHint() {
+  const { t } = useI18n();
   return (
     <a className="scroll-hint" href="#sobre">
-      Explore a experiência <ArrowDown size={16} />
+      {t.hero.scrollHint} <ArrowDown size={16} aria-hidden="true" />
     </a>
   );
 }
+
 export function FAQ() {
+  const { t } = useI18n();
   const [open, setOpen] = useState<number | null>(null);
   const reduced = useReducedMotion();
   return (
     <div className="faq-list">
-      {faqs.map(([q, a], i) => (
-        <div className={`faq-item ${open === i ? "is-open" : ""}`} key={q}>
+      {t.faq.items.map((item, i) => (
+        <div
+          className={`faq-item ${open === i ? "is-open" : ""}`}
+          key={item.question}
+        >
           <h3>
             <button
               onClick={() => setOpen(open === i ? null : i)}
@@ -395,7 +422,7 @@ export function FAQ() {
               aria-controls={`faq-answer-${i}`}
               id={`faq-question-${i}`}
             >
-              {q}
+              {item.question}
               <Plus size={20} aria-hidden="true" />
             </button>
           </h3>
@@ -414,7 +441,7 @@ export function FAQ() {
                 role="region"
                 aria-labelledby={`faq-question-${i}`}
               >
-                <p>{a}</p>
+                <p>{item.answer}</p>
               </motion.div>
             )}
           </AnimatePresence>

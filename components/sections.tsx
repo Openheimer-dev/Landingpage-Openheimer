@@ -1,3 +1,5 @@
+"use client";
+
 import { CertificateGallery } from "./certificate-gallery";
 import Link from "next/link";
 import { Pricing } from "./pricing";
@@ -14,64 +16,52 @@ import {
 } from "lucide-react";
 import { FAQ } from "./experience";
 import { Logo, ContactButton, SectionHeading } from "./ui";
-import {
-  services,
-  processSteps,
-  differentials,
-  testimonials,
-} from "@/lib/content";
+import { useI18n } from "@/lib/i18n/context";
+
 const icons = [Code2, Layers, PenTool, MousePointer2];
+
 export function AboutSection() {
+  const { locale, t } = useI18n();
   return (
     <section className="about section container" id="sobre">
       <div className="about-heading">
         <SectionHeading
-          eyebrow="MUITO ALÉM DO VISUAL"
-          title="Design que impressiona. Tecnologia que entrega."
+          eyebrow={t.about.eyebrow}
+          title={t.about.title}
         />
         <div className="about-signature" data-reveal>
           <Logo symbol />
           <span>
-            Onde a ideia encontra
-            <br />a sua melhor forma.
+            {t.about.signature.split("\n")[0] || t.about.signature}
           </span>
         </div>
       </div>
       <div className="about-copy" data-reveal>
-        <p className="lead">
-          Sou desenvolvedor web e designer UI/UX. Uno criatividade, estratégia e
-          tecnologia para transformar ideias em experiências digitais funcionais
-          e visualmente marcantes.
-        </p>
-        <p>
-          Desenvolvo cada projeto considerando seus objetivos e as pessoas que
-          vão utilizá-lo. Meu trabalho une estética, funcionalidade e uma
-          navegação intuitiva.
-        </p>
-        <p>
-          Cuido de cada detalhe, da primeira conversa ao acabamento da
-          interface, para entregar uma experiência que represente você.
-        </p>
-        <Link href="/sobre#processo" className="text-link">
-          Conheça o processo <ArrowUpRight size={18} />
+        <p className="lead">{t.about.lead}</p>
+        <p>{t.about.p1}</p>
+        <p>{t.about.p2}</p>
+        <Link href={`/${locale}/sobre#processo`} className="text-link">
+          {t.about.processLink} <ArrowUpRight size={18} aria-hidden="true" />
         </Link>
       </div>
     </section>
   );
 }
+
 export function ServicesSection() {
+  const { t } = useI18n();
   return (
     <section id="servicos" className="services section atmospheric">
       <AmbientBackground />
       <div className="container">
         <SectionHeading
-          eyebrow="O QUE POSSO FAZER POR VOCÊ"
-          title="Soluções digitais para cada etapa da sua marca."
-          description="Conheça as soluções que ofereço para criar, melhorar e manter sua presença digital."
+          eyebrow={t.services.eyebrow}
+          title={t.services.title}
+          description={t.services.description}
         />
         <div className="services-grid">
-          {services.map((service, i) => {
-            const Icon = icons[i];
+          {t.services.items.map((service, i) => {
+            const Icon = icons[i] || Code2;
             return (
               <LiquidGlassCard
                 className="service-card"
@@ -79,8 +69,8 @@ export function ServicesSection() {
                 data-reveal
               >
                 <div className="service-icon">
-                  <Icon size={27} strokeWidth={1.4} />
-                  <ArrowUpRight size={22} />
+                  <Icon size={27} strokeWidth={1.4} aria-hidden="true" />
+                  <ArrowUpRight size={22} aria-hidden="true" />
                 </div>
                 <h3>{service.title}</h3>
                 <p>{service.description}</p>
@@ -95,56 +85,60 @@ export function ServicesSection() {
     </section>
   );
 }
+
 export function PortfolioSection() {
+  const { t } = useI18n();
   return (
     <section id="portfolio" className="portfolio section container">
       <div className="heading-row">
         <SectionHeading
-          eyebrow="PROJETOS SELECIONADOS"
-          title="Uma ideia. Novas possibilidades."
-          description="Explore um dos projetos que desenvolvi, unindo design, tecnologia e atenção aos detalhes."
+          eyebrow={t.portfolio.eyebrow}
+          title={t.portfolio.title}
+          description={t.portfolio.description}
         />
         <span className="editorial-note">
-          Design com intenção.
-          <br />
-          Experiências com identidade.
+          {t.portfolio.editorialNote}
         </span>
       </div>
       <ProjectPreview />
     </section>
   );
 }
+
 export function CertificatesSection() {
+  const { t } = useI18n();
   return (
     <section id="certificados" className="certificates section container">
       <div>
         <SectionHeading
-          eyebrow="CONHECIMENTO EM EVOLUÇÃO"
-          title="Aprender. Criar. Evoluir."
-          description="O desenvolvimento de boas experiências digitais começa com conhecimento, prática e aprimoramento contínuo."
+          eyebrow={t.certificates.eyebrow}
+          title={t.certificates.title}
+          description={t.certificates.description}
         />
       </div>
       <CertificateGallery />
     </section>
   );
 }
+
 export function ProcessSection() {
+  const { t } = useI18n();
   return (
     <section id="processo" className="process section dark">
       <div className="container">
         <SectionHeading
-          eyebrow="COMO FUNCIONA"
-          title="Do primeiro contato ao resultado final."
+          eyebrow={t.process.eyebrow}
+          title={t.process.title}
         />
         <div className="process-track">
           <div className="process-progress" />
         </div>
         <div className="steps-grid">
-          {processSteps.map(([title, description], i) => (
-            <article key={title} data-reveal>
+          {t.process.steps.map((step, i) => (
+            <article key={step.title} data-reveal>
               <span className="step-number">0{i + 1}</span>
-              <h3>{title}</h3>
-              <p>{description}</p>
+              <h3>{step.title}</h3>
+              <p>{step.description}</p>
             </article>
           ))}
         </div>
@@ -152,20 +146,22 @@ export function ProcessSection() {
     </section>
   );
 }
+
 export function DifferentialsSection() {
+  const { t } = useI18n();
   return (
     <section className="differentials section container">
       <SectionHeading
-        eyebrow="CADA DETALHE IMPORTA"
-        title="Não é só sobre criar um site. É sobre criar possibilidades."
+        eyebrow={t.differentials.eyebrow}
+        title={t.differentials.title}
       />
       <div className="differentials-list">
-        {differentials.map(([title, description]) => (
-          <article key={title} data-reveal>
-            <MoveUpRight size={25} strokeWidth={1.4} />
+        {t.differentials.items.map((diff) => (
+          <article key={diff.title} data-reveal>
+            <MoveUpRight size={25} strokeWidth={1.4} aria-hidden="true" />
             <div>
-              <h3>{title}</h3>
-              <p>{description}</p>
+              <h3>{diff.title}</h3>
+              <p>{diff.description}</p>
             </div>
           </article>
         ))}
@@ -173,90 +169,79 @@ export function DifferentialsSection() {
     </section>
   );
 }
+
 export function PricingSection() {
+  const { t } = useI18n();
   return (
     <section id="planos" className="pricing section atmospheric">
       <AmbientBackground />
       <div className="container">
         <SectionHeading
-          eyebrow="INVESTIMENTO DIGITAL"
-          title="Soluções para diferentes momentos da sua marca."
-          description="Escolha a solução ideal para seu projeto. Ofereço diferentes opções de desenvolvimento e manutenção, conforme suas necessidades."
+          eyebrow={t.pricing.eyebrow}
+          title={t.pricing.title}
+          description={t.pricing.description}
         />
         <Pricing />
       </div>
     </section>
   );
 }
+
 export function TestimonialsSection() {
+  const { t } = useI18n();
   return (
     <section className="testimonials section dark">
       <div className="container">
-        <p className="eyebrow">EXPERIÊNCIAS COMPARTILHADAS</p>
-        <h2>Boas experiências merecem ser compartilhadas.</h2>
-        {testimonials.some((t) => t.approved) ? (
-          <div>
-            {testimonials
-              .filter((t) => t.approved)
-              .map((t) => (
-                <figure key={t.id}>
-                  <blockquote>{t.quote}</blockquote>
-                  <figcaption>
-                    {t.author} {t.role} {t.company}
-                  </figcaption>
-                </figure>
-              ))}
-          </div>
-        ) : (
-          <div className="testimonial-empty" data-reveal>
-            <Quote aria-hidden="true" size={40} strokeWidth={1} />
-            <p>
-              Cada projeto é uma oportunidade de criar uma experiência que faz a
-              diferença.
-            </p>
-          </div>
-        )}
+        <p className="eyebrow">{t.testimonials.eyebrow}</p>
+        <h2>{t.testimonials.title}</h2>
+        <div className="testimonial-empty" data-reveal>
+          <Quote aria-hidden="true" size={40} strokeWidth={1} />
+          <p>{t.testimonials.emptyQuote}</p>
+        </div>
       </div>
     </section>
   );
 }
+
 export function FAQSection() {
+  const { t } = useI18n();
   return (
     <section id="faq" className="faq section container">
       <SectionHeading
-        eyebrow="DÚVIDAS FREQUENTES"
-        title="Tudo o que você precisa saber."
+        eyebrow={t.faq.eyebrow}
+        title={t.faq.title}
       />
       <FAQ />
     </section>
   );
 }
+
 export function ContactSection() {
+  const { locale, t } = useI18n();
   return (
     <section id="contato" className="contact section dark">
       <AmbientBackground />
       <div className="container">
         <div className="contact-heading" data-reveal>
-          <p className="eyebrow">VAMOS CRIAR ALGO INCRÍVEL?</p>
+          <p className="eyebrow">{t.contact.eyebrow}</p>
           <h2>
-            Tem uma ideia
-            <br />
-            em mente?
+            {t.contact.title.split("\n").map((line, idx) => (
+              <span key={idx}>
+                {line}
+                <br />
+              </span>
+            ))}
           </h2>
         </div>
         <div className="contact-copy" data-reveal>
           <Logo light symbol />
-          <p>
-            Vamos transformá-la em realidade. Desenvolvo sites e interfaces com
-            atenção aos seus objetivos e acompanho a evolução do seu projeto.
-          </p>
-          <ContactButton>Vamos conversar?</ContactButton>
-          <Link className="text-link" href="/portfolio">
-            Explorar projetos <ArrowUpRight size={18} />
+          <p>{t.contact.description}</p>
+          <ContactButton>{t.contact.cta}</ContactButton>
+          <Link className="text-link" href={`/${locale}/portfolio`}>
+            {t.contact.exploreProjects}{" "}
+            <ArrowUpRight size={18} aria-hidden="true" />
           </Link>
-          <span className="microcopy">
-            Grandes projetos começam com uma boa conversa.
-          </span>
+          <span className="microcopy">{t.contact.microcopy}</span>
         </div>
       </div>
     </section>

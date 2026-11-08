@@ -1,4 +1,5 @@
 "use client";
+
 import { useState } from "react";
 import { SaaSInfo } from "./saas-info";
 import { motion, useReducedMotion } from "motion/react";
@@ -8,20 +9,34 @@ import { ContactButton, Logo } from "./ui";
 import {
   durations,
   type Duration,
-  commercialPlans,
   planPrices,
   premiumBilling,
-  pricingConditions,
   formatPrice,
-  planMessage,
 } from "@/lib/pricing";
+import { useI18n } from "@/lib/i18n/context";
+
 export function Pricing() {
+  const { t } = useI18n();
   const [duration, setDuration] = useState<Duration>(1);
   const reduced = useReducedMotion();
+
+  const plansList = [
+    {
+      id: "essencial" as const,
+      popular: false,
+      data: t.pricing.plans.essencial,
+    },
+    {
+      id: "premium" as const,
+      popular: true,
+      data: t.pricing.plans.premium,
+    },
+  ];
+
   return (
     <>
       <fieldset className="duration-selector">
-        <legend>Escolha a duração do seu plano</legend>
+        <legend>{t.pricing.durationLegend}</legend>
         <div className="duration-options">
           {durations.map((year) => (
             <label key={year} className={year === duration ? "selected" : ""}>
@@ -43,112 +58,112 @@ export function Pricing() {
                 />
               )}
               <span>
-                {year} {year === 1 ? "ano" : "anos"}
+                {year}{" "}
+                {year === 1
+                  ? t.pricing.yearSingular
+                  : t.pricing.yearPlural}
               </span>
             </label>
           ))}
         </div>
       </fieldset>
+
       <div className="plans-grid" data-duration={duration}>
-        {commercialPlans.map((plan) => (
-          <LiquidGlassCard
-            key={plan.id}
-            variant={plan.popular ? "dark" : "interactive"}
-            className={`plan ${plan.popular ? "plan-featured" : ""}`}
-            data-plan={plan.id}
-          >
-            <div className="plan-header">
-              <span className="plan-mark">
-                {plan.popular ? (
-                  <Logo light symbol />
-                ) : (
-                  <ArrowUpRight size={28} strokeWidth={1.3} />
-                )}
-              </span>
-              {plan.popular && (
-                <span className="popular-label">Plano em destaque</span>
-              )}
-            </div>
-            <div className="plan-name">
-              <h3>{plan.name}</h3>
-              {plan.id === "premium" && <SaaSInfo />}
-            </div>
-            <p>{plan.description}</p>
-            <div className="price-block">
-              <div className="plan-price" aria-live="polite" aria-atomic="true">
-                <motion.strong
-                  key={duration}
-                  initial={reduced ? false : { opacity: 0.4, y: 5 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: reduced ? 0 : 0.22 }}
-                  data-price={
-                    plan.id === "premium"
-                      ? premiumBilling.setup
-                      : planPrices[plan.id][duration]
-                  }
-                >
-                  {formatPrice(
-                    plan.id === "premium"
-                      ? premiumBilling.setup
-                      : planPrices[plan.id][duration],
+        {plansList.map(({ id, popular, data }) => {
+          const planMsg = t.pricing.planMessage(
+            data.name,
+            duration,
+            duration === 1,
+          );
+          return (
+            <LiquidGlassCard
+              key={id}
+              variant={popular ? "dark" : "interactive"}
+              className={`plan ${popular ? "plan-featured" : ""}`}
+              data-plan={id}
+            >
+              <div className="plan-header">
+                <span className="plan-mark">
+                  {popular ? (
+                    <Logo light symbol />
+                  ) : (
+                    <ArrowUpRight size={28} strokeWidth={1.3} aria-hidden="true" />
                   )}
-                </motion.strong>
-                {plan.id === "premium" && (
-                  <span className="monthly-price">
-                    + {formatPrice(premiumBilling.monthly[duration])}
-                    <small>/mês</small>
+                </span>
+                {popular && (
+                  <span className="popular-label">
+                    {t.pricing.featuredBadge}
                   </span>
                 )}
-                <span>
-                  {plan.id === "premium"
-                    ? "Implantação única + mensalidade do sistema"
-                    : "no período contratado"}
-                  {plan.id !== "premium" && (
-                    <>
-                      {" "}
-                      de {duration} {duration === 1 ? "ano" : "anos"}
-                    </>
-                  )}
-                </span>
-                <span className="sr-only">
-                  no período contratado de {duration}{" "}
-                  {duration === 1 ? "ano" : "anos"}
-                </span>
               </div>
-              <p className="billing-composition">
-                {plan.id === "premium"
-                  ? `Implantação única de ${formatPrice(premiumBilling.setup)}. Mensalidade de ${formatPrice(premiumBilling.monthly[duration])} a partir do segundo mês.`
-                  : "Domínio, hospedagem e manutenção incluídos."}
-              </p>
-              {plan.id === "premium" && (
-                <span className="free-month-badge">Primeiro mês grátis</span>
-              )}
-            </div>
-            <ul>
-              {plan.items.map((item) => (
-                <li key={item}>
-                  <Check size={16} />
-                  {item}
-                </li>
-              ))}
-            </ul>
-            <ContactButton
-              message={planMessage(plan.id, duration)}
-              outline={!plan.popular}
-            >
-              {plan.cta}
-            </ContactButton>
-          </LiquidGlassCard>
-        ))}
+              <div className="plan-name">
+                <h3>{data.name}</h3>
+                {id === "premium" && <SaaSInfo />}
+              </div>
+              <p>{data.description}</p>
+              <div className="price-block">
+                <div
+                  className="plan-price"
+                  aria-live="polite"
+                  aria-atomic="true"
+                >
+                  <motion.strong
+                    key={duration}
+                    initial={reduced ? false : { opacity: 0.4, y: 5 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: reduced ? 0 : 0.22 }}
+                    data-price={
+                      id === "premium"
+                        ? premiumBilling.setup
+                        : planPrices[id][duration]
+                    }
+                  >
+                    {formatPrice(
+                      id === "premium"
+                        ? premiumBilling.setup
+                        : planPrices[id][duration],
+                    )}
+                  </motion.strong>
+                  {id === "premium" && (
+                    <span className="monthly-price">
+                      + {formatPrice(premiumBilling.monthly[duration])}
+                      <small>{t.pricing.perMonth}</small>
+                    </span>
+                  )}
+                </div>
+                {id === "premium" && (
+                  <span className="price-note">
+                    {t.pricing.freeMonthBadge}
+                  </span>
+                )}
+              </div>
+              <ul className="plan-features">
+                {data.items.map((item) => (
+                  <li key={item}>
+                    <Check size={18} aria-hidden="true" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+              <ContactButton message={planMsg}>
+                {data.cta}
+              </ContactButton>
+            </LiquidGlassCard>
+          );
+        })}
       </div>
-      <aside className="pricing-conditions">
-        <h3>Antes de começar, é bom saber.</h3>
+
+      <div className="pricing-notice">
+        <p className="pricing-currency-note">{t.pricing.currencyNotice}</p>
+      </div>
+
+      <div className="pricing-conditions" data-reveal>
         <ul>
-          {pricingConditions.map((item) => (
-            <li key={item}>{item}</li>
+          {t.pricing.conditions.map((condition) => (
+            <li key={condition}>{condition}</li>
           ))}
         </ul>
-      </aside>
+      </div>
     </>
   );
 }

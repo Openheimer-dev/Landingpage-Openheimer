@@ -1,4 +1,5 @@
 "use client";
+
 import { useRef } from "react";
 import { useGSAP } from "@gsap/react";
 import Link from "next/link";
@@ -7,8 +8,12 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { HeroVideo } from "./experience";
 import { ContactButton } from "./ui";
+import { useI18n } from "@/lib/i18n/context";
+
 gsap.registerPlugin(ScrollTrigger, useGSAP);
+
 export function Hero() {
+  const { locale, t } = useI18n();
   const hero = useRef<HTMLElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
   const subtitle = useRef<HTMLParagraphElement>(null);
@@ -16,6 +21,7 @@ export function Hero() {
   const video = useRef<HTMLDivElement>(null);
   const overlay = useRef<HTMLDivElement>(null);
   const transition = useRef<HTMLDivElement>(null);
+
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
@@ -76,6 +82,7 @@ export function Hero() {
     },
     { scope: hero },
   );
+
   return (
     <section ref={hero} id="inicio" className="hero">
       <HeroVideo layerRef={video} overlayRef={overlay} />
@@ -83,41 +90,33 @@ export function Hero() {
       <div className="hero-content container">
         <div className="hero-intro">
           <span className="availability-dot" />
-          <p className="eyebrow">
-            DESIGN • DESENVOLVIMENTO • EXPERIÊNCIA DIGITAL
-          </p>
+          <p className="eyebrow">{t.hero.eyebrow}</p>
         </div>
         <h1 ref={title}>
-          <span className="hero-line">
-            <span>Sua presença digital</span>
-          </span>
-          <span className="hero-line">
-            <span>merece ir além</span>
-          </span>
-          <span className="hero-line">
-            <span>do comum.</span>
-          </span>
+          {t.hero.titleLines.map((line, idx) => (
+            <span key={idx} className="hero-line">
+              <span>{line}</span>
+            </span>
+          ))}
         </h1>
         <div className="hero-lower">
           <p ref={subtitle} className="hero-description">
-            Transformo ideias em experiências digitais únicas. Desenvolvo sites
-            modernos, interfaces intuitivas e soluções pensadas para destacar
-            sua marca.
+            {t.hero.description}
           </p>
           <div ref={ctas} className="hero-actions">
-            <ContactButton>Começar meu projeto</ContactButton>
-            <Link className="text-link" href="/servicos">
-              Explorar serviços <ArrowUpRight size={18} />
+            <ContactButton>{t.hero.cta}</ContactButton>
+            <Link className="text-link" href={`/${locale}/servicos`}>
+              {t.hero.secondaryCta} <ArrowUpRight size={18} aria-hidden="true" />
             </Link>
           </div>
         </div>
-        <p className="hero-micro">Do primeiro conceito ao último detalhe.</p>
+        <p className="hero-micro">{t.hero.microcopy}</p>
       </div>
       <div className="hero-bottom container">
         <a className="scroll-hint" href="#sobre">
-          Explore meu trabalho <ArrowDown size={16} />
+          {t.hero.scrollHint} <ArrowDown size={16} aria-hidden="true" />
         </a>
-        <span>Design e desenvolvimento, por mim.</span>
+        <span>{t.hero.tagline}</span>
       </div>
     </section>
   );

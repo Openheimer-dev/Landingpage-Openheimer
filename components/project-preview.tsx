@@ -1,12 +1,16 @@
 "use client";
+
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { X, ArrowUpRight, Monitor, Smartphone } from "lucide-react";
 import { GlassButton, GlassPanel } from "./glass";
 import { projects } from "@/lib/content";
 import { useOverlayMotion } from "./use-overlay-motion";
+import { useI18n } from "@/lib/i18n/context";
+
 export function ProjectPreview() {
   const project = projects[0];
+  const { t } = useI18n();
   const dialog = useRef<HTMLDialogElement>(null);
   const recording = useRef<HTMLVideoElement>(null);
   const trigger = useRef<HTMLAnchorElement>(null);
@@ -16,9 +20,11 @@ export function ProjectPreview() {
   const [open, setOpen] = useState(false);
   const timeout = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
+
   useEffect(() => {
     if (open) reveal(trigger.current);
   }, [open, reveal]);
+
   useEffect(() => {
     if (!open) return;
     const previous = document.body.style.overflow;
@@ -27,6 +33,7 @@ export function ProjectPreview() {
       document.body.style.overflow = previous;
     };
   }, [open]);
+
   useEffect(() => {
     if (!project.embedAllowed || !open) return;
     timeout.current = setTimeout(() => setLoadFailed(true), 10000);
@@ -34,6 +41,7 @@ export function ProjectPreview() {
       if (timeout.current) clearTimeout(timeout.current);
     };
   }, [project.embedAllowed, open]);
+
   return (
     <>
       <GlassPanel className="project-showcase">
@@ -43,42 +51,41 @@ export function ProjectPreview() {
               ● ● ●
             </span>
             <span>gstudy.vercel.app</span>
-            <ArrowUpRight size={15} />
+            <ArrowUpRight size={15} aria-hidden="true" />
           </div>
           {project.image ? (
             <Image
               src={project.image}
-              alt="Captura real da plataforma GStudy"
+              alt="GStudy"
               width={1440}
               height={900}
               className="real-project-shot"
             />
           ) : (
             <div className="gstudy-cover">
-              <span className="project-category">Plataforma educacional</span>
+              <span className="project-category">
+                {t.portfolio.project.category}
+              </span>
               <h3>GStudy</h3>
-              <p>
-                Uma experiência digital criada para tornar o estudo mais
-                organizado, intuitivo e envolvente.
-              </p>
+              <p>{t.portfolio.project.description}</p>
               <a
                 href={project.url}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-link"
               >
-                Conhecer a plataforma <ArrowUpRight size={18} />
+                {t.portfolio.visitCta} <ArrowUpRight size={18} aria-hidden="true" />
               </a>
               <span className="preview-note">
-                Apresentação do projeto · captura real em breve
+                {t.portfolio.previewNote}
               </span>
             </div>
           )}
         </div>
         <div className="project-actions">
           <div>
-            <p className="eyebrow">PROJETO EM DESTAQUE</p>
-            <h3>Uma nova forma de estudar.</h3>
+            <p className="eyebrow">{t.portfolio.featuredEyebrow}</p>
+            <h3>{t.portfolio.featuredTitle}</h3>
           </div>
           <div>
             <GlassButton
@@ -87,7 +94,7 @@ export function ProjectPreview() {
               rel="noopener noreferrer"
               className="button button-outline"
             >
-              Visitar GStudy <ArrowUpRight size={18} />
+              {t.portfolio.visitCta} <ArrowUpRight size={18} aria-hidden="true" />
             </GlassButton>
             <a
               ref={trigger}
@@ -100,117 +107,87 @@ export function ProjectPreview() {
                 dialog.current?.showModal();
               }}
             >
-              Pré-visualizar projeto <ArrowUpRight size={18} />
+              {t.portfolio.previewCta} <ArrowUpRight size={18} aria-hidden="true" />
             </a>
           </div>
         </div>
       </GlassPanel>
+
       <dialog
         ref={dialog}
-        className="project-dialog"
+        className="preview-dialog"
         data-lenis-prevent=""
         onCancel={(e) => {
           e.preventDefault();
           close();
         }}
         onClose={() => {
-          recording.current?.pause();
           setOpen(false);
-          setMobile(false);
           trigger.current?.focus();
         }}
         onClick={(e) => {
           if (e.target === dialog.current) close();
         }}
       >
-        <div className="dialog-content">
-          <div className="preview-toolbar">
-            <h3>
-              GStudy <span>Prévia do projeto</span>
-            </h3>
-            <div>
-              {project.embedAllowed && (
-                <>
-                  <button
-                    aria-label="Visualização desktop"
-                    aria-pressed={!mobile}
-                    onClick={() => setMobile(false)}
-                  >
-                    <Monitor size={20} />
-                  </button>
-                  <button
-                    aria-label="Visualização mobile"
-                    aria-pressed={mobile}
-                    onClick={() => setMobile(true)}
-                  >
-                    <Smartphone size={20} />
-                  </button>
-                </>
-              )}
-              <button aria-label="Fechar prévia" onClick={close}>
-                <X size={22} />
+        <div className="preview-modal-header">
+          <div className="preview-modal-info">
+            <span className="preview-category">
+              {t.portfolio.project.category}
+            </span>
+            <h3>GStudy</h3>
+          </div>
+          <div className="preview-modal-controls">
+            <div className="device-switcher" role="group">
+              <button
+                type="button"
+                className={!mobile ? "selected" : ""}
+                aria-pressed={!mobile}
+                onClick={() => setMobile(false)}
+              >
+                <Monitor size={17} aria-hidden="true" /> Desktop
+              </button>
+              <button
+                type="button"
+                className={mobile ? "selected" : ""}
+                aria-pressed={mobile}
+                onClick={() => setMobile(true)}
+              >
+                <Smartphone size={17} aria-hidden="true" /> Mobile
               </button>
             </div>
+            <button
+              type="button"
+              className="preview-close"
+              aria-label={t.portfolio.closePreview}
+              onClick={close}
+            >
+              <X size={20} aria-hidden="true" />
+            </button>
           </div>
-          {project.video && open ? (
-            <div className="recorded-preview">
+        </div>
+        <div className="preview-viewport">
+          <div className={`viewport-device ${mobile ? "is-mobile" : ""}`}>
+            {project.video ? (
               <video
                 ref={recording}
-                controls
-                playsInline
-                preload="metadata"
+                src={project.video}
                 poster={project.image}
-                aria-label="Gravação de demonstração do GStudy"
-              >
-                <source src={project.video} type="video/mp4" />
-              </video>
-              <p>Gravação real da plataforma GStudy.</p>
-              <GlassButton
-                href={project.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="button"
-              >
-                Visitar GStudy <ArrowUpRight size={18} />
-              </GlassButton>
-            </div>
-          ) : project.embedAllowed && !loadFailed ? (
-            <div className={`iframe-wrap ${mobile ? "preview-mobile" : ""}`}>
-              <iframe
-                title="Pré-visualização do GStudy"
-                src={project.url}
-                referrerPolicy="no-referrer"
-                sandbox="allow-scripts allow-same-origin allow-forms"
-                onError={() => setLoadFailed(true)}
-                onLoad={() => {
-                  if (timeout.current) clearTimeout(timeout.current);
-                  setLoadFailed(false);
-                }}
+                autoPlay
+                loop
+                muted
+                playsInline
+                className="preview-recording"
               />
-            </div>
-          ) : (
-            <div className="preview-fallback">
-              {project.image && (
-                <Image
-                  src={project.image}
-                  alt="Captura real do GStudy"
-                  width={1000}
-                  height={625}
-                />
-              )}
-              <p className="eyebrow">EXPLORE O GSTUDY</p>
-              <h4>Conheça a experiência completa.</h4>
-              <p>A prévia está disponível diretamente no site do projeto.</p>
-              <GlassButton
-                href={project.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="button"
-              >
-                Abrir GStudy em nova aba <ArrowUpRight size={18} />
-              </GlassButton>
-            </div>
-          )}
+            ) : project.image ? (
+              <Image
+                src={project.image}
+                alt="GStudy"
+                width={1440}
+                height={900}
+                className="real-project-shot"
+              />
+            ) : null}
+          </div>
         </div>
       </dialog>
     </>

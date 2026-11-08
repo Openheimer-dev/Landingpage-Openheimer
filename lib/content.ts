@@ -4,6 +4,7 @@ export type Service = {
   cta: string;
   message: string;
 };
+
 export const services: Service[] = [
   {
     title: "Criação de Sites",
@@ -34,6 +35,7 @@ export const services: Service[] = [
     message: "Olá! Gostaria de conversar sobre UI/UX design.",
   },
 ];
+
 export type Project = {
   name: string;
   category: string;
@@ -46,6 +48,7 @@ export type Project = {
   embedAllowed?: boolean;
   theme: string;
 };
+
 export const projects: Project[] = [
   {
     name: "GStudy",
@@ -60,6 +63,9 @@ export const projects: Project[] = [
     theme: "study",
   },
 ];
+
+export type CertificateCategory = "dev" | "ai" | "cloud" | "data";
+
 export type Certificate = {
   id: string;
   title: string;
@@ -69,7 +75,9 @@ export type Certificate = {
   verificationUrl?: string;
   pdf?: string;
   portrait?: boolean;
+  category: CertificateCategory;
 };
+
 export const certificates: Certificate[] = [
   {
     id: "front-end",
@@ -80,6 +88,7 @@ export const certificates: Certificate[] = [
     pdf: "/certificates/front-end.pdf",
     verificationUrl:
       "https://www.freecodecamp.org/certification/fcc-0369815e-8b8c-4ed5-b7dc-e3259f85f041/front-end-development-libraries",
+    category: "dev",
   },
   {
     id: "claude-101",
@@ -90,6 +99,7 @@ export const certificates: Certificate[] = [
     pdf: "/certificates/claude-101.pdf",
     verificationUrl:
       "https://academy.claude.com/verify/909cd5c2041b4f79525dd6bc90919deb",
+    category: "ai",
   },
   {
     id: "web-design",
@@ -101,8 +111,82 @@ export const certificates: Certificate[] = [
     portrait: true,
     verificationUrl:
       "https://www.freecodecamp.org/certification/fcc-0369815e-8b8c-4ed5-b7dc-e3259f85f041/responsive-web-design",
+    category: "dev",
+  },
+  {
+    id: "ms-ia-fundamentos-lideres",
+    title: "Entender os fundamentos da IA generativa para líderes empresariais",
+    issuer: "Microsoft",
+    date: "2026-11-05",
+    image: "/certificates/ms-ia-fundamentos-lideres.webp",
+    pdf: "/certificates/ms-ia-fundamentos-lideres.pdf",
+    category: "ai",
+  },
+  {
+    id: "ms-ia-solucoes-eficazes",
+    title: "Crie soluções eficazes de IA generativa em sua organização",
+    issuer: "Microsoft",
+    date: "2026-11-05",
+    image: "/certificates/ms-ia-solucoes-eficazes.webp",
+    pdf: "/certificates/ms-ia-solucoes-eficazes.pdf",
+    category: "ai",
+  },
+  {
+    id: "ms-ia-copilot-valor-comercial",
+    title: "Aumente o valor comercial com as soluções do Microsoft Copilot",
+    issuer: "Microsoft",
+    date: "2026-11-05",
+    image: "/certificates/ms-ia-copilot-valor-comercial.webp",
+    pdf: "/certificates/ms-ia-copilot-valor-comercial.pdf",
+    category: "ai",
+  },
+  {
+    id: "ms-ia-ferramentas-fundicao",
+    title: "Aumente o valor comercial com IA usando as Ferramentas de Fundição da Microsoft",
+    issuer: "Microsoft",
+    date: "2026-11-05",
+    image: "/certificates/ms-ia-ferramentas-fundicao.webp",
+    pdf: "/certificates/ms-ia-ferramentas-fundicao.pdf",
+    category: "ai",
+  },
+  {
+    id: "ms-nuvem-beneficios",
+    title: "Descrever os benefícios do uso de serviços de nuvem",
+    issuer: "Microsoft",
+    date: "2026-10-20",
+    image: "/certificates/ms-nuvem-beneficios.webp",
+    pdf: "/certificates/ms-nuvem-beneficios.pdf",
+    category: "cloud",
+  },
+  {
+    id: "ms-nuvem-tipos-servico",
+    title: "Descrever tipos de serviço de nuvem",
+    issuer: "Microsoft",
+    date: "2026-10-20",
+    image: "/certificates/ms-nuvem-tipos-servico.webp",
+    pdf: "/certificates/ms-nuvem-tipos-servico.pdf",
+    category: "cloud",
+  },
+  {
+    id: "ms-nuvem-computacao",
+    title: "Descreva a computação em nuvem",
+    issuer: "Microsoft",
+    date: "2026-10-20",
+    image: "/certificates/ms-nuvem-computacao.webp",
+    pdf: "/certificates/ms-nuvem-computacao.pdf",
+    category: "cloud",
+  },
+  {
+    id: "ms-dados-analise-insights",
+    title: "Explorar o processo de análise que transforma dados em insights",
+    issuer: "Microsoft",
+    date: "2026-11-05",
+    image: "/certificates/ms-dados-analise-insights.webp",
+    pdf: "/certificates/ms-dados-analise-insights.pdf",
+    category: "data",
   },
 ];
+
 export type Testimonial = {
   id: string;
   quote: string;
@@ -111,7 +195,9 @@ export type Testimonial = {
   company?: string;
   approved: boolean;
 };
+
 export const testimonials: Testimonial[] = [];
+
 export const processSteps = [
   [
     "Descoberta",
@@ -130,6 +216,7 @@ export const processSteps = [
     "Seu projeto ganha vida, com possibilidades de manutenção, melhorias e novas funcionalidades.",
   ],
 ];
+
 export const differentials = [
   [
     "Design com propósito",
@@ -148,6 +235,7 @@ export const differentials = [
     "Cada projeto é pensado considerando sua identidade, seus objetivos e suas necessidades.",
   ],
 ];
+
 export const faqs = [
   [
     "Quanto custa criar um site?",

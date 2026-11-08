@@ -1,13 +1,31 @@
 import type { MetadataRoute } from "next";
 import { siteConfig } from "@/lib/site-config";
+import { supportedLocales, localeLabels } from "@/lib/i18n/config";
+
+const paths = ["", "/sobre", "/servicos", "/portfolio", "/planos", "/contato"];
+
 export default function sitemap(): MetadataRoute.Sitemap {
-  return siteConfig.url
-    ? ["", "/sobre", "/servicos", "/portfolio", "/planos", "/contato"].map(
-        (path) => ({
-          url: siteConfig.url + path,
-          changeFrequency: "monthly" as const,
-          priority: path ? 0.8 : 1,
-        }),
-      )
-    : [];
+  const baseUrl = siteConfig.url || "https://openpage-blush.vercel.app";
+  const entries: MetadataRoute.Sitemap = [];
+
+  for (const path of paths) {
+    for (const locale of supportedLocales) {
+      entries.push({
+        url: `${baseUrl}/${locale}${path}`,
+        lastModified: new Date(),
+        changeFrequency: "monthly",
+        priority: path === "" ? 1.0 : 0.8,
+        alternates: {
+          languages: Object.fromEntries(
+            supportedLocales.map((loc) => [
+              localeLabels[loc].langCode,
+              `${baseUrl}/${loc}${path}`,
+            ]),
+          ),
+        },
+      });
+    }
+  }
+
+  return entries;
 }
