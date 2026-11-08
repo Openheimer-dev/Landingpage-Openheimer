@@ -144,11 +144,11 @@ export function ActivateExperience({
               <div style={{ display: 'grid', gap: 16 }}>
                 <h1>Conta ativada com sucesso!</h1>
                 <p className={s.description}>
-                  Seu e-mail foi confirmado e sua senha segura foi salva. Redirecionando para a tela de acesso...
+                  Sua senha foi cadastrada e seu acesso exclusivo foi habilitado. Redirecionando para a tela de acesso...
                 </p>
 
                 <Notice variant="success" title="Tudo pronto!">
-                  Sua conta foi ativada. Você não precisará confirmar e-mail novamente em futuros acessos.
+                  Sua conta foi ativada. Agora você já pode entrar no portal utilizando seu e-mail e a senha cadastrada.
                 </Notice>
 
                 <Link className={s.primary} style={{ marginTop: 12 }} href="/cliente/entrar?activated=1">

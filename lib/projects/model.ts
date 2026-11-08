@@ -18,6 +18,8 @@ export type Client = {
   id: string;
   name: string;
   email: string;
+  country_code?: string;
+  preferred_locale?: string;
   phone?: string | null;
   whatsapp_consent?: boolean;
   whatsapp_consent_at?: Date | string | null;

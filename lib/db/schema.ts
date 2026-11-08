@@ -5,6 +5,8 @@ export const clients = pgTable('openpage_clients', {
   id: uuid().primaryKey().defaultRandom(),
   name: text().notNull(),
   email: text().notNull(),
+  country_code: text().notNull().default('BR'),
+  preferred_locale: text().notNull().default('pt-br'),
   phone: text(),
   whatsapp_consent: boolean().notNull().default(false),
   whatsapp_consent_at: timestamp({ withTimezone: true }),

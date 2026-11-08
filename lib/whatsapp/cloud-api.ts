@@ -9,6 +9,8 @@
  * 4. Fallback automático para o modo Click-to-Chat (wa.me) quando a API não estiver configurada.
  */
 
+import type { SupportedLocale } from './countries';
+
 export interface WhatsAppCloudApiConfig {
   configured: boolean;
   phoneNumberId?: string;
@@ -26,15 +28,35 @@ export interface SendCloudApiResult {
   details?: string;
 }
 
-export function getWhatsAppCloudApiConfig(): WhatsAppCloudApiConfig {
+export function mapLocaleToMetaLanguageCode(locale?: string): string {
+  const norm = (locale || 'pt-br').toLowerCase();
+  switch (norm) {
+    case 'en':
+      return 'en_US';
+    case 'es':
+      return 'es_LA';
+    case 'fr-ca':
+    case 'fr':
+      return 'fr_CA';
+    case 'pt-br':
+    case 'pt':
+    default:
+      return 'pt_BR';
+  }
+}
+
+export function getWhatsAppCloudApiConfig(locale?: SupportedLocale | string): WhatsAppCloudApiConfig {
   const token = process.env.WHATSAPP_ACCESS_TOKEN || process.env.META_WHATSAPP_TOKEN || '';
   const phoneNumberId = process.env.WHATSAPP_PHONE_NUMBER_ID || '';
   const templateName = process.env.WHATSAPP_TEMPLATE_NAME || 'openpage_client_invite';
-  const templateLang = process.env.WHATSAPP_TEMPLATE_LANG || 'pt_BR';
+  const metaLang = mapLocaleToMetaLanguageCode(locale);
+  const templateLang = process.env.WHATSAPP_TEMPLATE_LANG || metaLang;
 
   if (!token || !phoneNumberId) {
     return {
       configured: false,
+      templateName,
+      templateLang,
       reason:
         'WhatsApp Cloud API não configurada. Defina WHATSAPP_ACCESS_TOKEN e WHATSAPP_PHONE_NUMBER_ID nas variáveis de ambiente.',
     };
@@ -58,13 +80,15 @@ export async function sendWhatsAppCloudApiInvitation({
   clientFirstName,
   inviteUrl,
   hasConsent,
+  locale = 'pt-br',
 }: {
   toCleanPhone: string;
   clientFirstName: string;
   inviteUrl: string;
   hasConsent: boolean;
+  locale?: SupportedLocale | string;
 }): Promise<SendCloudApiResult> {
-  const config = getWhatsAppCloudApiConfig();
+  const config = getWhatsAppCloudApiConfig(locale);
 
   if (!config.configured || !config.phoneNumberId) {
     return {

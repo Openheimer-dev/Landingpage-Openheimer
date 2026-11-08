@@ -6,9 +6,35 @@ import type { Project, Client, Step } from '@/lib/projects/model';
 import { labels } from '@/lib/projects/model';
 import { ActionForm } from './action-form';
 import { CustomSelect } from '@/components/ui/custom-select';
+import { COUNTRIES, SUPPORTED_LOCALES, getCountryInfo, suggestLocaleForCountry } from '@/lib/whatsapp/countries';
 import { DatePicker } from '@/components/ui/date-picker';
 
 export function ClientForm({ client }: { client?: Client }) {
+  const initialCountry = client?.country_code || 'BR';
+  const [selectedCountry, setSelectedCountry] = useState(initialCountry);
+  const [selectedLocale, setSelectedLocale] = useState(
+    client?.preferred_locale || suggestLocaleForCountry(initialCountry)
+  );
+
+  const countryOptions = COUNTRIES.map((c) => ({
+    value: c.code,
+    label: `${c.name} (+${c.dialCode})`,
+  }));
+
+  const localeOptions = SUPPORTED_LOCALES.map((l) => ({
+    value: l.value,
+    label: l.label,
+  }));
+
+  const currentCountry = getCountryInfo(selectedCountry);
+
+  const handleCountryChange = (code: string) => {
+    setSelectedCountry(code);
+    if (!client) {
+      setSelectedLocale(suggestLocaleForCountry(code));
+    }
+  };
+
   return (
     <ActionForm action={saveClient}>
       {client && <input type="hidden" name="id" value={client.id} />}
@@ -22,20 +48,42 @@ export function ClientForm({ client }: { client?: Client }) {
           <input name="email" type="email" required autoComplete="email" />
         </label>
       )}
+
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16 }}>
+        <div>
+          <CustomSelect
+            name="country_code"
+            label="País do cliente"
+            options={countryOptions}
+            value={selectedCountry}
+            onChange={handleCountryChange}
+          />
+        </div>
+        <div>
+          <CustomSelect
+            name="preferred_locale"
+            label="Idioma preferido para convites e portal"
+            options={localeOptions}
+            value={selectedLocale}
+            onChange={setSelectedLocale}
+          />
+        </div>
+      </div>
+
       <label>
-        WhatsApp / Celular com DDD
+        WhatsApp / Telefone (+{currentCountry.dialCode})
         <input
           name="phone"
           type="tel"
           defaultValue={client?.phone || ''}
-          placeholder="(11) 98765-4321"
+          placeholder={currentCountry.phonePlaceholder}
         />
       </label>
       <label style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer', fontSize: 12 }}>
         <input
           name="whatsapp_consent"
           type="checkbox"
-          defaultChecked={client?.whatsapp_consent ?? true}
+          defaultChecked={client ? Boolean(client.whatsapp_consent) : false}
           style={{ width: 'auto' }}
         />
         <span>Cliente autorizou contato comercial e notificações do projeto via WhatsApp</span>

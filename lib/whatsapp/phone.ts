@@ -1,7 +1,10 @@
 /**
  * Módulo de validação, formatação e sanitização de telefones e mensagens para WhatsApp.
- * Suporta padrão brasileiro (+55 DDD 9XXXX-XXXX) e números internacionais (E.164).
+ * Suporta padrão brasileiro (+55 DDD 9XXXX-XXXX) e números internacionais (ITU E.164)
+ * com mensagens nativas em 4 idiomas: PT-BR, EN, ES e FR-CA.
  */
+
+import { getCountryInfo, type SupportedLocale } from './countries';
 
 export interface PhoneValidationResult {
   valid: boolean;
@@ -10,6 +13,7 @@ export interface PhoneValidationResult {
   formatted: string;
   error?: string;
   isBrazilian: boolean;
+  countryCode?: string;
 }
 
 // Lista oficial de códigos DDD válidos pela Anatel no Brasil
@@ -38,9 +42,12 @@ export function extractFirstName(fullName: string): string {
 
 /**
  * Limpa e valida número de telefone para o WhatsApp.
- * Remove caracteres especiais, valida DDDs oficiais e padroniza em E.164.
+ * Remove caracteres especiais, valida DDDs e padroniza em formato E.164.
+ *
+ * @param rawPhone Número bruto digitado
+ * @param countryCode Código ISO do país selecionado (ex: 'BR', 'US', 'PT', 'CA')
  */
-export function validateAndFormatPhone(rawPhone: string, defaultCountryCode = '55'): PhoneValidationResult {
+export function validateAndFormatPhone(rawPhone: string, countryCode = 'BR'): PhoneValidationResult {
   if (!rawPhone || typeof rawPhone !== 'string') {
     return {
       valid: false,
@@ -58,11 +65,6 @@ export function validateAndFormatPhone(rawPhone: string, defaultCountryCode = '5
   // Remove tudo que não for dígito
   let digits = trimmed.replace(/\D/g, '');
 
-  // Trata zero à esquerda digitado antes de DDD (ex: 011988887777 -> 11 dígitos vira 10)
-  if (digits.startsWith('0') && (digits.length === 11 || digits.length === 12)) {
-    digits = digits.slice(1);
-  }
-
   if (digits.length === 0) {
     return {
       valid: false,
@@ -74,12 +76,32 @@ export function validateAndFormatPhone(rawPhone: string, defaultCountryCode = '5
     };
   }
 
-  // Se NÃO tinha '+' e tem 10 ou 11 dígitos, é número nacional brasileiro (DDD + número)
-  if (!hasExplicitPlus && (digits.length === 10 || digits.length === 11)) {
-    digits = `${defaultCountryCode}${digits}`;
+  const country = getCountryInfo(countryCode);
+  const targetDial = country.dialCode; // ex: '55', '1', '351', '34', '33'
+
+  // Trata zero à esquerda digitado antes de DDD / código regional (ex: 011988887777 -> 11988887777)
+  if (digits.startsWith('0') && digits.length >= 10 && digits.length <= 12) {
+    digits = digits.slice(1);
   }
 
-  const isBrazilian = digits.startsWith('55');
+  // Normalização do código de país quando o usuário NÃO digitou '+'
+  if (!hasExplicitPlus) {
+    // Se o país for Brasil ('BR' ou dialCode '55')
+    if (country.code === 'BR') {
+      if (digits.length === 10 || digits.length === 11) {
+        digits = `55${digits}`;
+      }
+    } else {
+      // Para países estrangeiros:
+      // Se não começa com o DDI do país selecionado, prefixa o DDI
+      if (!digits.startsWith(targetDial)) {
+        digits = `${targetDial}${digits}`;
+      }
+    }
+  }
+
+  // Identifica se é brasileiro (DDI 55)
+  const isBrazilian = digits.startsWith('55') && (hasExplicitPlus ? true : country.code === 'BR' || countryCode === '55');
 
   if (isBrazilian) {
     const ddd = digits.slice(2, 4);
@@ -92,6 +114,7 @@ export function validateAndFormatPhone(rawPhone: string, defaultCountryCode = '5
         formatted: rawPhone,
         error: `DDD (${ddd}) inválido no Brasil.`,
         isBrazilian: true,
+        countryCode: 'BR',
       };
     }
 
@@ -105,6 +128,7 @@ export function validateAndFormatPhone(rawPhone: string, defaultCountryCode = '5
         e164: `+${digits}`,
         formatted: `+55 (${ddd}) ${part1}-${part2}`,
         isBrazilian: true,
+        countryCode: 'BR',
       };
     }
 
@@ -119,6 +143,7 @@ export function validateAndFormatPhone(rawPhone: string, defaultCountryCode = '5
           formatted: rawPhone,
           error: 'Celulares brasileiros devem iniciar com o dígito 9 após o DDD.',
           isBrazilian: true,
+          countryCode: 'BR',
         };
       }
 
@@ -130,6 +155,7 @@ export function validateAndFormatPhone(rawPhone: string, defaultCountryCode = '5
         e164: `+${digits}`,
         formatted: `+55 (${ddd}) ${part1}-${part2}`,
         isBrazilian: true,
+        countryCode: 'BR',
       };
     }
 
@@ -140,17 +166,34 @@ export function validateAndFormatPhone(rawPhone: string, defaultCountryCode = '5
       formatted: rawPhone,
       error: 'Número brasileiro incompleto. Informe DDD com 2 dígitos e celular com 9 dígitos.',
       isBrazilian: true,
+      countryCode: 'BR',
     };
   }
 
-  // Número internacional (entre 10 e 15 dígitos conforme ITU E.164)
-  if (digits.length >= 10 && digits.length <= 15) {
+  // Validação para Estados Unidos e Canadá (+1, 10 dígitos nacionais -> 11 dígitos total)
+  if (digits.startsWith('1') && digits.length === 11) {
+    const areaCode = digits.slice(1, 4);
+    const prefix = digits.slice(4, 7);
+    const line = digits.slice(7, 11);
+    return {
+      valid: true,
+      cleanDigits: digits,
+      e164: `+${digits}`,
+      formatted: `+1 (${areaCode}) ${prefix}-${line}`,
+      isBrazilian: false,
+      countryCode: country.code === 'CA' ? 'CA' : 'US',
+    };
+  }
+
+  // Número internacional genérico (entre 8 e 15 dígitos conforme recomendação ITU-T E.164)
+  if (digits.length >= 8 && digits.length <= 15) {
     return {
       valid: true,
       cleanDigits: digits,
       e164: `+${digits}`,
       formatted: `+${digits}`,
       isBrazilian: false,
+      countryCode: country.code,
     };
   }
 
@@ -159,28 +202,72 @@ export function validateAndFormatPhone(rawPhone: string, defaultCountryCode = '5
     cleanDigits: digits,
     e164: `+${digits}`,
     formatted: rawPhone,
-    error: 'Número de telefone internacional inválido (deve ter entre 10 e 15 dígitos).',
+    error: 'Número de telefone internacional inválido (deve ter entre 8 e 15 dígitos).',
     isBrazilian: false,
+    countryCode: country.code,
   };
 }
 
+export interface PersonalizedMessageOptions {
+  clientName: string;
+  inviteUrl: string;
+  locale?: SupportedLocale | string;
+}
+
 /**
- * Gera a mensagem personalizada de convite em primeira pessoa ("Eu desenvolvo", "Meu trabalho").
+ * Gera a mensagem personalizada de convite no WhatsApp nativamente nos 4 idiomas:
+ * - Português brasileiro (pt-br)
+ * - Inglês (en)
+ * - Espanhol (es)
+ * - Francês canadense (fr-ca)
+ *
+ * Tom pessoal e direto do desenvolvedor ("Aqui é o Miguel de Cassio Openheimer"),
+ * explicação clara sobre o portal OpenPage, validade de 7 dias e link de uso único.
  */
 export function buildPersonalizedWhatsAppMessage({
   clientName,
   inviteUrl,
-}: {
-  clientName: string;
-  inviteUrl: string;
-}): string {
+  locale = 'pt-br',
+}: PersonalizedMessageOptions): string {
   const firstName = extractFirstName(clientName);
-  return (
-    `Olá, ${firstName}! Aqui é o Miguel de Cassio Openheimer.\n\n` +
-    `Preparei o seu acesso exclusivo ao portal do cliente OpenPage para acompanharmos o desenvolvimento do seu projeto com total transparência.\n\n` +
-    `Para ativar sua conta e definir sua senha segura, utilize o link oficial abaixo (válido por 7 dias):\n${inviteUrl}\n\n` +
-    `Qualquer dúvida, estou à disposição por aqui!`
-  );
+  const normalizedLocale = (locale || 'pt-br').toLowerCase();
+
+  switch (normalizedLocale) {
+    case 'en':
+      return (
+        `Hello, ${firstName}! This is Miguel de Cassio Openheimer.\n\n` +
+        `I have prepared your private access to the OpenPage client portal so we can follow the progress of your project with complete transparency.\n\n` +
+        `To activate your account and choose your secure password, please use the official link below (valid for 7 days):\n${inviteUrl}\n\n` +
+        `If you have any questions, feel free to reach out to me here!`
+      );
+
+    case 'es':
+      return (
+        `¡Hola, ${firstName}! Aquí Miguel de Cassio Openheimer.\n\n` +
+        `He preparado tu acceso exclusivo al portal de clientes OpenPage para que podamos dar seguimiento al desarrollo de tu proyecto con total transparencia.\n\n` +
+        `Para activar tu cuenta y configurar tu contraseña segura, utiliza el siguiente enlace oficial (válido por 7 días):\n${inviteUrl}\n\n` +
+        `¡Cualquier duda, estoy a tu entera disposición por aquí!`
+      );
+
+    case 'fr-ca':
+    case 'fr':
+      return (
+        `Bonjour ${firstName}! Ici Miguel de Cassio Openheimer.\n\n` +
+        `J'ai préparé votre accès exclusif au portail client OpenPage afin de suivre l'avancement de votre projet en toute transparence.\n\n` +
+        `Pour activer votre compte et créer votre mot de passe sécurisé, veuillez utiliser le lien officiel ci-dessous (valide pendant 7 jours) :\n${inviteUrl}\n\n` +
+        `N'hésitez pas si vous avez la moindre question, je reste à votre disposition ici!`
+      );
+
+    case 'pt-br':
+    case 'pt':
+    default:
+      return (
+        `Olá, ${firstName}! Aqui é o Miguel de Cassio Openheimer.\n\n` +
+        `Preparei o seu acesso exclusivo ao portal do cliente OpenPage para acompanharmos o desenvolvimento do seu projeto com total transparência.\n\n` +
+        `Para ativar sua conta e definir sua senha segura, utilize o link oficial abaixo (válido por 7 dias):\n${inviteUrl}\n\n` +
+        `Qualquer dúvida, estou à disposição por aqui!`
+      );
+  }
 }
 
 /**

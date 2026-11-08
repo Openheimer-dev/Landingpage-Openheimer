@@ -9,6 +9,7 @@ import { clients, projects, steps, updates, audit } from '@/lib/db/schema';
 import { sendEmail } from '@/lib/email/resend';
 import { projectUpdateEmailTemplate } from '@/lib/email/templates';
 import { validateAndFormatPhone } from '@/lib/whatsapp/phone';
+import { isValidCountryCode, suggestLocaleForCountry, type SupportedLocale } from '@/lib/whatsapp/countries';
 
 function field(data: FormData, key: string, max = 5000) {
   const value = data.get(key);
@@ -31,10 +32,19 @@ export async function saveClient(data: FormData) {
   const name = field(data, 'name', 120);
   if (name.length < 2) throw new Error('Informe o nome.');
 
+  const rawCountry = data.has('country_code') ? field(data, 'country_code', 10).toUpperCase() : 'BR';
+  const countryCode = isValidCountryCode(rawCountry) ? rawCountry : 'BR';
+
+  const validLocales = new Set(['pt-br', 'en', 'es', 'fr-ca']);
+  let preferredLocale = data.has('preferred_locale') ? field(data, 'preferred_locale', 10).toLowerCase() : '';
+  if (!validLocales.has(preferredLocale)) {
+    preferredLocale = suggestLocaleForCountry(countryCode);
+  }
+
   const rawPhone = data.has('phone') ? field(data, 'phone', 35) : '';
   let phoneToSave: string | null = null;
   if (rawPhone) {
-    const phoneVal = validateAndFormatPhone(rawPhone);
+    const phoneVal = validateAndFormatPhone(rawPhone, countryCode);
     if (!phoneVal.valid) {
       throw new Error(phoneVal.error || 'Número de WhatsApp inválido.');
     }
@@ -50,6 +60,8 @@ export async function saveClient(data: FormData) {
         .update(clients)
         .set({
           name,
+          country_code: countryCode,
+          preferred_locale: preferredLocale,
           phone: phoneToSave,
           whatsapp_consent: whatsappConsent,
           whatsapp_consent_at: whatsappConsent ? new Date() : null,
@@ -65,6 +77,8 @@ export async function saveClient(data: FormData) {
         .values({
           name,
           email,
+          country_code: countryCode,
+          preferred_locale: preferredLocale,
           phone: phoneToSave,
           whatsapp_consent: whatsappConsent,
           whatsapp_consent_at: whatsappConsent ? new Date() : null,

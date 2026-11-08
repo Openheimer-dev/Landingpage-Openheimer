@@ -167,6 +167,22 @@ export default async function AdminClientesPage() {
                       </h3>
                       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 4 }}>
                         <span style={{ fontSize: 12, color: '#657078' }}>{client.email}</span>
+                        <span
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: 4,
+                            fontSize: 11,
+                            color: '#14263D',
+                            fontWeight: 600,
+                            background: 'rgba(20, 38, 61, 0.06)',
+                            padding: '2px 8px',
+                            borderRadius: 6,
+                          }}
+                          title={`País: ${client.country_code || 'BR'} | Idioma: ${(client.preferred_locale || 'pt-br').toUpperCase()}`}
+                        >
+                          {client.country_code || 'BR'} • {(client.preferred_locale || 'pt-br').toUpperCase()}
+                        </span>
                         {client.phone ? (
                           <span
                             style={{
@@ -217,6 +233,8 @@ export default async function AdminClientesPage() {
                     <ClientInvitationActions
                       clientId={client.id}
                       clientName={client.name}
+                      clientCountry={client.country_code}
+                      clientLocale={client.preferred_locale}
                       clientPhone={client.phone}
                       clientConsent={client.whatsapp_consent}
                       isActivated={isActivated}

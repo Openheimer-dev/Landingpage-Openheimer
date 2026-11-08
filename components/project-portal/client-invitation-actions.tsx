@@ -1,6 +1,8 @@
 'use client';
 
 import { useState, useTransition, useEffect, useRef } from 'react';
+import { COUNTRIES, getCountryInfo } from '@/lib/whatsapp/countries';
+import { validateAndFormatPhone, buildPersonalizedWhatsAppMessage } from '@/lib/whatsapp/phone';
 import {
   sendClientInvitation,
   generateClientActivationLink,
@@ -27,6 +29,8 @@ import {
 interface ClientInvitationActionsProps {
   clientId: string;
   clientName: string;
+  clientCountry?: string;
+  clientLocale?: string;
   clientPhone?: string | null;
   clientConsent?: boolean;
   isActivated: boolean;
@@ -49,6 +53,8 @@ function applyPhoneMask(raw: string): string {
 export function ClientInvitationActions({
   clientId,
   clientName,
+  clientCountry = 'BR',
+  clientLocale = 'pt-br',
   clientPhone,
   clientConsent = false,
   isActivated,
@@ -75,8 +81,9 @@ export function ClientInvitationActions({
 
   // Modal de Telefone
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [phoneInputValue, setPhoneInputValue] = useState(clientPhone ? applyPhoneMask(clientPhone) : '');
-  const [consentCheckbox, setConsentCheckbox] = useState(true);
+  const [modalCountry, setModalCountry] = useState(clientCountry || 'BR');
+  const [phoneInputValue, setPhoneInputValue] = useState(clientPhone || '');
+  const [consentCheckbox, setConsentCheckbox] = useState(false);
   const [modalError, setModalError] = useState<string | null>(null);
 
   const [feedback, setFeedback] = useState<{
@@ -107,13 +114,11 @@ export function ClientInvitationActions({
   }, [isModalOpen]);
 
   function getFormattedMessage(url: string) {
-    const firstName = clientName.trim().split(/\s+/)[0] || 'Cliente';
-    return (
-      `Olá, ${firstName}! Aqui é o Miguel de Cassio Openheimer.\n\n` +
-      `Preparei o seu acesso exclusivo ao portal do cliente OpenPage para acompanharmos o desenvolvimento do seu projeto com total transparência.\n\n` +
-      `Para ativar sua conta e definir sua senha segura, utilize o link oficial abaixo (válido por 7 dias):\n${url}\n\n` +
-      `Qualquer dúvida, estou à disposição por aqui!`
-    );
+    return buildPersonalizedWhatsAppMessage({
+      clientName,
+      inviteUrl: url,
+      locale: clientLocale || 'pt-br',
+    });
   }
 
   function handleSendInviteEmail() {
@@ -210,9 +215,9 @@ export function ClientInvitationActions({
     e.preventDefault();
     setModalError(null);
 
-    const clean = phoneInputValue.replace(/\D/g, '');
-    if (clean.length < 10) {
-      setModalError('Informe o DDD (2 dígitos) e o número completo do celular (9 dígitos).');
+    const phoneValidation = validateAndFormatPhone(phoneInputValue, modalCountry);
+    if (!phoneValidation.valid) {
+      setModalError(phoneValidation.error || 'Número de telefone inválido para o país selecionado.');
       return;
     }
 
@@ -222,6 +227,7 @@ export function ClientInvitationActions({
           clientId,
           phone: phoneInputValue,
           whatsappConsent: consentCheckbox,
+          countryCode: modalCountry,
         });
 
         if (!res.success) {
@@ -701,30 +707,35 @@ export function ClientInvitationActions({
             </p>
 
             <form onSubmit={handleSavePhoneAndContinue} style={{ display: 'grid', gap: 16 }}>
-              {/* Campo com máscara e seletor de país */}
+              {/* Seletor de país e campo de telefone */}
               <div>
                 <label style={{ display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 7, color: '#14263D' }}>
-                  Celular / WhatsApp (com DDD)
+                  País e WhatsApp / Celular
                 </label>
-                <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                  <div
+                <div style={{ display: 'grid', gridTemplateColumns: '130px 1fr', gap: 8 }}>
+                  <select
+                    value={modalCountry}
+                    onChange={(e) => setModalCountry(e.target.value)}
+                    disabled={isSavingPhone}
+                    aria-label="País para o número do WhatsApp"
                     style={{
-                      padding: '11px 12px',
+                      padding: '11px 8px',
                       background: '#FAF7F2',
                       border: '1px solid rgba(20, 38, 61, 0.16)',
                       borderRadius: 12,
                       fontSize: 13,
                       fontWeight: 600,
                       color: '#14263D',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 6,
-                      userSelect: 'none',
+                      fontFamily: 'inherit',
+                      cursor: 'pointer',
                     }}
                   >
-                    <span>🇧🇷</span>
-                    <span>+55</span>
-                  </div>
+                    {COUNTRIES.map((c) => (
+                      <option key={c.code} value={c.code}>
+                        {c.code} (+{c.dialCode})
+                      </option>
+                    ))}
+                  </select>
 
                   <input
                     ref={phoneInputRef}
@@ -732,11 +743,10 @@ export function ClientInvitationActions({
                     inputMode="tel"
                     required
                     value={phoneInputValue}
-                    onChange={(e) => setPhoneInputValue(applyPhoneMask(e.target.value))}
-                    placeholder="(11) 98765-4321"
+                    onChange={(e) => setPhoneInputValue(e.target.value)}
+                    placeholder={getCountryInfo(modalCountry).phonePlaceholder}
                     disabled={isSavingPhone}
                     style={{
-                      flex: 1,
                       padding: '11px 14px',
                       background: '#FAF7F2',
                       border: '1px solid rgba(20, 38, 61, 0.16)',
