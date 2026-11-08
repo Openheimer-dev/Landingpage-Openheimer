@@ -12,7 +12,8 @@
     "lint": "eslint app components lib --max-warnings=0",
     "typecheck": "tsc --noEmit",
     "test:portal": "tsx scripts/test_project_portal.mjs",
-    "test:i18n": "tsx scripts/test_certificates_and_i18n.mjs"
+    "test:i18n": "tsx scripts/test_certificates_and_i18n.mjs",
+    "test:saas": "tsx scripts/test_saas_factory.mjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

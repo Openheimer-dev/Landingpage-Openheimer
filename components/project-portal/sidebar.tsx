@@ -12,6 +12,8 @@ import {
   Users,
   Wallet,
   ArrowUpRight,
+  Sparkles,
+  ArrowLeft,
 } from 'lucide-react';
 import { LogoutButton } from './logout';
 import { Logo } from '@/components/ui';
@@ -28,13 +30,15 @@ export function Sidebar({ admin = false }: { admin?: boolean }) {
         [root, 'Visão geral', LayoutDashboard],
         [root + '/clientes', 'Clientes', Users],
         [root + '/projetos', 'Projetos', FolderOpen],
+        [root + '/saas', 'SaaS', Sparkles],
         [root + '/atualizacoes', 'Atualizações', Bell],
         [root + '/documentos', 'Documentos', FileText],
         [root + '/suporte', 'Suporte', LifeBuoy],
         [root + '/pagamentos', 'Pagamentos', Wallet],
       ] as const)
     : ([
-        [root, 'Visão geral', LayoutDashboard],
+        ['/cliente', 'Central OpenPage', ArrowLeft],
+        [root + '/dashboard', 'Meu projeto', LayoutDashboard],
         [root + '/projetos', 'Meus projetos', FolderOpen],
         [root + '/atualizacoes', 'Atualizações', Bell],
         [root + '/documentos', 'Documentos', FileText],
@@ -54,39 +58,35 @@ export function Sidebar({ admin = false }: { admin?: boolean }) {
 
       <nav aria-label={admin ? 'Navegação administrativa' : 'Navegação do cliente'}>
         {items.map(([href, label, Icon]) => {
-          const isActive = path === href || (href !== root && path.startsWith(href));
+          const isActive = path === href || (href !== root && href !== '/cliente' && path.startsWith(href));
           return (
             <Link
               key={href}
               href={href}
+              className={`${s.navLink} ${isActive ? s.navLinkActive : ''}`}
               aria-current={isActive ? 'page' : undefined}
             >
-              {isActive && (
-                <motion.div
-                  aria-hidden="true"
+              <Icon size={18} className={s.navIcon} aria-hidden="true" />
+              <span>{label}</span>
+              {isActive && !reduced && (
+                <motion.span
+                  layoutId={admin ? 'admin-nav-indicator' : 'client-nav-indicator'}
                   className={s.activeIndicator}
-                  layoutId={admin ? 'admin-active-tab' : 'cliente-active-tab'}
-                  transition={{
-                    type: 'spring',
-                    stiffness: 380,
-                    damping: 32,
-                    duration: reduced ? 0 : 0.22,
-                  }}
+                  transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                  aria-hidden="true"
                 />
               )}
-              <Icon size={17} />
-              <span>{label}</span>
             </Link>
           );
         })}
       </nav>
 
-      <div className={s.sideFoot}>
-        <Link href="/contato">
-          Conversar comigo <ArrowUpRight size={14} />
+      <div className={s.sideFooter}>
+        <Link href="/" className={s.footerLink}>
+          <span>Ir para o site</span>
+          <ArrowUpRight size={14} aria-hidden="true" />
         </Link>
         <LogoutButton />
-        <Link href="/">Voltar ao site</Link>
       </div>
     </aside>
   );

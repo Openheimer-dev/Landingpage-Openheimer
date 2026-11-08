@@ -16,9 +16,11 @@ const AUTH_PATHS = new Set([
 export function ClientePortalShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const isAuthPage = AUTH_PATHS.has(pathname);
+  const isChoiceHub = pathname === '/cliente';
+  const isSaaSPage = pathname.startsWith('/cliente/saas');
 
-  if (isAuthPage) {
-    return <>{children}</>;
+  if (isAuthPage || isChoiceHub || isSaaSPage) {
+    return <div style={{ minHeight: '100vh', background: '#0B1522', color: '#F8FAFC' }}>{children}</div>;
   }
 
   return (

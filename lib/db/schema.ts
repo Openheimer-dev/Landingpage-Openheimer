@@ -149,3 +149,194 @@ export const messages = pgTable('openpage_messages', {
   index('openpage_message_thread').on(t.conversation_id, t.created_at),
   check('openpage_message_author', sql`${t.author} IN ('client','assistant','owner')`),
 ]);
+
+
+// ============================================================================
+// SAAS FACTORY MULTI-NICHO (Barbearia, Cafeteria, Restaurante, Dentista, Clínica, Loja de Roupas)
+// ============================================================================
+
+export const saasTenants = pgTable('saas_tenants', {
+  id: uuid().primaryKey().defaultRandom(),
+  client_id: uuid().notNull().references(() => clients.id),
+  project_id: uuid().references(() => projects.id),
+  slug: text().notNull().unique(),
+  business_type: text().notNull(), // barbershop, coffee_shop, restaurant, dentist, clinic, clothing_store
+  trade_name: text().notNull(),
+  tagline: text().notNull().default(''),
+  logo_url: text(),
+  brand_theme: text().notNull().default('{"primary":"#14263D","secondary":"#2A4365","accent":"#E8D8BE","surface":"#0F1D2E","text":"#FFFFFF"}'),
+  timezone: text().notNull().default('America/Sao_Paulo'),
+  locale: text().notNull().default('pt-br'),
+  currency: text().notNull().default('BRL'),
+  phone: text(),
+  email: text(),
+  address: text(),
+  status: text().notNull().default('building'), // draft, building, testing, active, paused, suspended, archived
+  created_at: timestamp({ withTimezone: true, mode: 'string' }).notNull().defaultNow(),
+  updated_at: timestamp({ withTimezone: true, mode: 'string' }).notNull().defaultNow(),
+  activated_at: timestamp({ withTimezone: true, mode: 'string' }),
+}, t => [
+  index('saas_tenant_client').on(t.client_id),
+  index('saas_tenant_status').on(t.status),
+  check('saas_tenant_status_check', sql`${t.status} IN ('draft','building','testing','active','paused','suspended','archived')`),
+  check('saas_tenant_type_check', sql`${t.business_type} IN ('barbershop','coffee_shop','restaurant','dentist','clinic','clothing_store')`),
+]);
+
+export const saasMemberships = pgTable('saas_memberships', {
+  id: uuid().primaryKey().defaultRandom(),
+  tenant_id: uuid().notNull().references(() => saasTenants.id),
+  user_id: text().notNull(), // Neon Auth user_id
+  client_id: uuid().references(() => clients.id),
+  role: text().notNull().default('owner'), // owner, manager, staff
+  status: text().notNull().default('active'), // active, invited, suspended, revoked
+  created_at: timestamp({ withTimezone: true, mode: 'string' }).notNull().defaultNow(),
+}, t => [
+  uniqueIndex('saas_membership_tenant_user').on(t.tenant_id, t.user_id),
+  index('saas_membership_user').on(t.user_id),
+]);
+
+export const saasModules = pgTable('saas_modules', {
+  id: uuid().primaryKey().defaultRandom(),
+  tenant_id: uuid().notNull().references(() => saasTenants.id),
+  module_key: text().notNull(), // scheduling, catalog, orders, staff, tables, variants, customers, analytics
+  enabled: boolean().notNull().default(true),
+  config: text().notNull().default('{}'),
+}, t => [
+  uniqueIndex('saas_module_tenant_key').on(t.tenant_id, t.module_key),
+  index('saas_module_tenant').on(t.tenant_id),
+]);
+
+export const saasServices = pgTable('saas_services', {
+  id: uuid().primaryKey().defaultRandom(),
+  tenant_id: uuid().notNull().references(() => saasTenants.id),
+  name: text().notNull(),
+  description: text().notNull().default(''),
+  price_cents: integer().notNull().default(0),
+  duration_minutes: integer().notNull().default(30),
+  buffer_minutes: integer().notNull().default(0),
+  category: text().notNull().default('Geral'),
+  active: boolean().notNull().default(true),
+  created_at: timestamp({ withTimezone: true, mode: 'string' }).notNull().defaultNow(),
+}, t => [
+  index('saas_service_tenant').on(t.tenant_id),
+]);
+
+export const saasProfessionals = pgTable('saas_professionals', {
+  id: uuid().primaryKey().defaultRandom(),
+  tenant_id: uuid().notNull().references(() => saasTenants.id),
+  name: text().notNull(),
+  role_title: text().notNull(), // Barbeiro, Dentista, Médico, etc.
+  email: text(),
+  phone: text(),
+  photo_url: text(),
+  specialties: text().notNull().default(''),
+  active: boolean().notNull().default(true),
+  created_at: timestamp({ withTimezone: true, mode: 'string' }).notNull().defaultNow(),
+}, t => [
+  index('saas_prof_tenant').on(t.tenant_id),
+]);
+
+export const saasAppointments = pgTable('saas_appointments', {
+  id: uuid().primaryKey().defaultRandom(),
+  tenant_id: uuid().notNull().references(() => saasTenants.id),
+  professional_id: uuid().references(() => saasProfessionals.id),
+  service_id: uuid().references(() => saasServices.id),
+  customer_name: text().notNull(),
+  customer_phone: text().notNull(),
+  customer_email: text(),
+  scheduled_at: timestamp({ withTimezone: true, mode: 'string' }).notNull(),
+  duration_minutes: integer().notNull().default(30),
+  total_price_cents: integer().notNull().default(0),
+  status: text().notNull().default('confirmed'), // pending, confirmed, completed, cancelled, no_show
+  notes: text().notNull().default(''),
+  created_at: timestamp({ withTimezone: true, mode: 'string' }).notNull().defaultNow(),
+}, t => [
+  index('saas_appt_tenant').on(t.tenant_id, t.scheduled_at),
+  index('saas_appt_prof').on(t.professional_id),
+]);
+
+export const saasProducts = pgTable('saas_products', {
+  id: uuid().primaryKey().defaultRandom(),
+  tenant_id: uuid().notNull().references(() => saasTenants.id),
+  name: text().notNull(),
+  description: text().notNull().default(''),
+  category: text().notNull(),
+  price_cents: integer().notNull().default(0),
+  sku: text().notNull().default(''),
+  image_url: text(),
+  is_available: boolean().notNull().default(true),
+  options_json: text().notNull().default('[]'),
+  created_at: timestamp({ withTimezone: true, mode: 'string' }).notNull().defaultNow(),
+}, t => [
+  index('saas_product_tenant').on(t.tenant_id, t.category),
+]);
+
+export const saasVariants = pgTable('saas_variants', {
+  id: uuid().primaryKey().defaultRandom(),
+  tenant_id: uuid().notNull().references(() => saasTenants.id),
+  product_id: uuid().notNull().references(() => saasProducts.id),
+  variant_type: text().notNull().default('size_color'), // size, color, size_color, portion
+  name: text().notNull(),
+  sku: text().notNull().default(''),
+  price_delta_cents: integer().notNull().default(0),
+  stock_quantity: integer().notNull().default(0),
+  created_at: timestamp({ withTimezone: true, mode: 'string' }).notNull().defaultNow(),
+}, t => [
+  index('saas_variant_product').on(t.product_id),
+  index('saas_variant_tenant').on(t.tenant_id),
+]);
+
+export const saasOrders = pgTable('saas_orders', {
+  id: uuid().primaryKey().defaultRandom(),
+  tenant_id: uuid().notNull().references(() => saasTenants.id),
+  order_number: serial().notNull(),
+  customer_name: text().notNull(),
+  customer_phone: text().notNull(),
+  order_type: text().notNull().default('takeout'), // takeout, dine_in, whatsapp, delivery
+  table_number: text(),
+  status: text().notNull().default('received'), // received, preparing, ready, completed, cancelled
+  items_json: text().notNull().default('[]'),
+  total_cents: integer().notNull().default(0),
+  payment_method: text().notNull().default('pix'),
+  notes: text().notNull().default(''),
+  created_at: timestamp({ withTimezone: true, mode: 'string' }).notNull().defaultNow(),
+  updated_at: timestamp({ withTimezone: true, mode: 'string' }).notNull().defaultNow(),
+}, t => [
+  index('saas_order_tenant').on(t.tenant_id, t.status),
+  index('saas_order_created').on(t.tenant_id, t.created_at),
+]);
+
+export const saasCustomers = pgTable('saas_customers', {
+  id: uuid().primaryKey().defaultRandom(),
+  tenant_id: uuid().notNull().references(() => saasTenants.id),
+  name: text().notNull(),
+  phone: text(),
+  email: text(),
+  notes: text().notNull().default(''),
+  total_orders_or_appointments: integer().notNull().default(0),
+  created_at: timestamp({ withTimezone: true, mode: 'string' }).notNull().defaultNow(),
+}, t => [
+  index('saas_customer_tenant').on(t.tenant_id),
+]);
+
+export const saasOperatingHours = pgTable('saas_operating_hours', {
+  id: uuid().primaryKey().defaultRandom(),
+  tenant_id: uuid().notNull().references(() => saasTenants.id),
+  day_of_week: integer().notNull(), // 0 = Domingo, 1 = Segunda, ... 6 = Sábado
+  open_time: text().notNull().default('09:00'),
+  close_time: text().notNull().default('19:00'),
+  is_closed: boolean().notNull().default(false),
+}, t => [
+  uniqueIndex('saas_hours_tenant_day').on(t.tenant_id, t.day_of_week),
+]);
+
+export const saasAudit = pgTable('saas_audit', {
+  id: uuid().primaryKey().defaultRandom(),
+  tenant_id: uuid().notNull().references(() => saasTenants.id),
+  actor_id: text().notNull(),
+  action: text().notNull(),
+  details: text().notNull().default(''),
+  created_at: timestamp({ withTimezone: true, mode: 'string' }).notNull().defaultNow(),
+}, t => [
+  index('saas_audit_tenant').on(t.tenant_id, t.created_at),
+]);
