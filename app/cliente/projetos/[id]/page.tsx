@@ -8,7 +8,6 @@ import w from '@/components/project-portal/workspace.module.css';
 import { ProjectRefresh } from '@/components/project-portal/project-refresh';
 import { ActionForm } from '@/components/project-portal/action-form';
 import { addDefaultSteps } from '@/lib/projects/actions';
-import { SpecialDeliveryCard } from '@/components/project-portal/special-delivery';
 
 export default async function ProjectPage({
   params,
@@ -23,9 +22,6 @@ export default async function ProjectPage({
   const current =
     data.steps.find((step) => step.status === 'in_progress' || step.status === 'awaiting_approval') ??
     data.steps.find((step) => step.status === 'pending');
-
-  const showSpecialDelivery =
-    project.special_delivery_included || project.status === 'completed';
 
   return (
     <Frame title={project.name} admin={user?.admin}>
@@ -70,15 +66,6 @@ export default async function ProjectPage({
           </a>
         )}
       </article>
-
-      {/* Entrega Especial OpenPage — Experiência Física */}
-      {showSpecialDelivery && (
-        <SpecialDeliveryCard
-          status={(project.special_delivery_status as any) || 'preparing'}
-          notes={project.special_delivery_notes || undefined}
-          isProjectCompleted={project.status === 'completed'}
-        />
-      )}
 
       <article className={s.card}>
         <h2>Do esboço à entrega</h2>

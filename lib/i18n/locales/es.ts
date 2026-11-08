@@ -230,7 +230,6 @@ export const es: Dictionary = {
           "Integración directa con WhatsApp y canales digitales.",
           "Mantenimiento continuo y correcciones de seguridad.",
           "Soporte técnico ágil durante toda la vigencia.",
-          "Placa 3D personalizada exclusiva con código QR.",
         ],
       },
       premium: {
@@ -250,12 +249,10 @@ export const es: Dictionary = {
           "Informes y analíticas de rendimiento comercial.",
           "Mantenimiento evolutivo constante del sistema.",
           "Soporte técnico prioritario durante toda la vigencia.",
-          "Placa 3D personalizada exclusiva con código QR.",
         ],
       },
     },
     conditions: [
-      "Todos los planes incluyen una placa 3D personalizada con logotipo y código QR.",
       "Dominio, alojamiento gestionado y mantenimiento continuo incluidos en la propuesta acordada.",
       "El desarrollo se planifica y ejecuta según el alcance aprobado para su proyecto.",
       "Módulos e integraciones adicionales disponibles según sus necesidades.",

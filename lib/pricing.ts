@@ -44,7 +44,6 @@ export const commercialPlans: CommercialPlan[] = [
       "Integração com WhatsApp e redes sociais.",
       "Manutenção contínua e suporte técnico.",
       "Otimização inicial para mecanismos de busca (SEO).",
-      "Plaquinha 3D personalizada com logo e QR Code.",
     ],
   },
   {
@@ -65,13 +64,11 @@ export const commercialPlans: CommercialPlan[] = [
       "Banco de dados PostgreSQL com autenticação segura.",
       "Relatórios e métricas de desempenho do negócio.",
       "Manutenção evolutiva e suporte técnico prioritário.",
-      "Plaquinha 3D personalizada com logo e QR Code.",
     ],
   },
 ];
 
 export const pricingConditions = [
-  "Todos os planos incluem uma plaquinha 3D personalizada com logo e QR Code.",
   "Domínio, hospedagem gerenciada e manutenção incluídos na proposta acordada.",
   "O desenvolvimento é planejado e executado conforme o escopo personalizado aprovado.",
   "Funcionalidades adicionais podem ser integradas sob demanda em propostas sob medida.",

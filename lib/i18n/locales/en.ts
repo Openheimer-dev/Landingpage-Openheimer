@@ -230,7 +230,6 @@ export const en: Dictionary = {
           "Frictionless integration with messaging and social channels.",
           "Active maintenance and preventative stability updates.",
           "Dedicated technical support throughout the agreement.",
-          "Exclusive custom 3D NFC/QR desk plaque featuring your brand.",
         ],
       },
       premium: {
@@ -250,12 +249,10 @@ export const en: Dictionary = {
           "Operational intelligence and appointment analytics reports.",
           "Continuous system performance tuning and feature upgrades.",
           "Priority executive support for the duration of the engagement.",
-          "Exclusive custom 3D NFC/QR desk plaque featuring your brand.",
         ],
       },
     },
     conditions: [
-      "All plans include a custom 3D NFC/QR desk plaque featuring your brand.",
       "Domain registration, managed cloud hosting, and continuous maintenance included in the agreed proposal.",
       "Architecture and development planned to match your business roadmap.",
       "Advanced modules and integrations available upon request.",

@@ -230,7 +230,6 @@ export const frCa: Dictionary = {
           "Intégration directe avec WhatsApp et réseaux sociaux.",
           "Maintenance préventive continue et correctifs de sécurité.",
           "Support technique réactif pendant toute la durée du contrat.",
-          "Plaque de comptoir 3D exclusive avec logo et code QR.",
         ],
       },
       premium: {
@@ -250,12 +249,10 @@ export const frCa: Dictionary = {
           "Rapports de performance et données d'activité en temps réel.",
           "Maintenance évolutive et mises à jour continues du système.",
           "Support technique prioritaire garanti tout au long du mandat.",
-          "Plaque de comptoir 3D exclusive avec logo et code QR.",
         ],
       },
     },
     conditions: [
-      "Tous les forfaits incluent une plaque 3D exclusive avec logo et code QR.",
       "Nom de domaine, hébergement infonuagique géré et maintenance continue inclus dans la proposition convenue.",
       "Développement conçu et déployé sur mesure selon vos exigences techniques.",
       "Fonctionnalités et intégrations avancées disponibles sur demande.",

@@ -47,15 +47,6 @@ export type Invitation = {
   whatsapp_confirmed_at?: Date | string | null;
 };
 
-export const specialDeliveryLabels: Record<string, string> = {
-  not_started: 'Não iniciado',
-  preparing: 'Em preparação',
-  customizing: 'Personalização dos materiais',
-  ready: 'Pronto para entrega',
-  dispatched: 'Enviado ou disponível para retirada',
-  delivered: 'Entregue',
-};
-
 export const invitationStatusLabels: Record<string, string> = {
   pending: 'Envio pendente',
   sent: 'Convite enviado',
@@ -84,7 +75,6 @@ export const labels: Record<string, string> = {
   fix: 'Correção',
   update: 'Atualização',
   question: 'Dúvida',
-  ...specialDeliveryLabels,
   ...invitationStatusLabels,
 };
 

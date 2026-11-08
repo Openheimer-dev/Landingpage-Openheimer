@@ -230,7 +230,6 @@ export const ptBr: Dictionary = {
           "Integração com WhatsApp e canais digitais.",
           "Manutenção contínua e correções de segurança.",
           "Suporte técnico ágil durante a vigência do contrato.",
-          "Plaquinha 3D personalizada exclusiva com QR Code.",
         ],
       },
       premium: {
@@ -250,12 +249,10 @@ export const ptBr: Dictionary = {
           "Relatórios e métricas de desempenho do negócio.",
           "Manutenção evolutiva contínua do sistema.",
           "Suporte técnico prioritário durante toda a vigência.",
-          "Plaquinha 3D personalizada exclusiva com QR Code.",
         ],
       },
     },
     conditions: [
-      "Todos os planos incluem uma plaquinha 3D personalizada com logo e QR Code.",
       "Domínio, hospedagem gerenciada e manutenção incluídos na proposta acordada.",
       "O desenvolvimento é planejado e executado conforme o escopo personalizado aprovado.",
       "Funcionalidades adicionais podem ser integradas sob demanda em propostas sob medida.",
