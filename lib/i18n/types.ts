@@ -126,12 +126,14 @@ export type Dictionary = {
     eyebrow: string;
     title: string;
     description: string;
-    durationLegend: string;
-    yearSingular: string;
-    yearPlural: string;
+    durationLegend?: string;
+    yearSingular?: string;
+    yearPlural?: string;
     featuredBadge: string;
-    perMonth: string;
-    freeMonthBadge: string;
+    quoteBadge: string;
+    quoteDescription: string;
+    perMonth?: string;
+    freeMonthBadge?: string;
     currencyNotice: string;
     saasInfoTitle: string;
     plans: {
@@ -149,7 +151,7 @@ export type Dictionary = {
       };
     };
     conditions: string[];
-    planMessage: (planName: string, duration: number, isSingular: boolean) => string;
+    planMessage: (planName: string, duration?: number, isSingular?: boolean) => string;
   };
   testimonials: {
     eyebrow: string;

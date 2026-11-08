@@ -65,7 +65,6 @@ export function LanguageSwitcher({
     setLocaleCookie(targetLocale);
 
     // 2. Compute target pathname without locale prefix
-    // e.g. /pt-br/portfolio -> /portfolio, /en -> /
     const cleanPath =
       pathname.replace(/^\/(pt-br|en|es|fr-ca)(\/|$)/i, "/") || "/";
     const targetUrl = `/${targetLocale}${cleanPath === "/" ? "" : cleanPath}`;
@@ -102,7 +101,7 @@ export function LanguageSwitcher({
                 aria-pressed={isSelected}
                 onClick={() => selectLocale(loc)}
               >
-                <span className="lang-flag">{meta.flag}</span>
+                <span className="mobile-lang-code">{meta.shortLabel}</span>
                 <span className="lang-name">{meta.name}</span>
                 {isSelected && (
                   <Check size={14} className="lang-check" aria-hidden="true" />
@@ -132,9 +131,9 @@ export function LanguageSwitcher({
         aria-label={`${t.languageSwitcher.label}: ${currentMeta.nativeName}`}
         onClick={() => setOpen(!open)}
       >
-        <Globe size={16} aria-hidden="true" />
+        <Globe size={15} aria-hidden="true" />
         <span className="lang-current-code">
-          {currentLocale.toUpperCase()}
+          {currentMeta.shortLabel}
         </span>
         <ChevronDown
           size={13}
@@ -143,39 +142,38 @@ export function LanguageSwitcher({
         />
       </button>
 
-      {open && (
-        <ul
-          className="lang-dropdown-menu"
-          role="listbox"
-          aria-label={t.languageSwitcher.label}
-        >
-          {supportedLocales.map((loc) => {
-            const isSelected = loc === currentLocale;
-            const meta = localeLabels[loc];
-            return (
-              <li key={loc} role="none">
-                <button
-                  type="button"
-                  role="option"
-                  aria-selected={isSelected}
-                  className={`lang-menu-item ${isSelected ? "is-active" : ""}`}
-                  onClick={() => selectLocale(loc)}
-                >
-                  <span className="lang-flag">{meta.flag}</span>
-                  <span className="lang-label">{meta.nativeName}</span>
-                  {isSelected && (
-                    <Check
-                      size={15}
-                      className="lang-check"
-                      aria-hidden="true"
-                    />
-                  )}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      )}
+      <ul
+        className="lang-dropdown-menu"
+        role="listbox"
+        aria-label={t.languageSwitcher.label}
+        hidden={!open}
+      >
+        {supportedLocales.map((loc) => {
+          const isSelected = loc === currentLocale;
+          const meta = localeLabels[loc];
+          return (
+            <li key={loc} role="none">
+              <button
+                type="button"
+                role="option"
+                aria-selected={isSelected}
+                className={`lang-menu-item ${isSelected ? "is-active" : ""}`}
+                onClick={() => selectLocale(loc)}
+              >
+                <span className="lang-code-pill">{meta.shortLabel}</span>
+                <span className="lang-label">{meta.nativeName}</span>
+                {isSelected && (
+                  <Check
+                    size={14}
+                    className="lang-check"
+                    aria-hidden="true"
+                  />
+                )}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }

@@ -4,11 +4,14 @@ export type { Locale };
 export const supportedLocales = ["pt-br", "en", "es", "fr-ca"] as const;
 export const defaultLocale: Locale = "pt-br";
 
-export const localeLabels: Record<Locale, { name: string; nativeName: string; flag: string; langCode: string }> = {
-  "pt-br": { name: "Português", nativeName: "Português (Brasil)", flag: "🇧🇷", langCode: "pt-BR" },
-  en: { name: "English", nativeName: "English (US / CA)", flag: "🌐", langCode: "en" },
-  es: { name: "Español", nativeName: "Español", flag: "🇪🇸", langCode: "es" },
-  "fr-ca": { name: "Français", nativeName: "Français (Canada)", flag: "🇨🇦", langCode: "fr-CA" },
+export const localeLabels: Record<
+  Locale,
+  { name: string; nativeName: string; shortLabel: string; langCode: string }
+> = {
+  "pt-br": { name: "Português", nativeName: "Português", shortLabel: "PT", langCode: "pt-BR" },
+  en: { name: "English", nativeName: "English", shortLabel: "EN", langCode: "en" },
+  es: { name: "Español", nativeName: "Español", shortLabel: "ES", langCode: "es" },
+  "fr-ca": { name: "Français", nativeName: "Français (Canada)", shortLabel: "FR", langCode: "fr-CA" },
 };
 
 export function isSupportedLocale(locale: string): locale is Locale {
@@ -49,20 +52,31 @@ export function detectLocaleFromAcceptLanguage(header: string | null | undefined
 
 export function detectLocaleFromCountry(country: string | null | undefined): Locale | null {
   if (!country) return null;
-  const c = country.toUpperCase();
-  if (["BR", "PT", "AO", "MZ", "CV", "GW", "ST", "TL"].includes(c)) return "pt-br";
-  if (c === "CA") return null; // Canada is bilingual: rely on Accept-Language
-  if (["ES", "MX", "AR", "CO", "CL", "PE", "UY", "PY", "BO", "EC", "VE", "GT", "CR", "PA", "DO"].includes(c)) return "es";
-  if (["US", "GB", "AU", "NZ", "IE"].includes(c)) return "en";
+  const c = country.toUpperCase().trim();
+  if (c === "BR" || c === "PT" || c === "AO" || c === "MZ") return "pt-br";
+  if (c === "US" || c === "GB" || c === "AU" || c === "NZ" || c === "IE") return "en";
+  if (
+    c === "ES" ||
+    c === "MX" ||
+    c === "AR" ||
+    c === "CO" ||
+    c === "CL" ||
+    c === "PE" ||
+    c === "UY"
+  )
+    return "es";
+  // Canada is officially bilingual (en + fr-ca); default to null to rely on browser Accept-Language
   return null;
 }
 
-export function formatCertificateDate(date: string, locale: Locale): string {
-  const code = localeLabels[locale].langCode;
-  return new Intl.DateTimeFormat(code, {
-    timeZone: "UTC",
-    day: "2-digit",
-    month: "2-digit",
+export function formatCertificateDate(isoDate: string, locale: Locale | string): string {
+  const norm = normalizeLocale(locale);
+  const dateObj = new Date(isoDate + "T12:00:00Z");
+  const options: Intl.DateTimeFormatOptions = {
+    day: "numeric",
+    month: "short",
     year: "numeric",
-  }).format(new Date(date + "T12:00:00Z"));
+    timeZone: "UTC",
+  };
+  return new Intl.DateTimeFormat(localeLabels[norm].langCode, options).format(dateObj);
 }

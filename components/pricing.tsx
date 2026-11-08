@@ -1,24 +1,13 @@
 "use client";
 
-import { useState } from "react";
 import { SaaSInfo } from "./saas-info";
-import { motion, useReducedMotion } from "motion/react";
 import { Check, ArrowUpRight } from "lucide-react";
 import { LiquidGlassCard } from "./glass";
 import { ContactButton, Logo } from "./ui";
-import {
-  durations,
-  type Duration,
-  planPrices,
-  premiumBilling,
-  formatPrice,
-} from "@/lib/pricing";
 import { useI18n } from "@/lib/i18n/context";
 
 export function Pricing() {
   const { t } = useI18n();
-  const [duration, setDuration] = useState<Duration>(1);
-  const reduced = useReducedMotion();
 
   const plansList = [
     {
@@ -35,46 +24,9 @@ export function Pricing() {
 
   return (
     <>
-      <fieldset className="duration-selector">
-        <legend>{t.pricing.durationLegend}</legend>
-        <div className="duration-options">
-          {durations.map((year) => (
-            <label key={year} className={year === duration ? "selected" : ""}>
-              <input
-                type="radio"
-                name="plan-duration"
-                value={year}
-                checked={year === duration}
-                onChange={() => setDuration(year)}
-              />
-              {year === duration && (
-                <motion.span
-                  className="duration-indicator"
-                  layoutId="plan-duration-indicator"
-                  transition={{
-                    duration: reduced ? 0 : 0.3,
-                    ease: [0.16, 1, 0.3, 1],
-                  }}
-                />
-              )}
-              <span>
-                {year}{" "}
-                {year === 1
-                  ? t.pricing.yearSingular
-                  : t.pricing.yearPlural}
-              </span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
-
-      <div className="plans-grid" data-duration={duration}>
+      <div className="plans-grid">
         {plansList.map(({ id, popular, data }) => {
-          const planMsg = t.pricing.planMessage(
-            data.name,
-            duration,
-            duration === 1,
-          );
+          const planMsg = t.pricing.planMessage(data.name);
           return (
             <LiquidGlassCard
               key={id}
@@ -100,43 +52,13 @@ export function Pricing() {
                 <h3>{data.name}</h3>
                 {id === "premium" && <SaaSInfo />}
               </div>
-              <p>{data.description}</p>
-              <div className="price-block">
-                <div
-                  className="plan-price"
-                  aria-live="polite"
-                  aria-atomic="true"
-                >
-                  <motion.strong
-                    key={duration}
-                    initial={reduced ? false : { opacity: 0.4, y: 5 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: reduced ? 0 : 0.22 }}
-                    data-price={
-                      id === "premium"
-                        ? premiumBilling.setup
-                        : planPrices[id][duration]
-                    }
-                  >
-                    {formatPrice(
-                      id === "premium"
-                        ? premiumBilling.setup
-                        : planPrices[id][duration],
-                    )}
-                  </motion.strong>
-                  {id === "premium" && (
-                    <span className="monthly-price">
-                      + {formatPrice(premiumBilling.monthly[duration])}
-                      <small>{t.pricing.perMonth}</small>
-                    </span>
-                  )}
-                </div>
-                {id === "premium" && (
-                  <span className="price-note">
-                    {t.pricing.freeMonthBadge}
-                  </span>
-                )}
+              <p className="plan-description">{data.description}</p>
+
+              <div className="quote-block">
+                <span className="quote-badge">{t.pricing.quoteBadge}</span>
+                <p className="quote-note">{t.pricing.quoteDescription}</p>
               </div>
+
               <ul className="plan-features">
                 {data.items.map((item) => (
                   <li key={item}>

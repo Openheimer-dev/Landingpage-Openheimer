@@ -42,7 +42,7 @@ export function PasswordChecklist({ password }: { password: string }) {
   ];
 
   return (
-    <div style={{ marginTop: 10, marginBottom: 8, display: 'grid', gap: 8 }}>
+    <div className="password-checklist" style={{ marginTop: 10, marginBottom: 8, display: 'grid', gap: 8 }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 12, color: '#14263D' }}>
         <span style={{ fontWeight: 500 }}>Força da senha:</span>
         <span style={{ fontWeight: 600, color: getMeterColor() }}>{strengthLabel}</span>

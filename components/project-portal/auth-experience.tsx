@@ -6,6 +6,8 @@ import { ArrowRight, ArrowLeft, Eye, EyeOff, LockKeyhole, Layers3, Sparkles, Che
 import { authClient } from '@/lib/auth/client';
 import { Logo } from '@/components/ui';
 import { Notice } from '@/components/ui/notice';
+import { PasswordChecklist } from '@/components/ui/password-checklist';
+import { evaluatePassword } from '@/lib/auth/password';
 import s from './auth.module.css';
 
 export type AuthMode = 'login' | 'recover' | 'verify' | 'reset';
@@ -19,10 +21,14 @@ const copy = {
 
 export function AuthExperience({
   mode,
+  resetToken = '',
+  resetError = '',
   resetLinkPresent = true,
   initialEmail = '',
 }: {
   mode: AuthMode;
+  resetToken?: string;
+  resetError?: string;
   resetLinkPresent?: boolean;
   initialEmail?: string;
 }) {
@@ -144,12 +150,19 @@ export function AuthExperience({
       }
 
       if (mode === 'reset') {
+        const activeToken = resetToken || token;
         const { error } = await authClient.resetPassword({
           newPassword: password,
-          token: token!,
+          token: activeToken!,
         });
         if (error) {
-          setInvalidLink(true);
+          const errCode = (error as { code?: string })?.code;
+          const errMsg = String(error.message || '');
+          if (errCode === 'INVALID_TOKEN' || errCode === 'TOKEN_EXPIRED' || errMsg.toLowerCase().includes('token')) {
+            setInvalidLink(true);
+            return;
+          }
+          setFieldError(error.message || 'Não foi possível salvar sua senha. Verifique os requisitos.');
           return;
         }
         setPassword('');
@@ -272,6 +285,11 @@ export function AuthExperience({
                   </label>
                 )}
                 {mode === 'reset' && (
+                  <div style={{ marginTop: -4, marginBottom: 8 }}>
+                    <PasswordChecklist password={password} />
+                  </div>
+                )}
+                {mode === 'reset' && (
                   <label>
                     Confirmar nova senha
                     <input
@@ -289,7 +307,7 @@ export function AuthExperience({
                       aria-describedby={fieldError ? 'password-error' : undefined}
                     />
                     {fieldError && (
-                      <span id="password-error" className={s.error}>
+                      <span id="password-error" role="alert" className={s.error}>
                         {fieldError}
                       </span>
                     )}
