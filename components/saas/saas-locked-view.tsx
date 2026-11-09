@@ -20,9 +20,9 @@ export function SaasLockedView({ businessName, reason = 'building' }: SaasLocked
           {isBuilding ? <Clock size={36} /> : <ShieldAlert size={36} />}
         </div>
 
-        {/* MENSAGEM EXATA OBRIGATÓRIA */}
+        {/* MENSAGEM EXATA OBRIGATÓRIA PARA SAAS */}
         <h1 className={s.lockedTitle}>
-          {isBuilding ? 'Seu site está sendo produzido' : 'Acesso Restrito'}
+          {isBuilding ? 'Seu sistema está sendo produzido' : 'Acesso Restrito'}
         </h1>
 
         <p className={s.lockedDesc}>

@@ -4,15 +4,15 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  max-width: 1200px;
+  justifyContent: center;
+  max-width: 1280px;
   margin: 0 auto;
 }
 
 .hubHeader {
   text-align: center;
-  margin-bottom: 48px;
-  max-width: 680px;
+  margin-bottom: 40px;
+  max-width: 720px;
 }
 
 .eyebrow {
@@ -40,7 +40,7 @@
 }
 
 .hubTitle {
-  font-size: clamp(32px, 4vw, 44px);
+  font-size: clamp(30px, 3.8vw, 42px);
   font-weight: 700;
   line-height: 1.15;
   color: #FFFFFF;
@@ -49,22 +49,29 @@
 }
 
 .hubSubtitle {
-  font-size: clamp(15px, 1.8vw, 17px);
+  font-size: clamp(14px, 1.6vw, 16px);
   color: #94A3B8;
   line-height: 1.6;
 }
 
 .cardsGrid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 32px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
   width: 100%;
 }
 
-@media (max-width: 860px) {
+@media (max-width: 1024px) {
+  .cardsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+}
+
+@media (max-width: 720px) {
   .cardsGrid {
     grid-template-columns: 1fr;
-    gap: 24px;
+    gap: 16px;
   }
 }
 
@@ -73,8 +80,8 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 36px 32px;
-  border-radius: 24px;
+  padding: 32px 28px;
+  border-radius: 20px;
   background: linear-gradient(180deg, rgba(20, 38, 61, 0.75) 0%, rgba(11, 21, 34, 0.95) 100%);
   border: 1px solid rgba(232, 216, 190, 0.16);
   backdrop-filter: blur(16px);
@@ -95,7 +102,7 @@
 }
 
 .choiceCardDisabled {
-  opacity: 0.65;
+  opacity: 0.75;
   background: linear-gradient(180deg, rgba(16, 27, 41, 0.5) 0%, rgba(9, 15, 23, 0.8) 100%);
   border: 1px dashed rgba(148, 163, 184, 0.25);
   cursor: not-allowed;
@@ -118,9 +125,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 56px;
-  height: 56px;
-  border-radius: 16px;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
   background: rgba(232, 216, 190, 0.1);
   border: 1px solid rgba(232, 216, 190, 0.25);
   color: #E8D8BE;
@@ -136,10 +143,10 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 12px;
+  padding: 5px 12px;
   border-radius: 9999px;
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 11px;
+  font-weight: 700;
   letter-spacing: 0.02em;
 }
 
@@ -156,45 +163,45 @@
 }
 
 .cardBody {
-  margin-bottom: 32px;
+  margin-bottom: 28px;
 }
 
 .cardCategory {
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: #E8D8BE;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 
 .cardTitle {
-  font-size: 24px;
+  font-size: 21px;
   font-weight: 700;
   color: #FFFFFF;
   letter-spacing: -0.01em;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 
 .cardDescription {
-  font-size: 15px;
-  line-height: 1.6;
+  font-size: 14px;
+  line-height: 1.55;
   color: #94A3B8;
 }
 
 .noticeProducing {
-  margin-top: 16px;
-  padding: 14px 18px;
+  margin-top: 14px;
+  padding: 12px 14px;
   border-radius: 12px;
   background: rgba(245, 158, 11, 0.08);
   border: 1px solid rgba(245, 158, 11, 0.25);
   display: flex;
-  align-items: center;
-  gap: 12px;
+  align-items: flex-start;
+  gap: 10px;
 }
 
 .noticeProducingTitle {
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 700;
   color: #FBBF24;
   letter-spacing: 0.01em;
@@ -204,27 +211,30 @@
   font-size: 12px;
   color: #CBD5E1;
   margin-top: 2px;
+  line-height: 1.45;
 }
 
 .cardFooter {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-top: 20px;
+  padding-top: 18px;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
+  gap: 12px;
 }
 
 .actionButton {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 12px 22px;
-  border-radius: 12px;
+  padding: 10px 18px;
+  border-radius: 10px;
   background: #E8D8BE;
   color: #0F172A;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 700;
   transition: background 0.2s ease, transform 0.2s ease;
+  white-space: nowrap;
 }
 
 .actionButton:hover {
@@ -240,12 +250,13 @@
 }
 
 .footerInfo {
-  font-size: 13px;
+  font-size: 12px;
   color: #64748B;
+  line-height: 1.4;
 }
 
 .returnBar {
-  margin-top: 48px;
+  margin-top: 40px;
   display: flex;
   align-items: center;
   gap: 16px;

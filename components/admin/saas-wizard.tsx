@@ -17,10 +17,14 @@ import {
   Layers,
   ChevronRight,
   Info,
+  DollarSign,
+  TrendingUp,
 } from 'lucide-react';
 import { BusinessNiche, BrandPalette, ModuleKey } from '@/lib/saas/types';
 import { NICHES } from '@/lib/saas/niche-config';
 import { createSaaSAction } from '@/lib/saas/service';
+import { BrandColorPicker, getContrastRatio } from './brand-color-picker';
+import { BrandLogoUpload } from './brand-logo-upload';
 import s from '../project-portal/portal.module.css';
 
 interface ClientOption {
@@ -39,6 +43,45 @@ interface SaasWizardProps {
   clients: ClientOption[];
   projects: ProjectOption[];
 }
+
+const NICHE_PRESETS: Record<BusinessNiche, { name: string; hex: string }[]> = {
+  barbershop: [
+    { name: 'Navy Clássico', hex: '#14263D' },
+    { name: 'Azul Aço', hex: '#1E3A5F' },
+    { name: 'Dourado Nobre', hex: '#E8D8BE' },
+    { name: 'Carvão', hex: '#1E293B' },
+  ],
+  coffee_shop: [
+    { name: 'Café Espresso', hex: '#3E2723' },
+    { name: 'Torra Média', hex: '#5D4037' },
+    { name: 'Caramelo', hex: '#C7A17A' },
+    { name: 'Crema', hex: '#D7CCC8' },
+  ],
+  restaurant: [
+    { name: 'Vinho Tinto', hex: '#881337' },
+    { name: 'Rubi Gourmet', hex: '#991B1B' },
+    { name: 'Mostarda Quente', hex: '#D97706' },
+    { name: 'Oliva', hex: '#3F6212' },
+  ],
+  dentist: [
+    { name: 'Azul Odonto', hex: '#0284C7' },
+    { name: 'Safira Clínico', hex: '#0369A1' },
+    { name: 'Ciano Esterilizado', hex: '#38BDF8' },
+    { name: 'Turquesa', hex: '#0D9488' },
+  ],
+  clinic: [
+    { name: 'Verde Saúde', hex: '#047857' },
+    { name: 'Esmeralda', hex: '#059669' },
+    { name: 'Menta Suave', hex: '#10B981' },
+    { name: 'Azul Serenidade', hex: '#0284C7' },
+  ],
+  clothing_store: [
+    { name: 'Preto Haute Couture', hex: '#18181B' },
+    { name: 'Grafite', hex: '#27272A' },
+    { name: 'Dourado Champanhe', hex: '#D97706' },
+    { name: 'Indigo Alfaiataria', hex: '#4F46E5' },
+  ],
+};
 
 export function SaasWizard({ clients, projects }: SaasWizardProps) {
   const router = useRouter();
@@ -115,6 +158,10 @@ export function SaasWizard({ clients, projects }: SaasWizardProps) {
     clothing_store: <Shirt size={24} />,
   };
 
+  // Calcula contraste para texto do botão de ação principal
+  const primaryContrastWithWhite = getContrastRatio(palette.primary, '#FFFFFF');
+  const primaryButtonTextColor = primaryContrastWithWhite >= 4.5 ? '#FFFFFF' : '#0F172A';
+
   return (
     <div style={{ maxWidth: 900, margin: '0 auto' }}>
       {/* Stepper Header */}
@@ -179,34 +226,35 @@ export function SaasWizard({ clients, projects }: SaasWizardProps) {
         <div
           style={{
             padding: '12px 16px',
-            borderRadius: 10,
-            background: 'rgba(239, 68, 68, 0.1)',
-            border: '1px solid rgba(239, 68, 68, 0.3)',
-            color: '#DC2626',
-            fontSize: 14,
+            borderRadius: 12,
+            background: '#FEF2F2',
+            border: '1px solid #FECACA',
+            color: '#B91C1C',
             marginBottom: 20,
+            fontSize: 14,
+            fontWeight: 500,
           }}
         >
           {errorMsg}
         </div>
       )}
 
-      {/* ETAPA 1: CLIENTE & PROJETO */}
+      {/* ETAPA 1: CLIENTE E VÍNCULO */}
       {step === 1 && (
         <article className={s.card}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
             <Building2 size={20} color="#14263D" />
-            <h2 style={{ margin: 0, fontSize: 18 }}>1. Selecione o Cliente do Estúdio</h2>
+            <h2 style={{ margin: 0, fontSize: 18 }}>1. Selecione o Cliente & Vínculo</h2>
           </div>
           <p style={{ fontSize: 13, color: '#657078', marginBottom: 20 }}>
-            O SaaS será vinculado à conta deste cliente. O cliente poderá acessá-lo usando o mesmo
-            e-mail e senha cadastrados no Portal OpenPage.
+            Todo SaaS da OpenPage pertence a um cliente cadastrado no portal. Os usuários com acesso
+            à empresa serão autorizados conforme este vínculo.
           </p>
 
-          <div style={{ display: 'grid', gap: 16 }}>
+          <div style={{ display: 'grid', gap: 16, marginBottom: 24 }}>
             <div>
               <label style={{ display: 'block', fontSize: 13, fontWeight: 700, color: '#14263D', marginBottom: 6 }}>
-                Cliente OpenPage *
+                Cliente Proprietário *
               </label>
               <select
                 value={clientId}
@@ -220,9 +268,9 @@ export function SaasWizard({ clients, projects }: SaasWizardProps) {
                   borderRadius: 10,
                   border: '1px solid rgba(20, 38, 61, 0.15)',
                   fontSize: 14,
-                  outline: 'none',
                   background: '#FFFFFF',
                   color: '#14263D',
+                  outline: 'none',
                 }}
               >
                 {clients.map(c => (
@@ -246,9 +294,9 @@ export function SaasWizard({ clients, projects }: SaasWizardProps) {
                   borderRadius: 10,
                   border: '1px solid rgba(20, 38, 61, 0.15)',
                   fontSize: 14,
-                  outline: 'none',
                   background: '#FFFFFF',
                   color: '#14263D',
+                  outline: 'none',
                 }}
               >
                 <option value="">Nenhum projeto específico (SaaS independente)</option>
@@ -258,10 +306,13 @@ export function SaasWizard({ clients, projects }: SaasWizardProps) {
                   </option>
                 ))}
               </select>
+              <span style={{ fontSize: 12, color: '#64748B', display: 'block', marginTop: 4 }}>
+                Se vinculado a um projeto, o cliente poderá navegar entre o acompanhamento de entrega e o SaaS.
+              </span>
             </div>
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 24 }}>
+          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
             <button
               type="button"
               onClick={() => {
@@ -420,7 +471,7 @@ export function SaasWizard({ clients, projects }: SaasWizardProps) {
         </article>
       )}
 
-      {/* ETAPA 3: IDENTIDADE DA MARCA & CORES */}
+      {/* ETAPA 3: IDENTIDADE DA MARCA & CORES (LIGHT PREMIUM) */}
       {step === 3 && (
         <article className={s.card}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
@@ -428,184 +479,303 @@ export function SaasWizard({ clients, projects }: SaasWizardProps) {
             <h2 style={{ margin: 0, fontSize: 18 }}>3. Identidade da Marca & Paleta Visual</h2>
           </div>
           <p style={{ fontSize: 13, color: '#657078', marginBottom: 20 }}>
-            Personalize o nome fantasia, slogan e as cores dinâmicas da empresa. Essas variáveis CSS
-            irão estilizar o painel SaaS quando o cliente fizer login.
+            Personalize a logomarca oficial, nome fantasia, slogan e as cores de acento da marca.
+            A interface seguirá o padrão <strong>Light Premium</strong> com máxima elegância e contraste WCAG AA.
           </p>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20, marginBottom: 20 }}>
-            <div>
-              <label style={{ display: 'block', fontSize: 13, fontWeight: 700, color: '#14263D', marginBottom: 6 }}>
-                Nome Fantasia da Empresa *
-              </label>
-              <input
-                type="text"
-                required
-                placeholder="Ex: Barbearia Estilo Nobre, Café Aram, etc."
-                value={tradeName}
-                onChange={e => setTradeName(e.target.value)}
-                style={{
-                  width: '100%',
-                  padding: '12px 14px',
-                  borderRadius: 10,
-                  border: '1px solid rgba(20, 38, 61, 0.15)',
-                  fontSize: 14,
-                  outline: 'none',
-                  background: '#FFFFFF',
-                  color: '#14263D',
-                }}
-              />
-            </div>
-
-            <div>
-              <label style={{ display: 'block', fontSize: 13, fontWeight: 700, color: '#14263D', marginBottom: 6 }}>
-                URL da Logomarca (Opcional)
-              </label>
-              <input
-                type="url"
-                placeholder="https://..."
-                value={logoUrl}
-                onChange={e => setLogoUrl(e.target.value)}
-                style={{
-                  width: '100%',
-                  padding: '12px 14px',
-                  borderRadius: 10,
-                  border: '1px solid rgba(20, 38, 61, 0.15)',
-                  fontSize: 14,
-                  outline: 'none',
-                  background: '#FFFFFF',
-                  color: '#14263D',
-                }}
-              />
-            </div>
-          </div>
-
-          <div style={{ marginBottom: 20 }}>
-            <label style={{ display: 'block', fontSize: 13, fontWeight: 700, color: '#14263D', marginBottom: 6 }}>
-              Slogan / Tagline
-            </label>
-            <input
-              type="text"
-              placeholder="Ex: Tradição e modernidade no cuidado masculino."
-              value={tagline}
-              onChange={e => setTagline(e.target.value)}
-              style={{
-                width: '100%',
-                padding: '12px 14px',
-                borderRadius: 10,
-                border: '1px solid rgba(20, 38, 61, 0.15)',
-                fontSize: 14,
-                outline: 'none',
-                background: '#FFFFFF',
-                color: '#14263D',
-              }}
-            />
-          </div>
-
-          {/* Seletor de Paleta */}
-          <div style={{ marginBottom: 24 }}>
-            <label style={{ display: 'block', fontSize: 13, fontWeight: 700, color: '#14263D', marginBottom: 12 }}>
-              Cores da Marca (Paleta Personalizada)
-            </label>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 12 }}>
-              {(['primary', 'secondary', 'accent', 'surface', 'text'] as (keyof BrandPalette)[]).map(cKey => (
-                <div
-                  key={cKey}
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: 20, marginBottom: 24 }}>
+            {/* NOME FANTASIA E SLOGAN */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 16 }}>
+              <div>
+                <label style={{ display: 'block', fontSize: 13, fontWeight: 700, color: '#14263D', marginBottom: 6 }}>
+                  Nome Fantasia da Empresa *
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="Ex: Barbearia Estilo Nobre, Café Gourmet, etc."
+                  value={tradeName}
+                  onChange={e => setTradeName(e.target.value)}
                   style={{
-                    padding: 10,
+                    width: '100%',
+                    padding: '12px 14px',
                     borderRadius: 10,
-                    border: '1px solid rgba(20, 38, 61, 0.1)',
-                    background: '#F8FAFC',
+                    border: '1px solid rgba(20, 38, 61, 0.15)',
+                    fontSize: 14,
+                    outline: 'none',
+                    background: '#FFFFFF',
+                    color: '#14263D',
                   }}
-                >
-                  <span style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', color: '#64748B', display: 'block', marginBottom: 6 }}>
-                    {cKey}
-                  </span>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <input
-                      type="color"
-                      value={palette[cKey]}
-                      onChange={e => handleColorChange(cKey, e.target.value)}
-                      style={{
-                        width: 32,
-                        height: 32,
-                        borderRadius: 6,
-                        border: 'none',
-                        cursor: 'pointer',
-                        background: 'transparent',
-                      }}
-                    />
-                    <span style={{ fontSize: 12, fontWeight: 600, color: '#1E293B' }}>{palette[cKey]}</span>
-                  </div>
-                </div>
-              ))}
+                />
+              </div>
+
+              <div>
+                <label style={{ display: 'block', fontSize: 13, fontWeight: 700, color: '#14263D', marginBottom: 6 }}>
+                  Slogan / Tagline
+                </label>
+                <input
+                  type="text"
+                  placeholder="Ex: Excelência e sofisticação no atendimento."
+                  value={tagline}
+                  onChange={e => setTagline(e.target.value)}
+                  style={{
+                    width: '100%',
+                    padding: '12px 14px',
+                    borderRadius: 10,
+                    border: '1px solid rgba(20, 38, 61, 0.15)',
+                    fontSize: 14,
+                    outline: 'none',
+                    background: '#FFFFFF',
+                    color: '#14263D',
+                  }}
+                />
+              </div>
+            </div>
+
+            {/* COMPONENTE DE UPLOAD DE LOGOMARCA */}
+            <div>
+              <label style={{ display: 'block', fontSize: 13, fontWeight: 700, color: '#14263D', marginBottom: 6 }}>
+                Logomarca Oficial da Empresa
+              </label>
+              <BrandLogoUpload
+                value={logoUrl}
+                onChange={setLogoUrl}
+                brandName={tradeName}
+              />
             </div>
           </div>
 
-          {/* Live Preview Swatch */}
+          {/* SELETOR DE CORES PROFISSIONAL COM WCAG AA */}
+          <div style={{ marginBottom: 28 }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
+              <label style={{ fontSize: 13, fontWeight: 700, color: '#14263D' }}>
+                Cores da Marca (Harmonização & Contraste)
+              </label>
+              <span style={{ fontSize: 11, color: '#64748B' }}>
+                Padrão Light Premium • Cores atuam como acento
+              </span>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 14 }}>
+              <BrandColorPicker
+                label="Cor Primária (CTAs e Ícones)"
+                colorKey="primary"
+                value={palette.primary}
+                defaultValue={NICHES[businessType].defaultPalette.primary}
+                contrastAgainst="#FFFFFF"
+                nichePresets={NICHE_PRESETS[businessType]}
+                onChange={hex => handleColorChange('primary', hex)}
+              />
+
+              <BrandColorPicker
+                label="Cor Secundária (Bordas e Badges)"
+                colorKey="secondary"
+                value={palette.secondary}
+                defaultValue={NICHES[businessType].defaultPalette.secondary}
+                contrastAgainst="#FFFFFF"
+                nichePresets={NICHE_PRESETS[businessType]}
+                onChange={hex => handleColorChange('secondary', hex)}
+              />
+
+              <BrandColorPicker
+                label="Cor de Destaque / Acento (Tags e Chips)"
+                colorKey="accent"
+                value={palette.accent}
+                defaultValue={NICHES[businessType].defaultPalette.accent}
+                contrastAgainst="#FFFFFF"
+                nichePresets={NICHE_PRESETS[businessType]}
+                onChange={hex => handleColorChange('accent', hex)}
+              />
+            </div>
+          </div>
+
+          {/* LIVE PREVIEW COMPLETO DO TEMA (LIGHT PREMIUM) */}
           <div
             style={{
+              borderRadius: 16,
+              background: '#F8FAFC',
+              border: '1px solid #E2E8F0',
               padding: 20,
-              borderRadius: 14,
-              background: palette.surface,
-              color: palette.text,
-              border: `1px solid ${palette.accent}40`,
-              marginBottom: 20,
+              marginBottom: 24,
             }}
           >
-            <div style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.05em', color: palette.accent, marginBottom: 6 }}>
-              Preview ao Vivo do Tema
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12 }}>
-              <div
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                marginBottom: 16,
+                paddingBottom: 10,
+                borderBottom: '1px solid #E2E8F0',
+              }}
+            >
+              <div style={{ fontSize: 12, fontWeight: 700, color: '#475569', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                Simulação ao Vivo do SaaS (Padrão Light Premium)
+              </div>
+              <span
                 style={{
-                  width: 36,
-                  height: 36,
-                  borderRadius: 10,
-                  background: palette.primary,
-                  border: `1px solid ${palette.accent}`,
-                  display: 'flex',
+                  display: 'inline-flex',
                   alignItems: 'center',
-                  justifyContent: 'center',
-                  color: palette.accent,
+                  gap: 6,
+                  padding: '3px 8px',
+                  borderRadius: 6,
+                  background: '#ECFDF5',
+                  color: '#065F46',
+                  fontSize: 11,
+                  fontWeight: 600,
                 }}
               >
-                {nicheIcons[businessType]}
-              </div>
-              <div>
-                <strong style={{ fontSize: 16, color: palette.text }}>
-                  {tradeName || 'Nome da Sua Empresa'}
-                </strong>
-                <div style={{ fontSize: 12, opacity: 0.8 }}>
-                  {tagline || 'Slogan ou proposta de valor da marca'}
+                <Check size={12} />
+                <span>WCAG AA Garantido</span>
+              </span>
+            </div>
+
+            {/* TOPBAR SIMULADA */}
+            <div
+              style={{
+                background: '#FFFFFF',
+                borderRadius: 12,
+                padding: '12px 16px',
+                border: '1px solid #E2E8F0',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                marginBottom: 14,
+                boxShadow: '0 1px 3px rgba(0,0,0,0.02)',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                {logoUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={logoUrl}
+                    alt={tradeName}
+                    style={{ maxHeight: 32, maxWidth: 120, objectFit: 'contain' }}
+                  />
+                ) : (
+                  <div
+                    style={{
+                      width: 32,
+                      height: 32,
+                      borderRadius: 8,
+                      background: palette.primary,
+                      color: palette.accent,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    {nicheIcons[businessType]}
+                  </div>
+                )}
+                <div>
+                  <strong style={{ fontSize: 14, color: '#0F172A', display: 'block' }}>
+                    {tradeName || 'Nome da Empresa'}
+                  </strong>
+                  <span style={{ fontSize: 11, color: '#64748B' }}>
+                    {tagline || 'Painel de Gestão'}
+                  </span>
                 </div>
+              </div>
+
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <span
+                  style={{
+                    padding: '4px 10px',
+                    borderRadius: 6,
+                    background: `${palette.accent}25`,
+                    color: palette.primary,
+                    border: `1px solid ${palette.accent}60`,
+                    fontSize: 11,
+                    fontWeight: 700,
+                  }}
+                >
+                  {NICHES[businessType].title}
+                </span>
+                <button
+                  type="button"
+                  style={{
+                    padding: '6px 14px',
+                    borderRadius: 8,
+                    background: palette.primary,
+                    color: primaryButtonTextColor,
+                    fontSize: 12,
+                    fontWeight: 700,
+                    border: 'none',
+                    cursor: 'default',
+                  }}
+                >
+                  Ação Rápida
+                </button>
               </div>
             </div>
 
-            <div style={{ display: 'flex', gap: 8 }}>
-              <span
+            {/* CARDS E KPIS SIMULADOS */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12 }}>
+              <div
                 style={{
-                  padding: '6px 14px',
-                  borderRadius: 8,
-                  background: palette.accent,
-                  color: palette.primary,
-                  fontWeight: 700,
-                  fontSize: 12,
+                  background: '#FFFFFF',
+                  borderRadius: 12,
+                  padding: 14,
+                  border: '1px solid #E2E8F0',
+                  boxShadow: '0 2px 8px rgba(20, 38, 61, 0.03)',
                 }}
               >
-                Botão de Destaque
-              </span>
-              <span
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
+                  <span style={{ fontSize: 11, fontWeight: 600, color: '#64748B' }}>Faturamento</span>
+                  <div
+                    style={{
+                      width: 26,
+                      height: 26,
+                      borderRadius: 6,
+                      background: `${palette.primary}15`,
+                      color: palette.primary,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    <DollarSign size={14} />
+                  </div>
+                </div>
+                <div style={{ fontSize: 18, fontWeight: 700, color: '#0F172A' }}>R$ 14.850,00</div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginTop: 4, fontSize: 11, color: '#059669', fontWeight: 600 }}>
+                  <TrendingUp size={12} />
+                  <span>+18.4% vs mês anterior</span>
+                </div>
+              </div>
+
+              <div
                 style={{
-                  padding: '6px 14px',
-                  borderRadius: 8,
-                  background: palette.secondary,
-                  color: palette.text,
-                  fontWeight: 600,
-                  fontSize: 12,
+                  background: '#FFFFFF',
+                  borderRadius: 12,
+                  padding: 14,
+                  border: '1px solid #E2E8F0',
+                  boxShadow: '0 2px 8px rgba(20, 38, 61, 0.03)',
                 }}
               >
-                Card Secundário
-              </span>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
+                  <span style={{ fontSize: 11, fontWeight: 600, color: '#64748B' }}>Volume Mensal</span>
+                  <div
+                    style={{
+                      width: 26,
+                      height: 26,
+                      borderRadius: 6,
+                      background: `${palette.accent}30`,
+                      color: palette.primary,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    <Sparkles size={14} />
+                  </div>
+                </div>
+                <div style={{ fontSize: 18, fontWeight: 700, color: '#0F172A' }}>142 Atendimentos</div>
+                <div style={{ marginTop: 4, fontSize: 11, color: '#64748B' }}>
+                  96% avaliações positivas
+                </div>
+              </div>
             </div>
           </div>
 
@@ -666,7 +836,7 @@ export function SaasWizard({ clients, projects }: SaasWizardProps) {
           <p style={{ fontSize: 13, color: '#657078', marginBottom: 20 }}>
             Confira as informações antes de inicializar o banco de dados e os módulos operacionais.
             O SaaS será criado com status <strong>&ldquo;Em Produção&rdquo;</strong> (o cliente verá o card
-            desabilitado com o aviso <em>&ldquo;Seu site está sendo produzido&rdquo;</em> até você ativá-lo).
+            desabilitado com o aviso <em>&ldquo;Seu sistema está sendo produzido&rdquo;</em> até você ativá-lo).
           </p>
 
           <div
@@ -697,6 +867,14 @@ export function SaasWizard({ clients, projects }: SaasWizardProps) {
               <span style={{ color: '#64748B' }}>Nome Fantasia:</span>
               <strong style={{ color: '#14263D' }}>{tradeName}</strong>
             </div>
+
+            {logoUrl && (
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <span style={{ color: '#64748B' }}>Logomarca:</span>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={logoUrl} alt="Logo" style={{ maxHeight: 30, maxWidth: 100, objectFit: 'contain' }} />
+              </div>
+            )}
 
             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
               <span style={{ color: '#64748B' }}>Módulos Habilitados:</span>

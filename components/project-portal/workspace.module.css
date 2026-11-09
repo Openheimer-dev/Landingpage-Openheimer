@@ -93,16 +93,23 @@
   color: #14263D;
 }
 
-.sidebar nav a[aria-current] {
-  color: #F8F5EE;
+.sidebar nav a[aria-current],
+.navLinkActive {
+  color: #FFFFFF !important;
   font-weight: 600;
-  background-color: transparent;
-  box-shadow: none;
+  background-color: #14263D !important;
+  box-shadow: 0 4px 14px rgba(20, 38, 61, 0.16);
 }
 
-.sidebar nav a[aria-current]:hover {
-  background-color: transparent;
-  color: #FFFFFF;
+.sidebar nav a[aria-current] svg,
+.navLinkActive svg {
+  color: #E8D8BE !important;
+}
+
+.sidebar nav a[aria-current]:hover,
+.navLinkActive:hover {
+  background-color: #0E1B2C !important;
+  color: #FFFFFF !important;
 }
 
 .activeIndicator {
@@ -112,6 +119,38 @@
   border-radius: 12px;
   z-index: -1;
   box-shadow: 0 4px 14px rgba(20, 38, 61, 0.16);
+}
+
+.sideFooter {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(20, 38, 61, 0.08);
+}
+
+.discreteSiteLink {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #556575;
+  text-decoration: none;
+  background: rgba(20, 38, 61, 0.03);
+  border: 1px solid rgba(20, 38, 61, 0.06);
+  white-space: nowrap;
+  transition: all 150ms ease;
+}
+
+.discreteSiteLink:hover {
+  color: #14263D;
+  background: rgba(20, 38, 61, 0.08);
+  border-color: rgba(20, 38, 61, 0.14);
 }
 
 .sideFoot {

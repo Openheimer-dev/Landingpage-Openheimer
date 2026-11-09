@@ -12,16 +12,27 @@ import {
   ChevronRight,
   Building2,
   CheckCircle2,
+  Globe,
+  ExternalLink,
 } from 'lucide-react';
 import { SaasTenantSummary } from '@/lib/saas/types';
 import { LogoutButton } from './logout';
+import { PaymentWarningBanner, PendingPaymentInfo } from './payment-warning-banner';
 import s from './choice-hub.module.css';
+
+interface ClientWebsiteInfo {
+  url: string | null;
+  status: string; // 'building' | 'testing' | 'published' | 'suspended'
+  projectName?: string;
+}
 
 interface ClientChoiceHubProps {
   clientName: string;
   activeProjectsCount: number;
   upcomingDeliveryDate?: string | null;
   saasTenants: SaasTenantSummary[];
+  clientWebsite?: ClientWebsiteInfo | null;
+  pendingPayments?: PendingPaymentInfo[];
 }
 
 export function ClientChoiceHub({
@@ -29,18 +40,23 @@ export function ClientChoiceHub({
   activeProjectsCount,
   upcomingDeliveryDate,
   saasTenants,
+  clientWebsite,
+  pendingPayments = [],
 }: ClientChoiceHubProps) {
   const firstName = clientName.split(' ')[0] || 'Cliente';
   const activeTenants = saasTenants.filter(t => t.status === 'active');
   const hasActiveSaaS = activeTenants.length > 0;
   const primaryTenant = activeTenants[0] || saasTenants[0];
 
-  // Se o cliente tem mais de 1 empresa ativa, permite selecionar
   const [selectedTenantId, setSelectedTenantId] = useState<string>(
     primaryTenant ? primaryTenant.id : ''
   );
 
   const selectedTenant = saasTenants.find(t => t.id === selectedTenantId) || primaryTenant;
+
+  const isWebsitePublished =
+    clientWebsite?.status === 'published' &&
+    Boolean(clientWebsite.url && clientWebsite.url.startsWith('https://'));
 
   return (
     <section className={s.hubScene} aria-label="Central de acesso do cliente">
@@ -56,8 +72,18 @@ export function ClientChoiceHub({
         </p>
       </header>
 
+      {/* BANNER DE COBRANÇA PENDENTE (CORTÊS, NÃO AMEAÇADOR, DISMISSÍVEL) */}
+      {pendingPayments && pendingPayments.length > 0 && (
+        <div style={{ width: '100%', maxWidth: 1200, marginBottom: 16 }}>
+          <PaymentWarningBanner payments={pendingPayments} />
+        </div>
+      )}
+
+      {/* GRADE COM TRÊS DESTINOS OFICIAIS */}
       <div className={s.cardsGrid}>
-        {/* CARD 1: DASHBOARD DO PROJETO */}
+        {/* ==================================================================== */}
+        {/* CARD 1: ACOMPANHAR MEU PROJETO */}
+        {/* ==================================================================== */}
         <Link
           href="/cliente/dashboard"
           className={`${s.choiceCard} ${s.choiceCardActive}`}
@@ -66,7 +92,7 @@ export function ClientChoiceHub({
           <div>
             <div className={s.cardTop}>
               <div className={s.iconBadge}>
-                <FolderKanban size={28} />
+                <FolderKanban size={26} />
               </div>
               <span className={`${s.statusPill} ${s.statusPillLive}`}>
                 <CheckCircle2 size={13} />
@@ -76,7 +102,7 @@ export function ClientChoiceHub({
 
             <div className={s.cardBody}>
               <div className={s.cardCategory}>Landing page & Site sob medida</div>
-              <h2 className={s.cardTitle}>Dashboard do projeto</h2>
+              <h2 className={s.cardTitle}>Acompanhar meu projeto</h2>
               <p className={s.cardDescription}>
                 Acompanhe o cronograma, aprovações de design, etapas de entrega, solicitações de
                 ajuste, documentos, suporte direto e faturamento do seu projeto.
@@ -97,12 +123,14 @@ export function ClientChoiceHub({
             </div>
             <span className={s.actionButton}>
               <span>Acessar portal</span>
-              <ArrowRight size={16} />
+              <ArrowRight size={15} />
             </span>
           </div>
         </Link>
 
+        {/* ==================================================================== */}
         {/* CARD 2: MEU NEGÓCIO — SAAS */}
+        {/* ==================================================================== */}
         {hasActiveSaaS && selectedTenant ? (
           <Link
             href={`/cliente/saas?tenant=${selectedTenant.id}`}
@@ -112,7 +140,7 @@ export function ClientChoiceHub({
             <div>
               <div className={s.cardTop}>
                 <div className={s.iconBadge}>
-                  <Sparkles size={28} />
+                  <Sparkles size={26} />
                 </div>
                 <span className={`${s.statusPill} ${s.statusPillLive}`}>
                   <CheckCircle2 size={13} />
@@ -140,7 +168,7 @@ export function ClientChoiceHub({
               </div>
               <span className={s.actionButton}>
                 <span>Acessar negócio</span>
-                <ArrowRight size={16} />
+                <ArrowRight size={15} />
               </span>
             </div>
           </Link>
@@ -153,10 +181,10 @@ export function ClientChoiceHub({
             <div>
               <div className={s.cardTop}>
                 <div className={`${s.iconBadge} ${s.iconBadgeDisabled}`}>
-                  <Lock size={26} />
+                  <Lock size={24} />
                 </div>
                 <span className={`${s.statusPill} ${s.statusPillBuilding}`}>
-                  <Clock size={13} />
+                  <Clock size={12} />
                   <span>Em Produção</span>
                 </span>
               </div>
@@ -169,11 +197,11 @@ export function ClientChoiceHub({
                   pedidos, equipe e catálogo.
                 </p>
 
-                {/* AVISO EXATO OBRIGATÓRIO */}
+                {/* AVISO EXATO OBRIGATÓRIO PARA O SAAS */}
                 <div className={s.noticeProducing}>
-                  <Clock size={20} color="#FBBF24" />
+                  <Clock size={18} color="#FBBF24" style={{ flexShrink: 0, marginTop: 2 }} />
                   <div>
-                    <div className={s.noticeProducingTitle}>Seu site está sendo produzido</div>
+                    <div className={s.noticeProducingTitle}>Seu sistema está sendo produzido</div>
                     <div className={s.noticeProducingText}>
                       Estamos configurando seu painel de gestão com todas as ferramentas sob medida.
                       Assim que for validado e ativado, o acesso será liberado aqui.
@@ -188,7 +216,102 @@ export function ClientChoiceHub({
                 <span>Disponível após validação técnica</span>
               </div>
               <span className={`${s.actionButton} ${s.actionButtonDisabled}`}>
-                <Lock size={15} />
+                <Lock size={14} />
+                <span>Indisponível no momento</span>
+              </span>
+            </div>
+          </div>
+        )}
+
+        {/* ==================================================================== */}
+        {/* CARD 3: VISITAR MEU SITE (WEBSITE DO CLIENTE FINAL) */}
+        {/* ==================================================================== */}
+        {isWebsitePublished && clientWebsite?.url ? (
+          <a
+            href={clientWebsite.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`${s.choiceCard} ${s.choiceCardActive}`}
+            aria-label={`Visitar o site do meu negócio: ${clientWebsite.projectName || 'Website Oficial'}`}
+          >
+            <div>
+              <div className={s.cardTop}>
+                <div className={s.iconBadge}>
+                  <Globe size={26} />
+                </div>
+                <span className={`${s.statusPill} ${s.statusPillLive}`}>
+                  <CheckCircle2 size={13} />
+                  <span>Site Publicado</span>
+                </span>
+              </div>
+
+              <div className={s.cardBody}>
+                <div className={s.cardCategory}>Presença Digital Oficial</div>
+                <h2 className={s.cardTitle}>Visitar meu site</h2>
+                <p className={s.cardDescription}>
+                  Abra o website oficial do seu negócio publicado em produção com alta performance,
+                  otimizações de SEO e identidade visual premium.
+                </p>
+              </div>
+            </div>
+
+            <div className={s.cardFooter}>
+              <div className={s.footerInfo}>
+                <span style={{ wordBreak: 'break-all' }}>
+                  {clientWebsite.url.replace(/^https?:\/\//, '')}
+                </span>
+              </div>
+              <span className={s.actionButton}>
+                <span>Acessar website</span>
+                <ExternalLink size={15} />
+              </span>
+            </div>
+          </a>
+        ) : (
+          <div
+            className={`${s.choiceCard} ${s.choiceCardDisabled}`}
+            aria-disabled="true"
+            aria-label="Visitar meu site — Em produção"
+          >
+            <div>
+              <div className={s.cardTop}>
+                <div className={`${s.iconBadge} ${s.iconBadgeDisabled}`}>
+                  <Lock size={24} />
+                </div>
+                <span className={`${s.statusPill} ${s.statusPillBuilding}`}>
+                  <Clock size={12} />
+                  <span>Em Produção</span>
+                </span>
+              </div>
+
+              <div className={s.cardBody}>
+                <div className={s.cardCategory}>Website do Cliente</div>
+                <h2 className={s.cardTitle}>Visitar meu site</h2>
+                <p className={s.cardDescription}>
+                  Seu novo website com design exclusivo, conversão inteligente e infraestrutura
+                  moderna na nuvem.
+                </p>
+
+                {/* AVISO EXATO OBRIGATÓRIO PARA O WEBSITE */}
+                <div className={s.noticeProducing}>
+                  <Clock size={18} color="#FBBF24" style={{ flexShrink: 0, marginTop: 2 }} />
+                  <div>
+                    <div className={s.noticeProducingTitle}>Seu site está sendo produzido</div>
+                    <div className={s.noticeProducingText}>
+                      Estamos desenvolvendo e refinando sua página para publicação. Assim que os testes
+                      finais forem concluídos, o link direto ficará disponível neste card.
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className={s.cardFooter}>
+              <div className={s.footerInfo}>
+                <span>Liberado após a publicação oficial</span>
+              </div>
+              <span className={`${s.actionButton} ${s.actionButtonDisabled}`}>
+                <Lock size={14} />
                 <span>Indisponível no momento</span>
               </span>
             </div>

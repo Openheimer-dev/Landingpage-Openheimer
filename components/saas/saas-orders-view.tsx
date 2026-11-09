@@ -126,21 +126,26 @@ export function SaasOrdersView({
 
   async function handleCreateOrder(e: React.FormEvent) {
     e.preventDefault();
-    if (!customerName || !customerPhone) return;
-
-    const itemsToSubmit = Object.entries(selectedItems).map(([pId, qty]) => {
-      const prod = products.find(p => p.id === pId);
-      return {
-        name: prod?.name || 'Item',
-        quantity: qty,
-        unitPriceCents: prod?.priceCents || 0,
-      };
-    });
-
-    if (itemsToSubmit.length === 0) {
-      alert('Selecione pelo menos 1 item para o pedido.');
+    if (!customerName.trim() || !customerPhone.trim()) {
+      alert('Preencha os dados do cliente.');
       return;
     }
+
+    const itemEntries = Object.entries(selectedItems);
+    if (itemEntries.length === 0) {
+      alert('Selecione ao menos um produto no pedido.');
+      return;
+    }
+
+    const itemsToSubmit = itemEntries.map(([pId, qty]) => {
+      const p = products.find(prod => prod.id === pId);
+      return {
+        productId: pId,
+        name: p?.name || 'Item',
+        quantity: qty,
+        unitPriceCents: p?.priceCents || 0,
+      };
+    });
 
     startTransition(async () => {
       try {
@@ -199,19 +204,19 @@ export function SaasOrdersView({
               width: 38,
               height: 38,
               borderRadius: 10,
-              background: 'rgba(232, 216, 190, 0.1)',
-              border: '1px solid rgba(232, 216, 190, 0.25)',
+              background: 'rgba(20, 38, 61, 0.06)',
+              border: '1px solid rgba(20, 38, 61, 0.1)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              color: 'var(--saas-accent, #E8D8BE)',
+              color: 'var(--saas-brand-primary, #14263D)',
             }}
           >
             {nicheIcon}
           </div>
           <div>
             <h2 className={s.sectionTitle}>{nicheTitle}</h2>
-            <p style={{ fontSize: 13, color: '#94A3B8', marginTop: 2 }}>
+            <p style={{ fontSize: 13, color: '#64748B', marginTop: 2 }}>
               Fluxo kanban em tempo real: recebimento, cozinha/separação, expedição e conclusão.
             </p>
           </div>
@@ -226,12 +231,13 @@ export function SaasOrdersView({
               gap: 8,
               padding: '10px 18px',
               borderRadius: 10,
-              background: 'var(--saas-accent, #E8D8BE)',
-              color: '#0F172A',
+              background: 'var(--saas-brand-primary, #14263D)',
+              color: '#FFFFFF',
               fontWeight: 700,
               fontSize: 13,
               border: 'none',
               cursor: 'pointer',
+              boxShadow: '0 2px 8px rgba(20, 38, 61, 0.15)',
               transition: 'all 0.2s ease',
             }}
           >
@@ -249,11 +255,12 @@ export function SaasOrdersView({
             <span>1. Recebidos</span>
             <span
               style={{
-                background: 'rgba(245, 158, 11, 0.2)',
-                color: '#FBBF24',
+                background: '#FEF3C7',
+                color: '#D97706',
                 padding: '2px 8px',
                 borderRadius: 9999,
                 fontSize: 11,
+                fontWeight: 700,
               }}
             >
               {receivedOrders.length}
@@ -269,11 +276,11 @@ export function SaasOrdersView({
               <div key={order.id} className={s.orderCard}>
                 <div className={s.orderHead}>
                   <span className={s.orderNumber}>#{order.orderNumber || 'PED'}</span>
-                  <span style={{ fontSize: 11, color: '#94A3B8' }}>{formatDate(order.createdAt)}</span>
+                  <span style={{ fontSize: 11, color: '#64748B' }}>{formatDate(order.createdAt)}</span>
                 </div>
                 <div className={s.orderCust}>{order.customerName}</div>
                 {order.orderType === 'dine_in' && order.tableNumber && (
-                  <div style={{ fontSize: 11, color: '#38BDF8', fontWeight: 600 }}>
+                  <div style={{ fontSize: 11, color: '#0284C7', fontWeight: 600 }}>
                     🍽️ {order.tableNumber}
                   </div>
                 )}
@@ -286,11 +293,11 @@ export function SaasOrdersView({
                     ))}
                   </div>
                 )}
-                <div style={{ fontSize: 13, fontWeight: 700, color: '#FFFFFF', marginTop: 4 }}>
+                <div style={{ fontSize: 13, fontWeight: 700, color: '#0F172A', marginTop: 4 }}>
                   {formatMoney(order.totalCents, currency)}
                 </div>
                 {order.notes && (
-                  <div style={{ fontSize: 11, color: '#94A3B8', fontStyle: 'italic' }}>
+                  <div style={{ fontSize: 11, color: '#64748B', fontStyle: 'italic' }}>
                     &ldquo;{order.notes}&rdquo;
                   </div>
                 )}
@@ -299,9 +306,9 @@ export function SaasOrdersView({
                     disabled={isPending}
                     onClick={() => handleStatusChange(order.id, 'preparing')}
                     className={`${s.btnSmall} ${s.btnAdvance}`}
-                    style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}
                   >
-                    Iniciar <ArrowRight size={13} />
+                    <span>Iniciar Preparo</span>
+                    <ArrowRight size={13} />
                   </button>
                   <button
                     disabled={isPending}
@@ -316,17 +323,18 @@ export function SaasOrdersView({
           )}
         </div>
 
-        {/* Coluna 2: Preparando */}
+        {/* Coluna 2: Em Preparo */}
         <div className={s.kanbanCol}>
           <div className={s.kanbanColTitle}>
             <span>2. Em Preparo</span>
             <span
               style={{
-                background: 'rgba(56, 189, 248, 0.2)',
-                color: '#38BDF8',
+                background: '#E0F2FE',
+                color: '#0284C7',
                 padding: '2px 8px',
                 borderRadius: 9999,
                 fontSize: 11,
+                fontWeight: 700,
               }}
             >
               {preparingOrders.length}
@@ -339,17 +347,12 @@ export function SaasOrdersView({
             </div>
           ) : (
             preparingOrders.map(order => (
-              <div key={order.id} className={s.orderCard} style={{ borderColor: 'rgba(56, 189, 248, 0.3)' }}>
+              <div key={order.id} className={s.orderCard}>
                 <div className={s.orderHead}>
                   <span className={s.orderNumber}>#{order.orderNumber || 'PED'}</span>
-                  <span style={{ fontSize: 11, color: '#94A3B8' }}>{formatDate(order.createdAt)}</span>
+                  <span style={{ fontSize: 11, color: '#64748B' }}>{formatDate(order.createdAt)}</span>
                 </div>
                 <div className={s.orderCust}>{order.customerName}</div>
-                {order.orderType === 'dine_in' && order.tableNumber && (
-                  <div style={{ fontSize: 11, color: '#38BDF8', fontWeight: 600 }}>
-                    🍽️ {order.tableNumber}
-                  </div>
-                )}
                 {order.items && order.items.length > 0 && (
                   <div className={s.orderItems}>
                     {order.items.map((it, idx) => (
@@ -359,7 +362,7 @@ export function SaasOrdersView({
                     ))}
                   </div>
                 )}
-                <div style={{ fontSize: 13, fontWeight: 700, color: '#FFFFFF', marginTop: 4 }}>
+                <div style={{ fontSize: 13, fontWeight: 700, color: '#0F172A', marginTop: 4 }}>
                   {formatMoney(order.totalCents, currency)}
                 </div>
                 <div className={s.orderActions}>
@@ -367,16 +370,9 @@ export function SaasOrdersView({
                     disabled={isPending}
                     onClick={() => handleStatusChange(order.id, 'ready')}
                     className={`${s.btnSmall} ${s.btnAdvance}`}
-                    style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}
                   >
-                    Pronto <Check size={13} />
-                  </button>
-                  <button
-                    disabled={isPending}
-                    onClick={() => handleStatusChange(order.id, 'cancelled')}
-                    className={`${s.btnSmall} ${s.btnCancel}`}
-                  >
-                    <X size={13} />
+                    <span>Pronto p/ Entrega</span>
+                    <ArrowRight size={13} />
                   </button>
                 </div>
               </div>
@@ -384,17 +380,18 @@ export function SaasOrdersView({
           )}
         </div>
 
-        {/* Coluna 3: Prontos */}
+        {/* Coluna 3: Pronto / Expedição */}
         <div className={s.kanbanCol}>
           <div className={s.kanbanColTitle}>
-            <span>3. Prontos para Retirada</span>
+            <span>3. Pronto / Expedição</span>
             <span
               style={{
-                background: 'rgba(52, 211, 153, 0.2)',
-                color: '#34D399',
+                background: '#D1FAE5',
+                color: '#059669',
                 padding: '2px 8px',
                 borderRadius: 9999,
                 fontSize: 11,
+                fontWeight: 700,
               }}
             >
               {readyOrders.length}
@@ -403,22 +400,17 @@ export function SaasOrdersView({
 
           {readyOrders.length === 0 ? (
             <div style={{ textAlign: 'center', padding: '32px 12px', color: '#64748B', fontSize: 13 }}>
-              Nenhum pronto aguardando
+              Nenhum pedido aguardando entrega
             </div>
           ) : (
             readyOrders.map(order => (
-              <div key={order.id} className={s.orderCard} style={{ borderColor: 'rgba(52, 211, 153, 0.3)' }}>
+              <div key={order.id} className={s.orderCard}>
                 <div className={s.orderHead}>
                   <span className={s.orderNumber}>#{order.orderNumber || 'PED'}</span>
-                  <span style={{ fontSize: 11, color: '#94A3B8' }}>{formatDate(order.createdAt)}</span>
+                  <span style={{ fontSize: 11, color: '#64748B' }}>{formatDate(order.createdAt)}</span>
                 </div>
                 <div className={s.orderCust}>{order.customerName}</div>
-                {order.orderType === 'dine_in' && order.tableNumber && (
-                  <div style={{ fontSize: 11, color: '#38BDF8', fontWeight: 600 }}>
-                    🍽️ {order.tableNumber}
-                  </div>
-                )}
-                <div style={{ fontSize: 13, fontWeight: 700, color: '#34D399', marginTop: 4 }}>
+                <div style={{ fontSize: 13, fontWeight: 700, color: '#0F172A', marginTop: 4 }}>
                   {formatMoney(order.totalCents, currency)}
                 </div>
                 <div className={s.orderActions}>
@@ -426,9 +418,9 @@ export function SaasOrdersView({
                     disabled={isPending}
                     onClick={() => handleStatusChange(order.id, 'completed')}
                     className={`${s.btnSmall} ${s.btnAdvance}`}
-                    style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}
                   >
-                    Concluir Entrega <Check size={13} />
+                    <Check size={13} />
+                    <span>Concluir</span>
                   </button>
                 </div>
               </div>
@@ -442,11 +434,12 @@ export function SaasOrdersView({
             <span>4. Concluídos</span>
             <span
               style={{
-                background: 'rgba(148, 163, 184, 0.2)',
-                color: '#94A3B8',
+                background: '#F1F5F9',
+                color: '#64748B',
                 padding: '2px 8px',
                 borderRadius: 9999,
                 fontSize: 11,
+                fontWeight: 700,
               }}
             >
               {completedOrders.length}
@@ -455,18 +448,18 @@ export function SaasOrdersView({
 
           {completedOrders.length === 0 ? (
             <div style={{ textAlign: 'center', padding: '32px 12px', color: '#64748B', fontSize: 13 }}>
-              Histórico recente vazio
+              Sem histórico recente
             </div>
           ) : (
             completedOrders.slice(0, 5).map(order => (
               <div key={order.id} className={s.orderCard} style={{ opacity: 0.85 }}>
                 <div className={s.orderHead}>
-                  <span className={s.orderNumber}>#{order.orderNumber || 'PED'}</span>
-                  <span style={{ fontSize: 11, color: '#34D399', fontWeight: 600 }}>Entregue ✓</span>
+                  <span className={s.orderNumber}>#{order.orderNumber}</span>
+                  <span style={{ fontSize: 11, color: '#64748B' }}>{formatDate(order.createdAt)}</span>
                 </div>
                 <div className={s.orderCust}>{order.customerName}</div>
-                <div style={{ fontSize: 12, color: '#94A3B8' }}>
-                  {formatMoney(order.totalCents, currency)}
+                <div style={{ fontSize: 12, fontWeight: 600, color: '#059669', marginTop: 4 }}>
+                  {formatMoney(order.totalCents, currency)} • Pago
                 </div>
               </div>
             ))
@@ -474,18 +467,27 @@ export function SaasOrdersView({
         </div>
       </div>
 
-      {/* Catálogo de Produtos e Cardápio */}
+      {/* Catálogo de Produtos e Cardápio (Light Premium) */}
       <div className={s.saasPanel}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
           <div>
-            <h3 style={{ fontSize: 18, fontWeight: 700, color: '#FFFFFF' }}>
+            <h3 style={{ fontSize: 18, fontWeight: 700, color: '#0F172A' }}>
               Catálogo de Produtos & Opções
             </h3>
-            <p style={{ fontSize: 13, color: '#94A3B8', marginTop: 2 }}>
+            <p style={{ fontSize: 13, color: '#64748B', marginTop: 2 }}>
               Itens disponíveis para pedidos, com variações e adicionais específicos do nicho.
             </p>
           </div>
-          <span className={s.badge} style={{ background: 'rgba(232, 216, 190, 0.1)', color: '#E8D8BE' }}>
+          <span
+            style={{
+              background: '#F1F5F9',
+              color: '#334155',
+              padding: '4px 10px',
+              borderRadius: 8,
+              fontSize: 12,
+              fontWeight: 600,
+            }}
+          >
             {products.length} itens cadastrados
           </span>
         </div>
@@ -501,13 +503,14 @@ export function SaasOrdersView({
             <div
               key={prod.id}
               style={{
-                background: 'rgba(15, 29, 46, 0.6)',
-                border: '1px solid rgba(255, 255, 255, 0.08)',
+                background: '#FFFFFF',
+                border: '1px solid #E2E8F0',
                 borderRadius: 14,
                 padding: 16,
                 display: 'flex',
                 flexDirection: 'column',
                 justifyContent: 'space-between',
+                boxShadow: '0 2px 6px rgba(20, 38, 61, 0.03)',
               }}
             >
               <div>
@@ -515,22 +518,22 @@ export function SaasOrdersView({
                   <span
                     style={{
                       fontSize: 11,
-                      fontWeight: 600,
+                      fontWeight: 700,
                       textTransform: 'uppercase',
-                      color: 'var(--saas-accent, #E8D8BE)',
-                      background: 'rgba(232, 216, 190, 0.1)',
+                      color: 'var(--saas-brand-primary, #14263D)',
+                      background: '#F1F5F9',
                       padding: '2px 8px',
                       borderRadius: 6,
                     }}
                   >
                     {prod.category || 'Geral'}
                   </span>
-                  <span style={{ fontSize: 11, color: '#34D399', fontWeight: 600 }}>Ativo</span>
+                  <span style={{ fontSize: 11, color: '#059669', fontWeight: 600 }}>Ativo</span>
                 </div>
-                <h4 style={{ fontSize: 15, fontWeight: 700, color: '#FFFFFF', marginBottom: 4 }}>
+                <h4 style={{ fontSize: 15, fontWeight: 700, color: '#0F172A', marginBottom: 4 }}>
                   {prod.name}
                 </h4>
-                <p style={{ fontSize: 12, color: '#94A3B8', lineHeight: 1.4, marginBottom: 12 }}>
+                <p style={{ fontSize: 12, color: '#64748B', lineHeight: 1.4, marginBottom: 12 }}>
                   {prod.description}
                 </p>
 
@@ -541,11 +544,12 @@ export function SaasOrdersView({
                         key={i}
                         style={{
                           fontSize: 10,
-                          background: 'rgba(255, 255, 255, 0.05)',
-                          border: '1px solid rgba(255, 255, 255, 0.1)',
-                          color: '#CBD5E1',
+                          background: '#F8FAFC',
+                          border: '1px solid #CBD5E1',
+                          color: '#475569',
                           padding: '2px 6px',
                           borderRadius: 4,
+                          fontWeight: 500,
                         }}
                       >
                         {opt}
@@ -561,27 +565,27 @@ export function SaasOrdersView({
                   alignItems: 'center',
                   justifyContent: 'space-between',
                   paddingTop: 10,
-                  borderTop: '1px solid rgba(255, 255, 255, 0.06)',
+                  borderTop: '1px solid #F1F5F9',
                 }}
               >
-                <span style={{ fontSize: 16, fontWeight: 700, color: '#FFFFFF' }}>
+                <span style={{ fontSize: 16, fontWeight: 700, color: '#0F172A' }}>
                   {formatMoney(prod.priceCents, currency)}
                 </span>
-                <span style={{ fontSize: 11, color: '#64748B' }}>{prod.sku}</span>
+                <span style={{ fontSize: 11, color: '#94A3B8' }}>{prod.sku}</span>
               </div>
             </div>
           ))}
         </div>
       </div>
 
-      {/* Modal: Novo Pedido */}
+      {/* Modal: Novo Pedido (Light Premium) */}
       {showNewModal && (
         <div
           style={{
             position: 'fixed',
             inset: 0,
-            background: 'rgba(0, 0, 0, 0.75)',
-            backdropFilter: 'blur(8px)',
+            background: 'rgba(15, 23, 42, 0.6)',
+            backdropFilter: 'blur(4px)',
             zIndex: 100,
             display: 'flex',
             alignItems: 'center',
@@ -595,22 +599,23 @@ export function SaasOrdersView({
               width: '100%',
               maxHeight: '90vh',
               overflowY: 'auto',
-              background: '#0F1D2E',
-              border: '1px solid rgba(232, 216, 190, 0.3)',
+              background: '#FFFFFF',
+              border: '1px solid #CBD5E1',
               borderRadius: 20,
               padding: 28,
-              boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.8)',
+              boxShadow: '0 25px 50px -12px rgba(15, 23, 42, 0.25)',
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
-              <h3 style={{ fontSize: 18, fontWeight: 700, color: '#FFFFFF' }}>Registrar Novo Pedido</h3>
+              <h3 style={{ fontSize: 18, fontWeight: 700, color: '#0F172A' }}>Registrar Novo Pedido</h3>
               <button
                 onClick={() => setShowNewModal(false)}
                 style={{
                   background: 'transparent',
                   border: 'none',
-                  color: '#94A3B8',
+                  color: '#64748B',
                   cursor: 'pointer',
+                  padding: 4,
                 }}
               >
                 <X size={20} />
@@ -619,7 +624,7 @@ export function SaasOrdersView({
 
             <form onSubmit={handleCreateOrder}>
               <div style={{ marginBottom: 16 }}>
-                <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: '#CBD5E1', marginBottom: 6 }}>
+                <label style={{ display: 'block', fontSize: 12, fontWeight: 700, color: '#334155', marginBottom: 6 }}>
                   Nome do Cliente *
                 </label>
                 <input
@@ -632,9 +637,9 @@ export function SaasOrdersView({
                     width: '100%',
                     padding: '10px 14px',
                     borderRadius: 10,
-                    background: 'rgba(255, 255, 255, 0.05)',
-                    border: '1px solid rgba(255, 255, 255, 0.12)',
-                    color: '#FFFFFF',
+                    background: '#F8FAFC',
+                    border: '1px solid #CBD5E1',
+                    color: '#0F172A',
                     outline: 'none',
                     fontSize: 14,
                   }}
@@ -643,7 +648,7 @@ export function SaasOrdersView({
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 16 }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: '#CBD5E1', marginBottom: 6 }}>
+                  <label style={{ display: 'block', fontSize: 12, fontWeight: 700, color: '#334155', marginBottom: 6 }}>
                     WhatsApp / Telefone *
                   </label>
                   <input
@@ -656,9 +661,9 @@ export function SaasOrdersView({
                       width: '100%',
                       padding: '10px 14px',
                       borderRadius: 10,
-                      background: 'rgba(255, 255, 255, 0.05)',
-                      border: '1px solid rgba(255, 255, 255, 0.12)',
-                      color: '#FFFFFF',
+                      background: '#F8FAFC',
+                      border: '1px solid #CBD5E1',
+                      color: '#0F172A',
                       outline: 'none',
                       fontSize: 14,
                     }}
@@ -666,7 +671,7 @@ export function SaasOrdersView({
                 </div>
 
                 <div>
-                  <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: '#CBD5E1', marginBottom: 6 }}>
+                  <label style={{ display: 'block', fontSize: 12, fontWeight: 700, color: '#334155', marginBottom: 6 }}>
                     Tipo de Entrega
                   </label>
                   <select
@@ -676,9 +681,9 @@ export function SaasOrdersView({
                       width: '100%',
                       padding: '10px 14px',
                       borderRadius: 10,
-                      background: '#14263D',
-                      border: '1px solid rgba(255, 255, 255, 0.12)',
-                      color: '#FFFFFF',
+                      background: '#F8FAFC',
+                      border: '1px solid #CBD5E1',
+                      color: '#0F172A',
                       outline: 'none',
                       fontSize: 14,
                     }}
@@ -692,7 +697,7 @@ export function SaasOrdersView({
 
               {orderType === 'dine_in' && (
                 <div style={{ marginBottom: 16 }}>
-                  <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: '#CBD5E1', marginBottom: 6 }}>
+                  <label style={{ display: 'block', fontSize: 12, fontWeight: 700, color: '#334155', marginBottom: 6 }}>
                     Número da Mesa / Identificador
                   </label>
                   <input
@@ -704,9 +709,9 @@ export function SaasOrdersView({
                       width: '100%',
                       padding: '10px 14px',
                       borderRadius: 10,
-                      background: 'rgba(255, 255, 255, 0.05)',
-                      border: '1px solid rgba(255, 255, 255, 0.12)',
-                      color: '#FFFFFF',
+                      background: '#F8FAFC',
+                      border: '1px solid #CBD5E1',
+                      color: '#0F172A',
                       outline: 'none',
                       fontSize: 14,
                     }}
@@ -716,16 +721,16 @@ export function SaasOrdersView({
 
               {/* Seleção de Produtos */}
               <div style={{ marginBottom: 16 }}>
-                <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: '#CBD5E1', marginBottom: 6 }}>
+                <label style={{ display: 'block', fontSize: 12, fontWeight: 700, color: '#334155', marginBottom: 6 }}>
                   Itens do Pedido *
                 </label>
                 <div
                   style={{
                     maxHeight: 180,
                     overflowY: 'auto',
-                    border: '1px solid rgba(255, 255, 255, 0.1)',
+                    border: '1px solid #CBD5E1',
                     borderRadius: 10,
-                    background: 'rgba(0, 0, 0, 0.2)',
+                    background: '#F8FAFC',
                     padding: 8,
                   }}
                 >
@@ -739,12 +744,12 @@ export function SaasOrdersView({
                           alignItems: 'center',
                           justifyContent: 'space-between',
                           padding: '8px 10px',
-                          borderBottom: '1px solid rgba(255, 255, 255, 0.04)',
+                          borderBottom: '1px solid #E2E8F0',
                         }}
                       >
                         <div>
-                          <div style={{ fontSize: 13, fontWeight: 600, color: '#FFFFFF' }}>{prod.name}</div>
-                          <div style={{ fontSize: 11, color: '#94A3B8' }}>{formatMoney(prod.priceCents, currency)}</div>
+                          <div style={{ fontSize: 13, fontWeight: 600, color: '#0F172A' }}>{prod.name}</div>
+                          <div style={{ fontSize: 11, color: '#64748B' }}>{formatMoney(prod.priceCents, currency)}</div>
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                           <button
@@ -754,15 +759,16 @@ export function SaasOrdersView({
                               width: 26,
                               height: 26,
                               borderRadius: 6,
-                              background: 'rgba(255, 255, 255, 0.1)',
+                              background: '#E2E8F0',
                               border: 'none',
-                              color: '#FFFFFF',
+                              color: '#334155',
                               cursor: 'pointer',
+                              fontWeight: 700,
                             }}
                           >
                             -
                           </button>
-                          <span style={{ fontSize: 13, fontWeight: 700, minWidth: 20, textAlign: 'center' }}>{qty}</span>
+                          <span style={{ fontSize: 13, fontWeight: 700, minWidth: 20, textAlign: 'center', color: '#0F172A' }}>{qty}</span>
                           <button
                             type="button"
                             onClick={() => handleQuantityChange(prod.id, 1)}
@@ -770,9 +776,9 @@ export function SaasOrdersView({
                               width: 26,
                               height: 26,
                               borderRadius: 6,
-                              background: 'var(--saas-accent, #E8D8BE)',
+                              background: 'var(--saas-brand-primary, #14263D)',
                               border: 'none',
-                              color: '#0F172A',
+                              color: '#FFFFFF',
                               fontWeight: 700,
                               cursor: 'pointer',
                             }}
@@ -787,7 +793,7 @@ export function SaasOrdersView({
               </div>
 
               <div style={{ marginBottom: 24 }}>
-                <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: '#CBD5E1', marginBottom: 6 }}>
+                <label style={{ display: 'block', fontSize: 12, fontWeight: 700, color: '#334155', marginBottom: 6 }}>
                   Observações de Preparo / Entrega
                 </label>
                 <textarea
@@ -799,9 +805,9 @@ export function SaasOrdersView({
                     width: '100%',
                     padding: '10px 14px',
                     borderRadius: 10,
-                    background: 'rgba(255, 255, 255, 0.05)',
-                    border: '1px solid rgba(255, 255, 255, 0.12)',
-                    color: '#FFFFFF',
+                    background: '#F8FAFC',
+                    border: '1px solid #CBD5E1',
+                    color: '#0F172A',
                     outline: 'none',
                     fontSize: 14,
                     resize: 'none',
@@ -817,9 +823,9 @@ export function SaasOrdersView({
                     flex: 1,
                     padding: 12,
                     borderRadius: 10,
-                    background: 'rgba(255, 255, 255, 0.05)',
-                    border: '1px solid rgba(255, 255, 255, 0.1)',
-                    color: '#CBD5E1',
+                    background: '#F1F5F9',
+                    border: '1px solid #CBD5E1',
+                    color: '#475569',
                     fontWeight: 600,
                     cursor: 'pointer',
                   }}
@@ -833,11 +839,12 @@ export function SaasOrdersView({
                     flex: 1,
                     padding: 12,
                     borderRadius: 10,
-                    background: 'var(--saas-accent, #E8D8BE)',
+                    background: 'var(--saas-brand-primary, #14263D)',
                     border: 'none',
-                    color: '#0F172A',
+                    color: '#FFFFFF',
                     fontWeight: 700,
                     cursor: 'pointer',
+                    boxShadow: '0 2px 8px rgba(20, 38, 61, 0.15)',
                   }}
                 >
                   {isPending ? 'Criando...' : 'Lançar Pedido'}

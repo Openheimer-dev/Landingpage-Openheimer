@@ -191,6 +191,30 @@ export function ProjectForm({
         <input name="preview" type="url" defaultValue={project?.preview_url || ''} placeholder="https://..." />
       </label>
 
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 14 }}>
+        <CustomSelect
+          name="website_status"
+          label="Status do Website do Cliente"
+          options={[
+            { value: 'building', label: 'Em produção (Aviso: Seu site está sendo produzido)' },
+            { value: 'testing', label: 'Em teste / Homologação (Aviso: Seu site está sendo produzido)' },
+            { value: 'published', label: 'Publicado (Card 3 liberado com link externo)' },
+            { value: 'suspended', label: 'Suspenso' },
+          ]}
+          defaultValue={project?.website_status || 'building'}
+        />
+
+        <label>
+          Website Oficial do Cliente (HTTPS)
+          <input
+            name="website_url"
+            type="url"
+            defaultValue={project?.website_url || ''}
+            placeholder="https://exemplo.com.br"
+          />
+        </label>
+      </div>
+
       <button className="button" style={{ marginTop: 8 }}>
         {project ? 'Salvar projeto' : 'Criar projeto e etapas'}
       </button>

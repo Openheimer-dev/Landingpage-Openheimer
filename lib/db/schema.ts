@@ -28,6 +28,8 @@ export const projects = pgTable('openpage_projects', {
   special_delivery_included: boolean().notNull().default(false),
   special_delivery_status: text().notNull().default('not_started'),
   special_delivery_notes: text().notNull().default(''),
+  website_url: text(),
+  website_status: text().notNull().default('building'),
 }, t => [index('openpage_project_client').on(t.client_id)]);
 
 export const steps = pgTable('openpage_steps', {

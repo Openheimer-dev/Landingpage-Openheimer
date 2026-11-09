@@ -117,6 +117,22 @@ export async function saveProject(data: FormData) {
     const start = field(data, 'start', 10);
     if (start && !/^\d{4}-\d{2}-\d{2}$/.test(start)) throw new Error('Data inválida.');
 
+    const rawWebsiteUrl = field(data, 'website_url', 2000);
+    let websiteUrl: string | null = null;
+    if (rawWebsiteUrl) {
+      try {
+        const parsed = new URL(rawWebsiteUrl);
+        if (parsed.protocol !== 'https:') throw new Error('A URL do website deve utilizar HTTPS.');
+        websiteUrl = parsed.toString();
+      } catch (err: any) {
+        throw new Error(err.message || 'URL do website inválida.');
+      }
+    }
+    const rawWebsiteStatus = data.get('website_status');
+    const websiteStatus = typeof rawWebsiteStatus === 'string' && ['building', 'testing', 'published', 'suspended'].includes(rawWebsiteStatus)
+      ? rawWebsiteStatus
+      : 'building';
+
     const values = {
       name,
       description: field(data, 'description'),
@@ -129,6 +145,8 @@ export async function saveProject(data: FormData) {
       special_delivery_included: specialDeliveryIncluded,
       special_delivery_status: specialDeliveryStatus,
       special_delivery_notes: specialDeliveryNotes,
+      website_url: websiteUrl,
+      website_status: websiteStatus,
       updated_at: new Date().toISOString(),
     };
 

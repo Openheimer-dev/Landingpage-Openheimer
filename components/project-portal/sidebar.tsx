@@ -82,10 +82,16 @@ export function Sidebar({ admin = false }: { admin?: boolean }) {
       </nav>
 
       <div className={s.sideFooter}>
-        <Link href="/" className={s.footerLink}>
-          <span>Ir para o site</span>
-          <ArrowUpRight size={14} aria-hidden="true" />
-        </Link>
+        <a
+          href="/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className={s.discreteSiteLink}
+          title="Abrir site institucional da OpenPage"
+        >
+          <span>Site da OpenPage</span>
+          <ArrowUpRight size={13} aria-hidden="true" />
+        </a>
         <LogoutButton />
       </div>
     </aside>

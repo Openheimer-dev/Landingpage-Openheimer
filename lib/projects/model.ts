@@ -12,6 +12,8 @@ export type Project = {
   special_delivery_included?: boolean;
   special_delivery_status?: string;
   special_delivery_notes?: string;
+  website_url?: string | null;
+  website_status?: string;
 };
 
 export type Client = {

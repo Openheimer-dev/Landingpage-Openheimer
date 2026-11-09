@@ -32,11 +32,17 @@ export function SaasShell({ data, userTenants = [] }: SaasShellProps) {
   const isSchedulingNiche = ['barbershop', 'dentist', 'clinic'].includes(tenant.businessType);
 
   const styleVariables = {
+    '--saas-canvas': '#F8FAFC',
+    '--saas-surface': '#FFFFFF',
+    '--saas-border': 'rgba(20, 38, 61, 0.08)',
+    '--saas-text-base': '#0F172A',
+    '--saas-text-muted': '#64748B',
+    '--saas-brand-primary': tenant.brandTheme?.primary || '#14263D',
+    '--saas-brand-secondary': tenant.brandTheme?.secondary || '#0B1522',
+    '--saas-brand-accent': tenant.brandTheme?.accent || '#D4A373',
     '--saas-primary': tenant.brandTheme?.primary || '#14263D',
     '--saas-secondary': tenant.brandTheme?.secondary || '#0B1522',
-    '--saas-accent': tenant.brandTheme?.accent || '#E8D8BE',
-    '--saas-surface': tenant.brandTheme?.surface || '#080E18',
-    '--saas-text': tenant.brandTheme?.text || '#F8FAFC',
+    '--saas-accent': tenant.brandTheme?.accent || '#D4A373',
   } as React.CSSProperties;
 
   function getNicheIcon(niche: BusinessNiche) {
@@ -65,7 +71,7 @@ export function SaasShell({ data, userTenants = [] }: SaasShellProps) {
         <div className={s.topbarLeft}>
           <Link href="/cliente" className={s.backHubBtn}>
             <ArrowLeft size={14} />
-            Voltar à central OpenPage
+            <span>Voltar à central OpenPage</span>
           </Link>
 
           <div className={s.brandIdentity}>
@@ -75,7 +81,7 @@ export function SaasShell({ data, userTenants = [] }: SaasShellProps) {
                 <img
                   src={tenant.logo_url}
                   alt={tenant.trade_name}
-                  style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                  style={{ width: '100%', height: '100%', objectFit: 'contain', padding: 2 }}
                 />
               ) : (
                 getNicheIcon(tenant.businessType)
@@ -108,17 +114,17 @@ export function SaasShell({ data, userTenants = [] }: SaasShellProps) {
               display: 'inline-flex',
               alignItems: 'center',
               gap: 6,
-              padding: '4px 10px',
+              padding: '6px 12px',
               borderRadius: 9999,
-              background: 'rgba(52, 211, 153, 0.15)',
-              border: '1px solid rgba(52, 211, 153, 0.3)',
-              color: '#34D399',
+              background: 'rgba(16, 185, 129, 0.12)',
+              border: '1px solid rgba(16, 185, 129, 0.25)',
+              color: '#059669',
               fontSize: 12,
-              fontWeight: 600,
+              fontWeight: 700,
             }}
           >
-            <CheckCircle2 size={13} />
-            SaaS Ativo
+            <CheckCircle2 size={14} />
+            <span>SaaS Operacional</span>
           </div>
         </div>
       </header>
@@ -126,7 +132,7 @@ export function SaasShell({ data, userTenants = [] }: SaasShellProps) {
       {/* Main Container */}
       <main className={s.saasContent}>
         {/* Real-time KPIs */}
-        <SaasKPIsView kpis={kpis} currency={tenant.currency || 'BRL'} niche={tenant.businessType} />
+        <SaasKPIsView kpis={kpis} currency={tenant.currency || 'BRL'} niche={tenant.businessType} locale={tenant.locale} />
 
         {/* Niche Specialized View */}
         {isSchedulingNiche ? (

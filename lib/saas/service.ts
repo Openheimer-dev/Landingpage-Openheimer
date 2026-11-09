@@ -268,7 +268,16 @@ export async function createSaaS({
 
   try {
     const result = await database.transaction(async tx => {
-      // 1. Inserir Tenant
+      // 1. Obter dados do cliente para herdar preferred_locale
+      const [clientRecord] = await tx
+        .select()
+        .from(clients)
+        .where(eq(clients.id, clientId))
+        .limit(1);
+
+      const inheritedLocale = clientRecord?.preferred_locale || 'pt-br';
+
+      // Inserir Tenant com o locale herdado do cliente
       const [newTenant] = await tx
         .insert(saasTenants)
         .values({
@@ -281,7 +290,7 @@ export async function createSaaS({
           logo_url: logoUrl || null,
           brand_theme: JSON.stringify(brandTheme),
           timezone,
-          locale: 'pt-BR',
+          locale: inheritedLocale,
           currency,
           phone: phone || null,
           email: email || null,
@@ -291,11 +300,6 @@ export async function createSaaS({
         .returning();
 
       // 2. Criar Membership de Dono para o cliente vinculado
-      const [clientRecord] = await tx
-        .select()
-        .from(clients)
-        .where(eq(clients.id, clientId))
-        .limit(1);
 
       if (clientRecord?.user_id) {
         await tx.insert(saasMemberships).values({

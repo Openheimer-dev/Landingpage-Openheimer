@@ -162,11 +162,11 @@ export function SaasSchedulingView({
       <div className={s.sectionHeader}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           {niche === 'barbershop' ? (
-            <Scissors size={22} color="#E8D8BE" />
+            <Scissors size={22} color="var(--saas-brand-primary, #14263D)" />
           ) : niche === 'dentist' ? (
-            <Stethoscope size={22} color="#8DA9C4" />
+            <Stethoscope size={22} color="var(--saas-brand-primary, #0284C7)" />
           ) : (
-            <Activity size={22} color="#7AC29A" />
+            <Activity size={22} color="var(--saas-brand-primary, #047857)" />
           )}
           <h2 className={s.sectionTitle}>{nicheTitle}</h2>
         </div>
@@ -174,13 +174,18 @@ export function SaasSchedulingView({
         <button
           className={s.btnSmall}
           style={{
-            background: 'var(--saas-accent, #E8D8BE)',
-            color: '#0F172A',
-            padding: '8px 16px',
+            background: 'var(--saas-brand-primary, #14263D)',
+            color: '#FFFFFF',
+            padding: '10px 18px',
+            borderRadius: 10,
             fontSize: 13,
+            fontWeight: 700,
             display: 'flex',
             alignItems: 'center',
             gap: 6,
+            border: 'none',
+            cursor: 'pointer',
+            boxShadow: '0 2px 8px rgba(20, 38, 61, 0.15)',
           }}
           onClick={() => setShowNewModal(true)}
         >
@@ -191,7 +196,7 @@ export function SaasSchedulingView({
 
       <div className={s.saasPanel}>
         {appointments.length === 0 ? (
-          <div style={{ padding: '32px 16px', textAlign: 'center', color: '#94A3B8' }}>
+          <div style={{ padding: '32px 16px', textAlign: 'center', color: '#64748B' }}>
             <Calendar size={36} style={{ margin: '0 auto 12px', opacity: 0.5 }} />
             <p>Nenhum agendamento registrado ainda. Clique em &ldquo;Novo Agendamento&rdquo; para começar.</p>
           </div>
@@ -213,17 +218,17 @@ export function SaasSchedulingView({
               <tbody>
                 {appointments.map(a => (
                   <tr key={a.id}>
-                    <td style={{ fontWeight: 600, color: '#FFFFFF' }}>{a.customerName}</td>
-                    <td>{a.customerPhone}</td>
+                    <td style={{ fontWeight: 600, color: '#0F172A' }}>{a.customerName}</td>
+                    <td style={{ color: '#64748B' }}>{a.customerPhone}</td>
                     <td>
-                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                        <Clock size={13} color="#94A3B8" />
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, color: '#334155' }}>
+                        <Clock size={13} color="#64748B" />
                         <span>{formatDate(a.scheduledAt)}</span>
                       </span>
                     </td>
-                    <td>{a.serviceName || 'Atendimento'}</td>
-                    <td>{a.professionalName || 'Qualquer disponível'}</td>
-                    <td style={{ fontWeight: 600 }}>{formatMoney(a.totalPriceCents, currency)}</td>
+                    <td style={{ color: '#0F172A' }}>{a.serviceName || 'Atendimento'}</td>
+                    <td style={{ color: '#334155' }}>{a.professionalName || 'Qualquer disponível'}</td>
+                    <td style={{ fontWeight: 700, color: '#0F172A' }}>{formatMoney(a.totalPriceCents, currency)}</td>
                     <td>
                       <span
                         className={`${s.badge} ${
@@ -275,11 +280,11 @@ export function SaasSchedulingView({
         )}
       </div>
 
-      {/* SEÇÃO 2: SERVIÇOS & PROFISSIONAIS LADO A LADO */}
+      {/* SEÇÃO 2: SERVIÇOS & PROFISSIONAIS LADO A LADO (Light Premium) */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 24, marginTop: 16 }}>
         {/* SERVIÇOS */}
         <div className={s.saasPanel}>
-          <h3 style={{ fontSize: 16, fontWeight: 700, marginBottom: 16, color: '#FFFFFF' }}>
+          <h3 style={{ fontSize: 16, fontWeight: 700, marginBottom: 16, color: '#0F172A' }}>
             Serviços & Procedimentos Ativos
           </h3>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -289,20 +294,20 @@ export function SaasSchedulingView({
                 style={{
                   padding: '12px 14px',
                   borderRadius: 10,
-                  background: 'rgba(255, 255, 255, 0.03)',
-                  border: '1px solid rgba(255, 255, 255, 0.06)',
+                  background: '#F8FAFC',
+                  border: '1px solid #E2E8F0',
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'center',
                 }}
               >
                 <div>
-                  <div style={{ fontWeight: 600, color: '#FFFFFF', fontSize: 14 }}>{srv.name}</div>
-                  <div style={{ fontSize: 12, color: '#94A3B8' }}>
+                  <div style={{ fontWeight: 600, color: '#0F172A', fontSize: 14 }}>{srv.name}</div>
+                  <div style={{ fontSize: 12, color: '#64748B' }}>
                     {srv.durationMinutes} min • {srv.category}
                   </div>
                 </div>
-                <div style={{ fontWeight: 700, color: 'var(--saas-accent, #E8D8BE)', fontSize: 14 }}>
+                <div style={{ fontWeight: 700, color: 'var(--saas-brand-primary, #14263D)', fontSize: 14 }}>
                   {formatMoney(srv.priceCents, currency)}
                 </div>
               </div>
@@ -312,7 +317,7 @@ export function SaasSchedulingView({
 
         {/* EQUIPE */}
         <div className={s.saasPanel}>
-          <h3 style={{ fontSize: 16, fontWeight: 700, marginBottom: 16, color: '#FFFFFF' }}>
+          <h3 style={{ fontSize: 16, fontWeight: 700, marginBottom: 16, color: '#0F172A' }}>
             {staffTitle}
           </h3>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -322,8 +327,8 @@ export function SaasSchedulingView({
                 style={{
                   padding: '12px 14px',
                   borderRadius: 10,
-                  background: 'rgba(255, 255, 255, 0.03)',
-                  border: '1px solid rgba(255, 255, 255, 0.06)',
+                  background: '#F8FAFC',
+                  border: '1px solid #E2E8F0',
                   display: 'flex',
                   alignItems: 'center',
                   gap: 12,
@@ -334,18 +339,19 @@ export function SaasSchedulingView({
                     width: 38,
                     height: 38,
                     borderRadius: 10,
-                    background: 'rgba(232, 216, 190, 0.1)',
+                    background: '#F1F5F9',
+                    border: '1px solid #E2E8F0',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    color: '#E8D8BE',
+                    color: 'var(--saas-brand-primary, #14263D)',
                   }}
                 >
                   <User size={18} />
                 </div>
                 <div>
-                  <div style={{ fontWeight: 600, color: '#FFFFFF', fontSize: 14 }}>{prof.name}</div>
-                  <div style={{ fontSize: 12, color: '#94A3B8' }}>{prof.roleTitle}</div>
+                  <div style={{ fontWeight: 600, color: '#0F172A', fontSize: 14 }}>{prof.name}</div>
+                  <div style={{ fontSize: 12, color: '#64748B' }}>{prof.roleTitle}</div>
                 </div>
               </div>
             ))}
@@ -353,14 +359,14 @@ export function SaasSchedulingView({
         </div>
       </div>
 
-      {/* MODAL DE NOVO AGENDAMENTO */}
+      {/* MODAL DE NOVO AGENDAMENTO (Light Premium) */}
       {showNewModal && (
         <div
           style={{
             position: 'fixed',
             inset: 0,
-            background: 'rgba(0,0,0,0.7)',
-            backdropFilter: 'blur(8px)',
+            background: 'rgba(15, 23, 42, 0.6)',
+            backdropFilter: 'blur(4px)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -371,23 +377,38 @@ export function SaasSchedulingView({
         >
           <div
             style={{
-              background: '#0F1D2E',
-              border: '1px solid rgba(232, 216, 190, 0.25)',
+              background: '#FFFFFF',
+              border: '1px solid #CBD5E1',
               borderRadius: 20,
               padding: 28,
               maxWidth: 480,
               width: '100%',
-              boxShadow: '0 25px 50px -12px rgba(0,0,0,0.8)',
+              boxShadow: '0 25px 50px -12px rgba(15, 23, 42, 0.25)',
             }}
             onClick={e => e.stopPropagation()}
           >
-            <h3 style={{ fontSize: 18, fontWeight: 700, color: '#FFFFFF', marginBottom: 16 }}>
-              Novo Agendamento
-            </h3>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
+              <h3 style={{ fontSize: 18, fontWeight: 700, color: '#0F172A', margin: 0 }}>
+                Novo Agendamento
+              </h3>
+              <button
+                type="button"
+                onClick={() => setShowNewModal(false)}
+                style={{
+                  background: 'transparent',
+                  border: 'none',
+                  color: '#64748B',
+                  cursor: 'pointer',
+                  padding: 4,
+                }}
+              >
+                <X size={20} />
+              </button>
+            </div>
 
             <form onSubmit={handleCreate} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
               <div>
-                <label style={{ display: 'block', fontSize: 12, color: '#94A3B8', marginBottom: 4 }}>
+                <label style={{ display: 'block', fontSize: 12, fontWeight: 700, color: '#334155', marginBottom: 4 }}>
                   Nome do Cliente
                 </label>
                 <input
@@ -399,16 +420,16 @@ export function SaasSchedulingView({
                     width: '100%',
                     padding: '9px 12px',
                     borderRadius: 8,
-                    background: 'rgba(255,255,255,0.06)',
-                    border: '1px solid rgba(255,255,255,0.15)',
-                    color: '#fff',
+                    background: '#F8FAFC',
+                    border: '1px solid #CBD5E1',
+                    color: '#0F172A',
                     outline: 'none',
                   }}
                 />
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: 12, color: '#94A3B8', marginBottom: 4 }}>
+                <label style={{ display: 'block', fontSize: 12, fontWeight: 700, color: '#334155', marginBottom: 4 }}>
                   WhatsApp / Telefone
                 </label>
                 <input
@@ -421,9 +442,9 @@ export function SaasSchedulingView({
                     width: '100%',
                     padding: '9px 12px',
                     borderRadius: 8,
-                    background: 'rgba(255,255,255,0.06)',
-                    border: '1px solid rgba(255,255,255,0.15)',
-                    color: '#fff',
+                    background: '#F8FAFC',
+                    border: '1px solid #CBD5E1',
+                    color: '#0F172A',
                     outline: 'none',
                   }}
                 />
@@ -431,7 +452,7 @@ export function SaasSchedulingView({
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: 12, color: '#94A3B8', marginBottom: 4 }}>
+                  <label style={{ display: 'block', fontSize: 12, fontWeight: 700, color: '#334155', marginBottom: 4 }}>
                     Serviço
                   </label>
                   <select
@@ -441,9 +462,9 @@ export function SaasSchedulingView({
                       width: '100%',
                       padding: '9px 12px',
                       borderRadius: 8,
-                      background: '#14263D',
-                      border: '1px solid rgba(255,255,255,0.15)',
-                      color: '#fff',
+                      background: '#F8FAFC',
+                      border: '1px solid #CBD5E1',
+                      color: '#0F172A',
                       outline: 'none',
                     }}
                   >
@@ -456,7 +477,7 @@ export function SaasSchedulingView({
                 </div>
 
                 <div>
-                  <label style={{ display: 'block', fontSize: 12, color: '#94A3B8', marginBottom: 4 }}>
+                  <label style={{ display: 'block', fontSize: 12, fontWeight: 700, color: '#334155', marginBottom: 4 }}>
                     Profissional
                   </label>
                   <select
@@ -466,9 +487,9 @@ export function SaasSchedulingView({
                       width: '100%',
                       padding: '9px 12px',
                       borderRadius: 8,
-                      background: '#14263D',
-                      border: '1px solid rgba(255,255,255,0.15)',
-                      color: '#fff',
+                      background: '#F8FAFC',
+                      border: '1px solid #CBD5E1',
+                      color: '#0F172A',
                       outline: 'none',
                     }}
                   >
@@ -482,7 +503,7 @@ export function SaasSchedulingView({
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: 12, color: '#94A3B8', marginBottom: 4 }}>
+                <label style={{ display: 'block', fontSize: 12, fontWeight: 700, color: '#334155', marginBottom: 4 }}>
                   Data e Horário
                 </label>
                 <input
@@ -494,9 +515,9 @@ export function SaasSchedulingView({
                     width: '100%',
                     padding: '9px 12px',
                     borderRadius: 8,
-                    background: 'rgba(255,255,255,0.06)',
-                    border: '1px solid rgba(255,255,255,0.15)',
-                    color: '#fff',
+                    background: '#F8FAFC',
+                    border: '1px solid #CBD5E1',
+                    color: '#0F172A',
                     outline: 'none',
                   }}
                 />
@@ -509,10 +530,11 @@ export function SaasSchedulingView({
                   style={{
                     padding: '8px 16px',
                     borderRadius: 8,
-                    background: 'transparent',
-                    border: '1px solid rgba(255,255,255,0.2)',
-                    color: '#94A3B8',
+                    background: '#F1F5F9',
+                    border: '1px solid #CBD5E1',
+                    color: '#475569',
                     cursor: 'pointer',
+                    fontWeight: 600,
                   }}
                 >
                   Cancelar
@@ -523,11 +545,12 @@ export function SaasSchedulingView({
                   style={{
                     padding: '8px 20px',
                     borderRadius: 8,
-                    background: '#E8D8BE',
+                    background: 'var(--saas-brand-primary, #14263D)',
                     border: 'none',
-                    color: '#0F172A',
+                    color: '#FFFFFF',
                     fontWeight: 700,
                     cursor: 'pointer',
+                    boxShadow: '0 2px 8px rgba(20, 38, 61, 0.15)',
                   }}
                 >
                   {isPending ? 'Salvando...' : 'Confirmar Agendamento'}
