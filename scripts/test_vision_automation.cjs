@@ -3,7 +3,7 @@ const { chromium } = require("playwright"),
   assert = require("node:assert/strict");
 (async () => {
   const browser = await chromium.launch({
-    executablePath: "/usr/bin/chromium",
+    executablePath: process.env.CHROMIUM_PATH || (process.platform === 'win32' ? undefined : "/usr/bin/chromium"),
     args: ["--no-sandbox"],
   });
   const page = await browser.newPage();
