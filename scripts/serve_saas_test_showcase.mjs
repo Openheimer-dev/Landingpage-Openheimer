@@ -1,595 +1,1181 @@
 import http from 'node:http';
 import fs from 'node:fs';
+import url from 'node:url';
 
 const PORT = 3011;
 
-// CSS styles
-const saasCss = fs.existsSync('components/saas/saas.module.css')
-  ? fs.readFileSync('components/saas/saas.module.css', 'utf-8')
-  : '';
-const hubCss = fs.existsSync('components/project-portal/choice-hub.module.css')
-  ? fs.readFileSync('components/project-portal/choice-hub.module.css', 'utf-8')
-  : '';
-const workspaceCss = fs.existsSync('components/project-portal/workspace.module.css')
-  ? fs.readFileSync('components/project-portal/workspace.module.css', 'utf-8')
+// Read CSS styles
+const visionCss = fs.existsSync('components/saas/vision-saas.module.css')
+  ? fs.readFileSync('components/saas/vision-saas.module.css', 'utf-8')
   : '';
 
-const htmlContent = `<!DOCTYPE html>
+const NICHES = {
+  coffee_shop: {
+    id: 'coffee_shop',
+    tradeName: 'Café Aram Especial',
+    badge: 'Cafeteria Especial',
+    primary: '#6F4E37',
+    secondary: '#C7A17A',
+    accent: '#E8D8BE',
+    isOrderType: true,
+    currency: 'BRL',
+    kpis: {
+      revenue: 'R$ 18.420,00',
+      revenueTrend: '+14.2%',
+      activity: '38',
+      activityLabel: 'Pedidos Hoje',
+      activitySub: 'R$ 1.140,00 hoje',
+      rate: '94%',
+      rateLabel: 'Taxa de Conclusão',
+      rateSub: '2 pendentes na cozinha',
+      ticket: 'R$ 32,50',
+      ticketLabel: 'Ticket Médio',
+      ticketSub: 'Por comanda',
+    },
+    catalog: [
+      { id: '1', name: 'Cappuccino Italiano', category: 'Bebidas Quentes', price: 'R$ 18,00', status: 'Disponível' },
+      { id: '2', name: 'Cold Brew Canela', category: 'Bebidas Geladas', price: 'R$ 18,00', status: 'Disponível' },
+      { id: '3', name: 'Croissant Francês Amêndoas', category: 'Confeitaria', price: 'R$ 22,00', status: 'Disponível' },
+      { id: '4', name: 'Espresso Duplo Fazenda', category: 'Bebidas Quentes', price: 'R$ 12,00', status: 'Disponível' },
+      { id: '5', name: 'Torta Brownie Belga', category: 'Sobremesas', price: 'R$ 24,00', status: 'Disponível' }
+    ],
+    timeline: [
+      { title: 'Pedido #048 concluído • R$ 44,00', time: '14:28 • Mesa 03', color: '#10B981' },
+      { title: 'Novo pedido recebido • 2x Cappuccino', time: '14:15 • Balcão', color: '#0075FF' },
+      { title: 'Café Bourbon Amarelo reabastecido', time: '13:50 • Estoque', color: '#C7A17A' },
+      { title: 'Fechamento parcial do turno matutino', time: '12:30 • Caixa', color: '#A0AEC0' }
+    ]
+  },
+  barbershop: {
+    id: 'barbershop',
+    tradeName: 'Barbearia Estilo Nobre',
+    badge: 'Barbearia Premium',
+    primary: '#14263D',
+    secondary: '#2A4365',
+    accent: '#D4AF37',
+    isOrderType: false,
+    currency: 'BRL',
+    kpis: {
+      revenue: 'R$ 24.890,00',
+      revenueTrend: '+18.5%',
+      activity: '29',
+      activityLabel: 'Atendimentos Hoje',
+      activitySub: '29 agendamentos',
+      rate: '96%',
+      rateLabel: 'Taxa de Conclusão',
+      rateSub: '1 em cadeira',
+      ticket: 'R$ 85,00',
+      ticketLabel: 'Ticket Médio',
+      ticketSub: 'Por cliente',
+    },
+    catalog: [
+      { id: '1', name: 'Corte Degradê Navalhado', category: 'Cabelo', price: 'R$ 65,00', status: 'Ativo' },
+      { id: '2', name: 'Barboterapia Toalha Quente', category: 'Barba', price: 'R$ 55,00', status: 'Ativo' },
+      { id: '3', name: 'Combo Cabelo + Barba Nobre', category: 'Combos', price: 'R$ 110,00', status: 'Ativo' },
+      { id: '4', name: 'Pomada Modeladora Efeito Matte', category: 'Produtos', price: 'R$ 48,00', status: 'Ativo' },
+      { id: '5', name: 'Design de Sobrancelha Masculina', category: 'Estética', price: 'R$ 35,00', status: 'Ativo' }
+    ],
+    timeline: [
+      { title: 'Atendimento concluído: Lucas Oliveira', time: '14:30 • Mestre André', color: '#10B981' },
+      { title: 'Agendamento confirmado: Gabriel Mendes', time: '14:10 • App Cliente', color: '#0075FF' },
+      { title: 'Avaliação 5 estrelas recebida', time: '13:45 • Google Review', color: '#D4AF37' },
+      { title: 'Lâminas japonesas esterilizadas', time: '12:00 • Operacional', color: '#A0AEC0' }
+    ]
+  },
+  restaurant: {
+    id: 'restaurant',
+    tradeName: 'Bistrô La Bella Tavola',
+    badge: 'Restaurante & Gastronomia',
+    primary: '#C0392B',
+    secondary: '#E67E22',
+    accent: '#F39C12',
+    isOrderType: true,
+    currency: 'BRL',
+    kpis: {
+      revenue: 'R$ 42.150,00',
+      revenueTrend: '+12.8%',
+      activity: '64',
+      activityLabel: 'Pedidos Hoje',
+      activitySub: '48 salão • 16 delivery',
+      rate: '92%',
+      rateLabel: 'Taxa de Conclusão',
+      rateSub: '3 na cozinha',
+      ticket: 'R$ 98,00',
+      ticketLabel: 'Ticket Médio',
+      ticketSub: 'Por mesa/pedido',
+    },
+    catalog: [
+      { id: '1', name: 'Risotto de Cogumelos Selvagens', category: 'Pratos Principais', price: 'R$ 78,00', status: 'Disponível' },
+      { id: '2', name: 'Filet Mignon ao Poivre Vert', category: 'Pratos Principais', price: 'R$ 96,00', status: 'Disponível' },
+      { id: '3', name: 'Ravioli Artesanal de Burrata', category: 'Massas', price: 'R$ 72,00', status: 'Disponível' },
+      { id: '4', name: 'Tiramisù Clássico Italiano', category: 'Sobremesas', price: 'R$ 34,00', status: 'Disponível' },
+      { id: '5', name: 'Vinho Chianti Classico DOCG', category: 'Vinhos', price: 'R$ 160,00', status: 'Disponível' }
+    ],
+    timeline: [
+      { title: 'Mesa 12 finalizada • R$ 380,00', time: '14:40 • Salão', color: '#10B981' },
+      { title: 'Comanda #104 em preparo', time: '14:25 • Cozinha', color: '#E67E22' },
+      { title: 'Reserva VIP confirmada (6 pessoas)', time: '13:30 • Concierge', color: '#0075FF' },
+      { title: 'Recebimento de trufas frescas', time: '11:15 • Fornecedor', color: '#A0AEC0' }
+    ]
+  },
+  dentist: {
+    id: 'dentist',
+    tradeName: 'OdontoClean Estética & Implantes',
+    badge: 'Consultório Odontológico',
+    primary: '#008080',
+    secondary: '#00A896',
+    accent: '#0284C7',
+    isOrderType: false,
+    currency: 'BRL',
+    kpis: {
+      revenue: 'R$ 68.300,00',
+      revenueTrend: '+22.4%',
+      activity: '14',
+      activityLabel: 'Consultas Hoje',
+      activitySub: '14 pacientes agendados',
+      rate: '98%',
+      rateLabel: 'Taxa de Conclusão',
+      rateSub: '0 atrasos',
+      ticket: 'R$ 420,00',
+      ticketLabel: 'Ticket Médio',
+      ticketSub: 'Por procedimento',
+    },
+    catalog: [
+      { id: '1', name: 'Profilaxia Completa & Flúor', category: 'Prevenção', price: 'R$ 220,00', status: 'Ativo' },
+      { id: '2', name: 'Clareamento a Laser em Consultório', category: 'Estética', price: 'R$ 850,00', status: 'Ativo' },
+      { id: '3', name: 'Restauração Estética Resina', category: 'Dentística', price: 'R$ 340,00', status: 'Ativo' },
+      { id: '4', name: 'Alinhador Invisível Ortodôntico', category: 'Ortodontia', price: 'R$ 4.500,00', status: 'Ativo' },
+      { id: '5', name: 'Implante Unitário Titânio Neodent', category: 'Implantodontia', price: 'R$ 2.800,00', status: 'Ativo' }
+    ],
+    timeline: [
+      { title: 'Procedimento concluído: Patrícia Lima', time: '14:15 • Dra. Camila', color: '#10B981' },
+      { title: 'Molde 3D aprovado pelo laboratório', time: '13:50 • Ortodontia', color: '#00A896' },
+      { title: 'Consulta inicial: Marcos Duarte', time: '13:00 • Dr. Rafael', color: '#0075FF' },
+      { title: 'Autoclave ciclo concluído com sucesso', time: '11:45 • Biossegurança', color: '#A0AEC0' }
+    ]
+  },
+  clinic: {
+    id: 'clinic',
+    tradeName: 'Clínica Integrada Santa Clara',
+    badge: 'Clínica Médica & Especialidades',
+    primary: '#047857',
+    secondary: '#059669',
+    accent: '#10B981',
+    isOrderType: false,
+    currency: 'BRL',
+    kpis: {
+      revenue: 'R$ 92.400,00',
+      revenueTrend: '+16.1%',
+      activity: '32',
+      activityLabel: 'Atendimentos Hoje',
+      activitySub: '32 consultas marcadas',
+      rate: '97%',
+      rateLabel: 'Taxa de Conclusão',
+      rateSub: '1 em triagem',
+      ticket: 'R$ 350,00',
+      ticketLabel: 'Ticket Médio',
+      ticketSub: 'Por atendimento',
+    },
+    catalog: [
+      { id: '1', name: 'Consulta Médica Especializada', category: 'Consultas', price: 'R$ 380,00', status: 'Ativo' },
+      { id: '2', name: 'Exame Check-up Preventivo', category: 'Diagnóstico', price: 'R$ 750,00', status: 'Ativo' },
+      { id: '3', name: 'Eletrocardiograma Digital (ECG)', category: 'Cardiologia', price: 'R$ 180,00', status: 'Ativo' },
+      { id: '4', name: 'Ultrassonografia Geral', category: 'Imagem', price: 'R$ 420,00', status: 'Ativo' },
+      { id: '5', name: 'Sessão Fisioterapia Integrativa', category: 'Reabilitação', price: 'R$ 160,00', status: 'Ativo' }
+    ],
+    timeline: [
+      { title: 'Triagem realizada: Helena Martins', time: '14:35 • Enfermagem', color: '#10B981' },
+      { title: 'Laudo de ECG liberado no sistema', time: '14:10 • Cardiologia', color: '#059669' },
+      { title: 'Novo agendamento: Check-up Executivo', time: '13:40 • Recepção', color: '#0075FF' },
+      { title: 'Calibração do equipamento de ultrassom', time: '11:30 • Manutenção', color: '#A0AEC0' }
+    ]
+  },
+  clothing_store: {
+    id: 'clothing_store',
+    tradeName: 'Boutique Elegance & Co.',
+    badge: 'Boutique & Loja de Roupas',
+    primary: '#4C1D95',
+    secondary: '#7C3AED',
+    accent: '#DB2777',
+    isOrderType: true,
+    currency: 'BRL',
+    kpis: {
+      revenue: 'R$ 36.780,00',
+      revenueTrend: '+24.0%',
+      activity: '22',
+      activityLabel: 'Vendas Hoje',
+      activitySub: '22 pedidos faturados',
+      rate: '95%',
+      rateLabel: 'Taxa de Conclusão',
+      rateSub: '2 em embalagem',
+      ticket: 'R$ 185,00',
+      ticketLabel: 'Ticket Médio',
+      ticketSub: 'Por sacola/cliente',
+    },
+    catalog: [
+      { id: '1', name: 'Blazer Alfaiataria Italiano', category: 'Alfaiataria', price: 'R$ 389,00', status: 'Disponível' },
+      { id: '2', name: 'Vestido Seda Midi Sunset', category: 'Vestidos', price: 'R$ 299,00', status: 'Disponível' },
+      { id: '3', name: 'Camisa Linho Puro Riviera', category: 'Camisas', price: 'R$ 249,00', status: 'Disponível' },
+      { id: '4', name: 'Calça Pantalona Crepe Seda', category: 'Calças', price: 'R$ 219,00', status: 'Disponível' },
+      { id: '5', name: 'Cinto Couro Legítimo Fivela Ouro', category: 'Acessórios', price: 'R$ 145,00', status: 'Disponível' }
+    ],
+    timeline: [
+      { title: 'Pedido #082 despachado • Sedex', time: '14:30 • Logística', color: '#10B981' },
+      { title: 'Venda presencial na boutique • R$ 688,00', time: '14:05 • Caixa', color: '#7C3AED' },
+      { title: 'Peças da Coleção Outono adicionadas', time: '13:15 • Catálogo', color: '#0075FF' },
+      { title: 'Controle de etiquetas antifurto OK', time: '10:00 • Loja', color: '#A0AEC0' }
+    ]
+  }
+};
+
+function renderHtml(nicheKey = 'coffee_shop', activeTab = 'dashboard', locale = 'pt-br') {
+  const n = NICHES[nicheKey] || NICHES.coffee_shop;
+  
+  return `<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>OpenPage SaaS Factory Showcase & Visual QA</title>
+  <title>Vision UI — OpenPage SaaS Factory (${n.tradeName})</title>
   <style>
     /* Reset & Base */
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     body {
+      background: #0F1535;
+      color: #FFFFFF;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: #F8FAFC;
-      color: #0F172A;
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Tabs Bar */
-    .showcase-nav {
+    /* Injected Vision UI CSS System */
+    ${visionCss}
+
+    /* Tenant Dynamic CSS Variables */
+    :root {
+      --vision-bg: #0F1535;
+      --vision-surface: #10153B;
+      --vision-surface-glow: rgba(16, 21, 59, 0.8);
+      --vision-border: rgba(226, 232, 240, 0.12);
+      --vision-border-light: rgba(255, 255, 255, 0.2);
+      --vision-text: #FFFFFF;
+      --vision-muted: #A0AEC0;
+      --vision-brand-primary: ${n.primary};
+      --vision-brand-secondary: ${n.secondary};
+      --vision-brand-accent: ${n.accent};
+      --vision-brand-gradient: linear-gradient(81.62deg, ${n.primary} 2.25%, ${n.secondary} 79.87%);
+      --vision-brand-glow: rgba(0, 117, 255, 0.35);
+      --vision-radius-lg: 20px;
+      --vision-radius-md: 14px;
+      --vision-radius-sm: 8px;
+    }
+
+    /* Fixed Topbar Bar for QA controls */
+    .qa-bar {
       position: sticky;
       top: 0;
       z-index: 1000;
-      background: #FFFFFF;
-      border-bottom: 1px solid #E2E8F0;
-      padding: 12px 24px;
+      background: rgba(6, 11, 40, 0.95);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 8px 16px;
       display: flex;
       align-items: center;
       gap: 12px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+      font-size: 12px;
+      backdrop-filter: blur(20px);
     }
-    .showcase-brand {
-      font-size: 14px;
+    .qa-title {
       font-weight: 700;
-      color: #14263D;
+      color: #0075FF;
       display: flex;
       align-items: center;
-      gap: 8px;
-      margin-right: 16px;
+      gap: 6px;
     }
-    .showcase-brand-badge {
-      font-size: 10px;
-      background: #ECFDF5;
-      color: #059669;
-      padding: 2px 6px;
-      border-radius: 4px;
-      font-weight: 700;
-      letter-spacing: 0.05em;
+    .qa-select {
+      background: #0F1535;
+      color: #FFF;
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 12px;
     }
-    .nav-tab {
-      padding: 8px 14px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 600;
-      color: #475569;
-      background: transparent;
-      border: 1px solid transparent;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .nav-tab:hover {
-      background: #F1F5F9;
-      color: #0F172A;
-    }
-    .nav-tab.active {
-      background: #14263D;
+
+    .sidebarCloseBtn {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
       color: #FFFFFF;
-    }
-
-    /* Views container */
-    .view-container {
-      display: none;
-      padding: 32px 24px;
-      max-width: 1240px;
-      margin: 0 auto;
-    }
-    .view-container.active {
-      display: block;
-    }
-
-    /* Styles injected from component modules */
-    ${saasCss}
-    ${hubCss}
-    ${workspaceCss}
-
-    /* Light Premium Tokens */
-    :root {
-      --saas-canvas: #F8FAFC;
-      --saas-surface: #FFFFFF;
-      --saas-border: rgba(20, 38, 61, 0.08);
-      --saas-text-base: #0F172A;
-      --saas-text-muted: #64748B;
-      --saas-brand-primary: #14263D;
-      --saas-brand-secondary: #2A4365;
-      --saas-brand-accent: #E8D8BE;
+      border-radius: 8px;
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 10;
     }
   </style>
 </head>
 <body>
 
-  <!-- Navigation Bar -->
-  <header class="showcase-nav">
-    <div class="showcase-brand">
-      <span>OpenPage SaaS Factory</span>
-      <span class="showcase-brand-badge">LIGHT PREMIUM</span>
+  <!-- QA Fast Switcher Bar -->
+  <div class="qa-bar">
+    <div class="qa-title">
+      <span>● Vision UI QA Matrix</span>
     </div>
-    <button class="nav-tab active" onclick="switchTab('tab-wizard')">1. Wizard & BrandColorPicker</button>
-    <button class="nav-tab" onclick="switchTab('tab-hub')">2. Central do Cliente (3 Cards)</button>
-    <button class="nav-tab" onclick="switchTab('tab-cafeteria')">3. SaaS Cafeteria</button>
-    <button class="nav-tab" onclick="switchTab('tab-barbershop')">4. SaaS Barbearia</button>
-    <button class="nav-tab" onclick="switchTab('tab-sidebar')">5. Sidebar & Contraste</button>
-  </header>
+    <label style="color: #A0AEC0;">Nicho:</label>
+    <select class="qa-select" id="qa-niche-select" onchange="switchNiche(this.value)">
+      <option value="coffee_shop" ${nicheKey === 'coffee_shop' ? 'selected' : ''}>1. Cafeteria (${NICHES.coffee_shop.tradeName})</option>
+      <option value="barbershop" ${nicheKey === 'barbershop' ? 'selected' : ''}>2. Barbearia (${NICHES.barbershop.tradeName})</option>
+      <option value="restaurant" ${nicheKey === 'restaurant' ? 'selected' : ''}>3. Restaurante (${NICHES.restaurant.tradeName})</option>
+      <option value="dentist" ${nicheKey === 'dentist' ? 'selected' : ''}>4. Dentista (${NICHES.dentist.tradeName})</option>
+      <option value="clinic" ${nicheKey === 'clinic' ? 'selected' : ''}>5. Clínica (${NICHES.clinic.tradeName})</option>
+      <option value="clothing_store" ${nicheKey === 'clothing_store' ? 'selected' : ''}>6. Loja de Roupas (${NICHES.clothing_store.tradeName})</option>
+    </select>
 
-  <!-- ===================================================================== -->
-  <!-- TAB 1: WIZARD & BRAND COLOR PICKER & BRAND LOGO UPLOAD -->
-  <!-- ===================================================================== -->
-  <section id="tab-wizard" class="view-container active">
-    <div style="background: #FFFFFF; border-radius: 20px; border: 1px solid #E2E8F0; padding: 32px; box-shadow: 0 4px 20px rgba(20, 38, 61, 0.04);">
-      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid #F1F5F9;">
-        <div>
-          <h2 style="font-size: 20px; font-weight: 700; color: #0F172A;">Assistente SaaS Factory: Identidade da Marca</h2>
-          <p style="font-size: 13px; color: #64748B; margin-top: 2px;">
-            Componentes BrandColorPicker com cálculo WCAG AA e BrandLogoUpload com preview duplo claro/escuro.
-          </p>
+    <label style="color: #A0AEC0; margin-left: 12px;">Aba:</label>
+    <select class="qa-select" id="qa-tab-select" onchange="switchTab(this.value)">
+      <option value="dashboard" ${activeTab === 'dashboard' ? 'selected' : ''}>Dashboard (580:3777)</option>
+      <option value="operations" ${activeTab === 'operations' ? 'selected' : ''}>Operações (${n.isOrderType ? 'Kanban Pedidos' : 'Agenda Consultas'})</option>
+      <option value="catalog" ${activeTab === 'catalog' ? 'selected' : ''}>Catálogo (Tables 580:3399)</option>
+      <option value="billing" ${activeTab === 'billing' ? 'selected' : ''}>Faturamento (Billing 580:3007)</option>
+    </select>
+  </div>
+
+  <div class="visionRoot" id="vision-root">
+    
+    <!-- Mobile Backdrop -->
+    <div class="mobileBackdrop" id="mobile-backdrop" onclick="toggleMobileSidebar()"></div>
+
+    <!-- SIDEBAR (Node 580:3777 Figma) -->
+    <aside class="visionSidebar" id="vision-sidebar">
+      <!-- Close button on mobile -->
+      <button class="sidebarCloseBtn" type="button" onclick="toggleMobileSidebar()" aria-label="Fechar menu">✕</button>
+
+      <!-- Sidebar Header -->
+      <div class="sidebarHeader">
+        <div class="sidebarLogoWrapper" style="background: ${n.primary};">
+          <span style="font-weight: 800; font-size: 18px; color: #FFF;">${n.tradeName.charAt(0)}</span>
         </div>
-        <span style="background: #ECFDF5; color: #047857; padding: 4px 10px; border-radius: 9999px; font-size: 11px; font-weight: 700;">
-          Etapa 3 de 4
-        </span>
-      </div>
-
-      <!-- Dropzone de Logomarca -->
-      <div style="margin-bottom: 28px;">
-        <label style="display: block; font-size: 13px; font-weight: 700; color: #0F172A; margin-bottom: 8px;">
-          Logomarca Oficial da Empresa
-        </label>
-        
-        <div id="dropzone-box" style="border: 2px dashed #CBD5E1; background: #F8FAFC; border-radius: 14px; padding: 28px; text-align: center; cursor: pointer;">
-          <div style="width: 48px; height: 48px; border-radius: 12px; background: #FFFFFF; border: 1px solid #E2E8F0; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 10px; color: #14263D;">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-          </div>
-          <div style="font-size: 14px; font-weight: 700; color: #0F172A;">Arraste a logomarca aqui ou clique para selecionar</div>
-          <div style="font-size: 12px; color: #64748B; margin-top: 4px;">PNG, JPG, WebP ou SVG sanitizado (máx. 2 MB) • Proporção preservada</div>
-          <button type="button" onclick="simulateUpload()" style="margin-top: 14px; padding: 8px 18px; border-radius: 8px; background: #14263D; color: #FFFFFF; font-size: 13px; font-weight: 600; border: none; cursor: pointer;">
-            Enviar logomarca
-          </button>
-        </div>
-
-        <!-- Dual Preview Container (exibido após upload) -->
-        <div id="logo-preview-box" style="display: none; padding: 16px; border-radius: 14px; background: #F8FAFC; border: 1px solid #E2E8F0; margin-top: 12px;">
-          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
-            <span style="font-size: 12px; font-weight: 700; color: #0F172A;">Logomarca Oficial Cadastrada</span>
-            <div style="display: flex; gap: 8px;">
-              <button type="button" onclick="simulateUpload()" style="padding: 4px 10px; border-radius: 6px; background: #FFFFFF; border: 1px solid #CBD5E1; font-size: 11px; font-weight: 600; cursor: pointer;">Trocar imagem</button>
-              <button type="button" onclick="removeLogo()" style="padding: 4px 10px; border-radius: 6px; background: #FEF2F2; border: 1px solid #FECACA; color: #DC2626; font-size: 11px; font-weight: 600; cursor: pointer;">Remover</button>
-            </div>
-          </div>
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
-            <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 10px; padding: 16px; text-align: center;">
-              <span style="font-size: 10px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em;">Fundo Claro</span>
-              <div style="height: 52px; display: flex; align-items: center; justify-content: center; margin-top: 6px;">
-                <svg width="120" height="40" viewBox="0 0 120 40"><text x="10" y="26" font-family="sans-serif" font-size="16" font-weight="bold" fill="#14263D">CAFÉ NOBRE</text></svg>
-              </div>
-            </div>
-            <div style="background: #14263D; border: 1px solid #2A4365; border-radius: 10px; padding: 16px; text-align: center;">
-              <span style="font-size: 10px; font-weight: 700; color: #94A3B8; text-transform: uppercase; letter-spacing: 0.05em;">Fundo Escuro</span>
-              <div style="height: 52px; display: flex; align-items: center; justify-content: center; margin-top: 6px;">
-                <svg width="120" height="40" viewBox="0 0 120 40"><text x="10" y="26" font-family="sans-serif" font-size="16" font-weight="bold" fill="#FFFFFF">CAFÉ NOBRE</text></svg>
-              </div>
-            </div>
-          </div>
+        <div class="sidebarBrandInfo">
+          <span class="sidebarBrandName" title="${n.tradeName}">${n.tradeName}</span>
+          <span class="sidebarNicheBadge">${n.badge}</span>
         </div>
       </div>
 
-      <!-- Seletor de Cores com Popover e WCAG AA -->
-      <div style="margin-bottom: 28px;">
-        <label style="display: block; font-size: 13px; font-weight: 700; color: #0F172A; margin-bottom: 8px;">
-          Cores da Marca (Harmonização & Contraste WCAG AA)
-        </label>
-        
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px;">
-          <!-- Swatch Card 1: Primary -->
-          <div style="position: relative;">
-            <button id="swatch-btn-primary" type="button" onclick="togglePicker('picker-primary')" style="width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: #FFFFFF; border-radius: 12px; border: 1px solid #CBD5E1; cursor: pointer; text-align: left;">
-              <div id="swatch-box-primary" style="width: 32px; height: 32px; border-radius: 8px; background: #14263D; border: 1px solid rgba(0,0,0,0.1); flex-shrink: 0;"></div>
-              <div>
-                <span style="display: block; font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase;">Cor Primária</span>
-                <span id="swatch-hex-primary" style="display: block; font-size: 13px; font-weight: 600; font-family: monospace; color: #0F172A;">#14263D</span>
-              </div>
-            </button>
-
-            <!-- Popover -->
-            <div id="picker-primary" style="display: block; position: absolute; top: calc(100% + 8px); left: 0; z-index: 100; width: 320px; background: #FFFFFF; border-radius: 16px; border: 1px solid #CBD5E1; box-shadow: 0 12px 32px rgba(20,38,61,0.15); padding: 16px;">
-              <div style="display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 13px; font-weight: 700; color: #0F172A;">
-                <span>Seletor — Cor Primária</span>
-                <button type="button" onclick="togglePicker('picker-primary')" style="background: none; border: none; cursor: pointer; color: #64748B;">✕</button>
-              </div>
-              <div id="wcag-badge-primary" style="padding: 8px 12px; border-radius: 8px; background: #ECFDF5; border: 1px solid #A7F3D0; color: #065F46; font-size: 12px; font-weight: 600; margin-bottom: 12px;">
-                ✓ Contraste Adequado (15.28:1) — WCAG AA
-              </div>
-              <div style="display: flex; gap: 8px; margin-bottom: 12px;">
-                <input id="color-native-input" type="color" value="#14263D" onchange="updateColor('primary', this.value)" style="width: 38px; height: 38px; border: none; cursor: pointer; border-radius: 6px;">
-                <input id="color-hex-input" type="text" value="#14263D" oninput="updateColor('primary', this.value)" style="flex: 1; padding: 8px 10px; border-radius: 8px; border: 1px solid #CBD5E1; font-family: monospace; font-size: 13px; font-weight: 600;">
-              </div>
-              <div style="font-size: 11px; font-weight: 600; color: #64748B; margin-bottom: 6px;">Presets do Nicho</div>
-              <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-                <button type="button" onclick="updateColor('primary', '#14263D')" style="padding: 3px 8px; font-size: 11px; border-radius: 4px; background: #F1F5F9; border: 1px solid #CBD5E1; cursor: pointer;">Navy #14263D</button>
-                <button type="button" onclick="updateColor('primary', '#3E2723')" style="padding: 3px 8px; font-size: 11px; border-radius: 4px; background: #F1F5F9; border: 1px solid #CBD5E1; cursor: pointer;">Café #3E2723</button>
-                <button type="button" onclick="updateColor('primary', '#0284C7')" style="padding: 3px 8px; font-size: 11px; border-radius: 4px; background: #F1F5F9; border: 1px solid #CBD5E1; cursor: pointer;">Azul #0284C7</button>
-                <button type="button" onclick="updateColor('primary', '#047857')" style="padding: 3px 8px; font-size: 11px; border-radius: 4px; background: #F1F5F9; border: 1px solid #CBD5E1; cursor: pointer;">Saúde #047857</button>
-              </div>
-            </div>
+      <!-- Navigation Items -->
+      <nav class="sidebarNav">
+        <button class="navItem ${activeTab === 'dashboard' ? 'navItemActive' : ''}" onclick="switchTab('dashboard')" id="nav-dashboard">
+          <div class="navIconBox">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
           </div>
+          <span>Dashboard</span>
+        </button>
+
+        <button class="navItem ${activeTab === 'operations' ? 'navItemActive' : ''}" onclick="switchTab('operations')" id="nav-operations">
+          <div class="navIconBox">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          </div>
+          <span>Operações</span>
+        </button>
+
+        <button class="navItem ${activeTab === 'catalog' ? 'navItemActive' : ''}" onclick="switchTab('catalog')" id="nav-catalog">
+          <div class="navIconBox">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+          </div>
+          <span>Catálogo & Serviços</span>
+        </button>
+
+        <button class="navItem ${activeTab === 'billing' ? 'navItemActive' : ''}" onclick="switchTab('billing')" id="nav-billing">
+          <div class="navIconBox">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+          </div>
+          <span>Faturamento</span>
+        </button>
+      </nav>
+
+      <!-- Help Card (Vision UI Component) -->
+      <div class="sidebarHelpCard">
+        <div class="helpIconBox">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0F1535" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
         </div>
+        <div class="helpTitle">Precisa de ajuda?</div>
+        <div class="helpSubtitle">Consulte a documentação ou acione o suporte</div>
+        <a href="https://wa.me/5511999999999" target="_blank" rel="noopener noreferrer" class="helpCta">Falar com suporte</a>
       </div>
 
-      <!-- Live Preview do Padrão Light Premium -->
-      <div style="background: #F8FAFC; border-radius: 14px; border: 1px solid #E2E8F0; padding: 20px;">
-        <div style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase; margin-bottom: 12px; letter-spacing: 0.05em;">
-          Preview ao Vivo do Painel SaaS (Padrão Light Premium)
-        </div>
-        <div style="background: #FFFFFF; border-radius: 12px; border: 1px solid #E2E8F0; padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;">
-          <div style="display: flex; align-items: center; gap: 10px;">
-            <div id="preview-logo-box" style="width: 34px; height: 34px; border-radius: 8px; background: #14263D; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 700;">☕</div>
-            <div>
-              <strong id="preview-trade-name" style="font-size: 14px; color: #0F172A;">Café Aram Especial</strong>
-              <div style="font-size: 11px; color: #64748B;">Torrefação Artesanal e Cafeteria</div>
-            </div>
-          </div>
-          <button id="preview-btn-cta" type="button" style="padding: 6px 14px; border-radius: 8px; background: #14263D; color: #FFFFFF; font-size: 12px; font-weight: 700; border: none;">Ação Rápida</button>
-        </div>
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
-          <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 10px; padding: 14px;">
-            <div style="font-size: 11px; color: #64748B; font-weight: 600;">Faturamento Mensal</div>
-            <div style="font-size: 18px; font-weight: 700; color: #0F172A; margin-top: 2px;">R$ 14.850,00</div>
-          </div>
-          <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 10px; padding: 14px;">
-            <div style="font-size: 11px; color: #64748B; font-weight: 600;">Pedidos Hoje</div>
-            <div style="font-size: 18px; font-weight: 700; color: #0F172A; margin-top: 2px;">42 comandas</div>
-          </div>
-        </div>
+      <!-- Discrete Footer -->
+      <div class="sidebarFooter">
+        <a href="/cliente" class="sidebarDiscreteLink">
+          <span>← Central OpenPage</span>
+        </a>
+        <a href="/" target="_blank" rel="noopener noreferrer" class="sidebarDiscreteLink">
+          <span>Site da OpenPage ↗</span>
+        </a>
       </div>
-    </div>
-  </section>
-
-  <!-- ===================================================================== -->
-  <!-- TAB 2: CENTRAL DO CLIENTE COM 3 DESTINOS & ALERTA DE COBRANÇA -->
-  <!-- ===================================================================== -->
-  <section id="tab-hub" class="view-container">
-    <!-- Banner de Cobrança Pendente -->
-    <aside id="payment-banner" role="alert" style="margin-bottom: 24px; padding: 16px 20px; border-radius: 16px; background: #FFFBEB; border: 1px solid #FDE68A; color: #0F172A; display: flex; align-items: flex-start; gap: 14px;">
-      <div style="width: 36px; height: 36px; border-radius: 10px; background: #FEE2E2; color: #DC2626; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-weight: 700;">⚠️</div>
-      <div style="flex: 1;">
-        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
-          <strong style="font-size: 14px; color: #92400E;">Pagamento Pendente</strong>
-          <span style="font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px; background: #FEF3C7; color: #B45309;">há 5 dias</span>
-        </div>
-        <p style="font-size: 13px; color: #334155; line-height: 1.5; margin-bottom: 10px;">
-          Identificamos uma cobrança em aberto (Fatura de Manutenção Mensal) há 5 dias. Regularize pelo seu painel ou entre em contato com o suporte caso já tenha efetuado o pagamento.
-        </p>
-        <div style="display: flex; gap: 10px;">
-          <a href="#" style="padding: 6px 14px; border-radius: 8px; background: #14263D; color: #FFFFFF; font-size: 12px; font-weight: 700; text-decoration: none;">Ver pagamento →</a>
-          <a href="#" style="padding: 6px 14px; border-radius: 8px; background: #FFFFFF; border: 1px solid #CBD5E1; color: #334155; font-size: 12px; font-weight: 600; text-decoration: none;">Falar com suporte</a>
-        </div>
-      </div>
-      <button type="button" onclick="document.getElementById('payment-banner').style.display='none'" style="background: none; border: none; font-size: 16px; cursor: pointer; color: #64748B;">✕</button>
     </aside>
 
-    <!-- Header da Central -->
-    <header style="text-align: center; margin-bottom: 36px;">
-      <div style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 9999px; background: #F1F5F9; border: 1px solid #E2E8F0; font-size: 11px; font-weight: 700; color: #14263D; text-transform: uppercase; margin-bottom: 12px;">
-        ● Central OpenPage
-      </div>
-      <h1 style="font-size: 32px; font-weight: 700; color: #0F172A;">Olá, Eduardo.</h1>
-      <p style="font-size: 15px; color: #64748B;">Escolha o destino que deseja gerenciar hoje.</p>
-    </header>
+    <!-- MAIN CONTENT WRAPPER -->
+    <main class="visionMain">
 
-    <!-- Grade dos 3 Cards -->
-    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;" class="hub-grid-demo">
-      <!-- Card 1: Acompanhar meu projeto -->
-      <div style="background: #FFFFFF; border-radius: 20px; border: 1px solid #E2E8F0; padding: 28px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 4px 20px rgba(20, 38, 61, 0.04);">
-        <div>
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-            <div style="width: 48px; height: 48px; border-radius: 12px; background: #F1F5F9; color: #14263D; display: flex; align-items: center; justify-content: center; font-size: 20px;">📁</div>
-            <span style="background: #ECFDF5; color: #059669; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 9999px;">Portal Ativo</span>
-          </div>
-          <div style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase;">Landing Page & Site Sob Medida</div>
-          <h2 style="font-size: 20px; font-weight: 700; color: #0F172A; margin: 4px 0 10px;">Acompanhar meu projeto</h2>
-          <p style="font-size: 13px; color: #64748B; line-height: 1.5;">Acompanhe o cronograma, aprovações de design, etapas de entrega, suporte direto e faturamento.</p>
-        </div>
-        <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid #F1F5F9; display: flex; justify-content: space-between; align-items: center;">
-          <span style="font-size: 12px; color: #64748B;">1 projeto ativo</span>
-          <button type="button" style="padding: 8px 16px; border-radius: 8px; background: #14263D; color: #FFFFFF; font-size: 13px; font-weight: 700; border: none; cursor: pointer;">Acessar portal →</button>
-        </div>
-      </div>
-
-      <!-- Card 2: Meu negócio — SaaS (Em Produção) -->
-      <div style="background: #FFFFFF; border-radius: 20px; border: 1px dashed #CBD5E1; padding: 28px; display: flex; flex-direction: column; justify-content: space-between; opacity: 0.85;">
-        <div>
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-            <div style="width: 48px; height: 48px; border-radius: 12px; background: #F8FAFC; color: #64748B; display: flex; align-items: center; justify-content: center; font-size: 20px;">🔒</div>
-            <span style="background: #FEF3C7; color: #D97706; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 9999px;">Em Produção</span>
-          </div>
-          <div style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase;">SaaS & Painel Operacional</div>
-          <h2 style="font-size: 20px; font-weight: 700; color: #0F172A; margin: 4px 0 10px;">Meu negócio — SaaS</h2>
-          <p style="font-size: 13px; color: #64748B; line-height: 1.5;">Painel de gestão personalizado para controle de agendamentos, pedidos, equipe e catálogo.</p>
-          
-          <!-- AVISO OBRIGATÓRIO EXATO -->
-          <div style="margin-top: 14px; padding: 12px; border-radius: 10px; background: #FFFBEB; border: 1px solid #FDE68A;">
-            <div style="font-size: 12px; font-weight: 700; color: #B45309;">Seu sistema está sendo produzido</div>
-            <div style="font-size: 11px; color: #78350F; margin-top: 2px;">Estamos configurando as ferramentas do seu nicho. O acesso será liberado aqui após ativação.</div>
-          </div>
-        </div>
-        <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid #F1F5F9; display: flex; justify-content: space-between; align-items: center;">
-          <span style="font-size: 12px; color: #64748B;">Validação técnica</span>
-          <button type="button" disabled style="padding: 8px 16px; border-radius: 8px; background: #F1F5F9; color: #94A3B8; font-size: 13px; font-weight: 600; border: 1px solid #E2E8F0; cursor: not-allowed;">Indisponível no momento</button>
-        </div>
-      </div>
-
-      <!-- Card 3: Visitar meu site (Em Produção) -->
-      <div style="background: #FFFFFF; border-radius: 20px; border: 1px dashed #CBD5E1; padding: 28px; display: flex; flex-direction: column; justify-content: space-between; opacity: 0.85;">
-        <div>
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-            <div style="width: 48px; height: 48px; border-radius: 12px; background: #F8FAFC; color: #64748B; display: flex; align-items: center; justify-content: center; font-size: 20px;">🌐</div>
-            <span style="background: #FEF3C7; color: #D97706; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 9999px;">Em Produção</span>
-          </div>
-          <div style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase;">Website do Cliente</div>
-          <h2 style="font-size: 20px; font-weight: 700; color: #0F172A; margin: 4px 0 10px;">Visitar meu site</h2>
-          <p style="font-size: 13px; color: #64748B; line-height: 1.5;">Seu website com design exclusivo, conversão inteligente e alta performance na nuvem.</p>
-          
-          <!-- AVISO OBRIGATÓRIO EXATO -->
-          <div style="margin-top: 14px; padding: 12px; border-radius: 10px; background: #FFFBEB; border: 1px solid #FDE68A;">
-            <div style="font-size: 12px; font-weight: 700; color: #B45309;">Seu site está sendo produzido</div>
-            <div style="font-size: 11px; color: #78350F; margin-top: 2px;">Estamos desenvolvendo sua página. O link oficial será disponibilizado aqui após a publicação.</div>
-          </div>
-        </div>
-        <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid #F1F5F9; display: flex; justify-content: space-between; align-items: center;">
-          <span style="font-size: 12px; color: #64748B;">Aguardando publicação</span>
-          <button type="button" disabled style="padding: 8px 16px; border-radius: 8px; background: #F1F5F9; color: #94A3B8; font-size: 13px; font-weight: 600; border: 1px solid #E2E8F0; cursor: not-allowed;">Indisponível no momento</button>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===================================================================== -->
-  <!-- TAB 3: SAAS CAFETERIA (LIGHT PREMIUM OFICIAL) -->
-  <!-- ===================================================================== -->
-  <section id="tab-cafeteria" class="view-container">
-    <div style="background: #FFFFFF; border-radius: 16px; border: 1px solid #E2E8F0; padding: 20px 24px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.03);">
-      <div style="display: flex; align-items: center; gap: 14px;">
-        <div style="width: 44px; height: 44px; border-radius: 12px; background: #3E2723; color: #C7A17A; display: flex; align-items: center; justify-content: center; font-size: 22px;">☕</div>
-        <div>
-          <h2 style="font-size: 18px; font-weight: 700; color: #0F172A;">Café Aram Especial</h2>
-          <span style="font-size: 11px; font-weight: 700; background: #F1F5F9; color: #3E2723; padding: 2px 8px; border-radius: 6px;">Cafeteria & Confeitaria</span>
-        </div>
-      </div>
-      <span style="background: #ECFDF5; color: #059669; font-size: 12px; font-weight: 700; padding: 6px 14px; border-radius: 9999px;">✓ SaaS Operacional</span>
-    </div>
-
-    <!-- KPIs Light Premium -->
-    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 28px;">
-      <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 18px; box-shadow: 0 2px 8px rgba(20,38,61,0.02);">
-        <span style="font-size: 12px; font-weight: 600; color: #64748B;">Faturamento Total</span>
-        <div style="font-size: 22px; font-weight: 700; color: #0F172A; margin: 4px 0;">R$ 18.420,00</div>
-        <span style="font-size: 11px; color: #059669; font-weight: 600;">+14.2% vs mês anterior</span>
-      </div>
-      <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 18px; box-shadow: 0 2px 8px rgba(20,38,61,0.02);">
-        <span style="font-size: 12px; font-weight: 600; color: #64748B;">Pedidos Hoje</span>
-        <div style="font-size: 22px; font-weight: 700; color: #0F172A; margin: 4px 0;">38</div>
-        <span style="font-size: 11px; color: #64748B;">R$ 1.140,00 hoje</span>
-      </div>
-      <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 18px; box-shadow: 0 2px 8px rgba(20,38,61,0.02);">
-        <span style="font-size: 12px; font-weight: 600; color: #64748B;">Taxa de Conclusão</span>
-        <div style="font-size: 22px; font-weight: 700; color: #0F172A; margin: 4px 0;">94%</div>
-        <span style="font-size: 11px; color: #64748B;">2 pendentes na cozinha</span>
-      </div>
-      <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 18px; box-shadow: 0 2px 8px rgba(20,38,61,0.02);">
-        <span style="font-size: 12px; font-weight: 600; color: #64748B;">Ticket Médio</span>
-        <div style="font-size: 22px; font-weight: 700; color: #0F172A; margin: 4px 0;">R$ 30,00</div>
-        <span style="font-size: 11px; color: #64748B;">Por comanda</span>
-      </div>
-    </div>
-
-    <!-- Kanban Light Premium -->
-    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;">
-      <div style="background: #F1F5F9; border-radius: 14px; padding: 14px; border: 1px solid #E2E8F0;">
-        <div style="font-size: 13px; font-weight: 700; color: #334155; margin-bottom: 12px; display: flex; justify-content: space-between;">
-          <span>1. Recebidos</span>
-          <span style="background: #FEF3C7; color: #D97706; padding: 1px 6px; border-radius: 9999px; font-size: 11px;">1</span>
-        </div>
-        <div style="background: #FFFFFF; border-radius: 10px; padding: 12px; border: 1px solid #E2E8F0; box-shadow: 0 2px 4px rgba(0,0,0,0.02);">
-          <div style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: #0F172A;">
-            <span>#042 • Marina Souza</span>
-            <span style="color: #0284C7;">Mesa 03</span>
-          </div>
-          <div style="font-size: 12px; color: #475569; margin: 6px 0;">2x Cappuccino Italiano, 1x Croissant</div>
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px;">
-            <strong style="font-size: 13px; color: #0F172A;">R$ 44,00</strong>
-            <button type="button" style="padding: 4px 10px; border-radius: 6px; background: #3E2723; color: #FFFFFF; font-size: 11px; font-weight: 700; border: none; cursor: pointer;">Preparo →</button>
-          </div>
-        </div>
-      </div>
-
-      <div style="background: #F1F5F9; border-radius: 14px; padding: 14px; border: 1px solid #E2E8F0;">
-        <div style="font-size: 13px; font-weight: 700; color: #334155; margin-bottom: 12px;">2. Em Preparo</div>
-        <div style="background: #FFFFFF; border-radius: 10px; padding: 12px; border: 1px solid #E2E8F0;">
-          <div style="font-size: 12px; font-weight: 700; color: #0F172A;">#041 • Rodrigo Silva</div>
-          <div style="font-size: 12px; color: #475569; margin: 6px 0;">1x Espresso Duplo</div>
-          <strong style="font-size: 13px; color: #0F172A;">R$ 14,00</strong>
-        </div>
-      </div>
-
-      <div style="background: #F1F5F9; border-radius: 14px; padding: 14px; border: 1px solid #E2E8F0;">
-        <div style="font-size: 13px; font-weight: 700; color: #334155; margin-bottom: 12px;">3. Pronto p/ Entrega</div>
-        <div style="background: #FFFFFF; border-radius: 10px; padding: 12px; border: 1px solid #E2E8F0;">
-          <div style="font-size: 12px; font-weight: 700; color: #0F172A;">#040 • Beatriz Lima</div>
-          <div style="font-size: 12px; color: #475569; margin: 6px 0;">1x Cold Brew Canela</div>
-          <strong style="font-size: 13px; color: #0F172A;">R$ 18,00</strong>
-        </div>
-      </div>
-
-      <div style="background: #F1F5F9; border-radius: 14px; padding: 14px; border: 1px solid #E2E8F0;">
-        <div style="font-size: 13px; font-weight: 700; color: #334155; margin-bottom: 12px;">4. Concluídos</div>
-        <div style="background: #FFFFFF; border-radius: 10px; padding: 12px; border: 1px solid #E2E8F0; opacity: 0.85;">
-          <div style="font-size: 12px; font-weight: 700; color: #0F172A;">#039 • Felipe Ramos</div>
-          <span style="font-size: 11px; color: #059669; font-weight: 600;">Pago • R$ 32,00</span>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===================================================================== -->
-  <!-- TAB 4: SAAS BARBEARIA (LIGHT PREMIUM COM ACENTO NAVY) -->
-  <!-- ===================================================================== -->
-  <section id="tab-barbershop" class="view-container">
-    <div style="background: #FFFFFF; border-radius: 16px; border: 1px solid #E2E8F0; padding: 20px 24px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px;">
-      <div style="display: flex; align-items: center; gap: 14px;">
-        <div style="width: 44px; height: 44px; border-radius: 12px; background: #14263D; color: #E8D8BE; display: flex; align-items: center; justify-content: center; font-size: 22px;">✂️</div>
-        <div>
-          <h2 style="font-size: 18px; font-weight: 700; color: #0F172A;">Barbearia Estilo Nobre</h2>
-          <span style="font-size: 11px; font-weight: 700; background: #F1F5F9; color: #14263D; padding: 2px 8px; border-radius: 6px;">Cortes & Barba Clássica</span>
-        </div>
-      </div>
-      <button type="button" style="padding: 10px 18px; border-radius: 10px; background: #14263D; color: #FFFFFF; font-size: 13px; font-weight: 700; border: none; cursor: pointer;">
-        + Novo Agendamento
-      </button>
-    </div>
-
-    <!-- Tabela Light Premium -->
-    <div style="background: #FFFFFF; border-radius: 16px; border: 1px solid #E2E8F0; overflow: hidden; box-shadow: 0 2px 10px rgba(20,38,61,0.03);">
-      <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 13px;">
-        <thead>
-          <tr style="background: #F8FAFC; border-bottom: 1px solid #E2E8F0; color: #475569; font-weight: 600;">
-            <th style="padding: 14px 20px;">Cliente</th>
-            <th style="padding: 14px 20px;">Horário</th>
-            <th style="padding: 14px 20px;">Serviço</th>
-            <th style="padding: 14px 20px;">Profissional</th>
-            <th style="padding: 14px 20px;">Valor</th>
-            <th style="padding: 14px 20px;">Status</th>
-          </tr>
-        </thead>
-        <tbody style="color: #334155;">
-          <tr style="border-bottom: 1px solid #F1F5F9;">
-            <td style="padding: 14px 20px; font-weight: 600; color: #0F172A;">Lucas Oliveira</td>
-            <td style="padding: 14px 20px;">14:30 (Hoje)</td>
-            <td style="padding: 14px 20px;">Corte Degradê + Barboterapia</td>
-            <td style="padding: 14px 20px;">Mestre André</td>
-            <td style="padding: 14px 20px; font-weight: 700; color: #0F172A;">R$ 95,00</td>
-            <td style="padding: 14px 20px;"><span style="background: #ECFDF5; color: #059669; padding: 3px 8px; border-radius: 6px; font-weight: 700; font-size: 11px;">Confirmado</span></td>
-          </tr>
-          <tr style="border-bottom: 1px solid #F1F5F9;">
-            <td style="padding: 14px 20px; font-weight: 600; color: #0F172A;">Gabriel Mendes</td>
-            <td style="padding: 14px 20px;">15:15 (Hoje)</td>
-            <td style="padding: 14px 20px;">Barba Tradicional com Toalha Quente</td>
-            <td style="padding: 14px 20px;">Thiago Navalha</td>
-            <td style="padding: 14px 20px; font-weight: 700; color: #0F172A;">R$ 55,00</td>
-            <td style="padding: 14px 20px;"><span style="background: #ECFDF5; color: #059669; padding: 3px 8px; border-radius: 6px; font-weight: 700; font-size: 11px;">Confirmado</span></td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-  <!-- ===================================================================== -->
-  <!-- TAB 5: SIDEBAR & CONTRASTE -->
-  <!-- ===================================================================== -->
-  <section id="tab-sidebar" class="view-container">
-    <div style="display: flex; gap: 32px; background: #FFFFFF; border-radius: 20px; border: 1px solid #E2E8F0; padding: 24px;">
-      <!-- Sidebar Demo -->
-      <aside style="width: 260px; background: #0E1A29; border-radius: 14px; padding: 20px; color: #FFFFFF; display: flex; flex-direction: column; justify-content: space-between;">
-        <div>
-          <div style="font-size: 14px; font-weight: 700; margin-bottom: 24px; color: #E8D8BE;">OPENPAGE PORTAL</div>
-          <nav style="display: flex; flex-direction: column; gap: 6px;">
-            <a href="#" style="display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 10px; background: #14263D; color: #FFFFFF; font-weight: 700; text-decoration: none; border-left: 3px solid #E8D8BE;" class="nav-active-item">
-              <span>●</span>
-              <span>Visão Geral</span>
-            </a>
-            <a href="#" style="display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 10px; color: #94A3B8; text-decoration: none;">
-              <span>○</span>
-              <span>Etapas do Projeto</span>
-            </a>
-            <a href="#" style="display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 10px; color: #94A3B8; text-decoration: none;">
-              <span>○</span>
-              <span>Financeiro</span>
-            </a>
+      <!-- TOPBAR (Node 580:3777 Figma) -->
+      <header class="visionTopbar">
+        <div class="topbarLeft">
+          <nav class="breadcrumbs" aria-label="Breadcrumb">
+            <span class="breadcrumbItem">Páginas</span>
+            <span class="breadcrumbItem">/</span>
+            <span class="breadcrumbCurrent" id="topbar-breadcrumb-title">
+              ${activeTab === 'dashboard' ? 'Dashboard' : activeTab === 'operations' ? 'Operações' : activeTab === 'catalog' ? 'Catálogo & Serviços' : 'Faturamento & Cobrança'}
+            </span>
           </nav>
+          <h1 class="topbarTitle" id="topbar-main-title">
+            ${activeTab === 'dashboard' ? 'Dashboard' : activeTab === 'operations' ? 'Operações' : activeTab === 'catalog' ? 'Catálogo & Serviços' : 'Faturamento & Cobrança'}
+          </h1>
         </div>
 
-        <div style="padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.08);">
-          <!-- Link Discreto "Site da OpenPage ↗" -->
-          <a href="/" target="_blank" rel="noopener noreferrer" style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #94A3B8; text-decoration: none; margin-bottom: 12px;" class="discrete-site-link">
-            <span>Site da OpenPage</span>
-            <span>↗</span>
-          </a>
-          <div style="display: flex; align-items: center; justify-content: space-between; font-size: 13px;">
-            <span style="font-weight: 600;">Eduardo S.</span>
-            <span style="color: #EF4444; cursor: pointer;">Sair</span>
+        <div class="topbarRight">
+          <!-- Glass Search -->
+          <div class="glassSearchWrapper">
+            <svg class="glassSearchIcon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" class="glassSearchInput" placeholder="Buscar pedidos, itens ou clientes..." aria-label="Buscar">
+          </div>
+
+          <!-- Actions -->
+          <div class="topbarActions">
+            <!-- Operational Status -->
+            <div class="statusBadge">
+              <span class="statusDot"></span>
+              <span>SaaS Operacional</span>
+            </div>
+
+            <!-- Language Switcher (4 locales) -->
+            <div class="localeSwitcher" aria-label="Seletor de idioma">
+              <button type="button" class="localeBtn ${locale === 'pt-br' ? 'localeBtnActive' : ''}" onclick="switchLocale('pt-br')">PT</button>
+              <button type="button" class="localeBtn ${locale === 'en' ? 'localeBtnActive' : ''}" onclick="switchLocale('en')">EN</button>
+              <button type="button" class="localeBtn ${locale === 'es' ? 'localeBtnActive' : ''}" onclick="switchLocale('es')">ES</button>
+              <button type="button" class="localeBtn ${locale === 'fr-ca' ? 'localeBtnActive' : ''}" onclick="switchLocale('fr-ca')">FR</button>
+            </div>
+
+            <!-- Mobile Hamburger Toggle -->
+            <button class="menuToggleBtn" type="button" onclick="toggleMobileSidebar()" aria-label="Abrir menu lateral">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            </button>
           </div>
         </div>
-      </aside>
+      </header>
 
-      <!-- Explicação de Contraste -->
-      <div style="flex: 1;">
-        <h3 style="font-size: 18px; font-weight: 700; color: #0F172A; margin-bottom: 8px;">Validação de Contraste e Navegação</h3>
-        <p style="font-size: 13px; color: #64748B; line-height: 1.6; margin-bottom: 16px;">
-          A aba ativa (.navLinkActive) recebe fundo #14263D com texto branco (#FFFFFF) e borda de destaque dourada (#E8D8BE), garantindo proporção de contraste de 15.28:1 contra a superfície escura da sidebar.
-        </p>
-        <div style="padding: 16px; border-radius: 10px; background: #ECFDF5; border: 1px solid #A7F3D0; color: #065F46; font-size: 13px; font-weight: 600;">
-          ✓ Link solto "Ir para o site" removido da sidebar principal.<br>
-          ✓ Adicionado rótulo explícito "Site da OpenPage ↗" em posição secundária discreta.<br>
-          ✓ Contraste de texto branco em todas as abas ativas testado e garantido em desktop e mobile.
+      <!-- ================================================================= -->
+      <!-- TAB 1: DASHBOARD VIEW (FIGMA NODE 580:3777)                       -->
+      <!-- ================================================================= -->
+      <section id="view-dashboard" style="display: ${activeTab === 'dashboard' ? 'block' : 'none'};">
+        
+        <!-- ROW 1: 4 MINI STATS CARDS -->
+        <div class="kpiGrid">
+          <!-- Card 1: Faturamento -->
+          <div class="kpiCard">
+            <div class="kpiCardGlow"></div>
+            <div class="kpiContent">
+              <span class="kpiLabel">Faturamento Total</span>
+              <div class="kpiValueRow">
+                <span class="kpiValue">${n.kpis.revenue}</span>
+                <span class="kpiTrend">${n.kpis.revenueTrend}</span>
+              </div>
+              <span class="kpiSubtitle">Faturamento acumulado</span>
+            </div>
+            <div class="kpiIconBox">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+            </div>
+          </div>
+
+          <!-- Card 2: Atividade Hoje -->
+          <div class="kpiCard">
+            <div class="kpiCardGlow"></div>
+            <div class="kpiContent">
+              <span class="kpiLabel">${n.kpis.activityLabel}</span>
+              <div class="kpiValueRow">
+                <span class="kpiValue">${n.kpis.activity}</span>
+                <span class="kpiTrend" style="color: #0075FF;">hoje</span>
+              </div>
+              <span class="kpiSubtitle">${n.kpis.activitySub}</span>
+            </div>
+            <div class="kpiIconBox">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </div>
+          </div>
+
+          <!-- Card 3: Taxa de Conclusão -->
+          <div class="kpiCard">
+            <div class="kpiCardGlow"></div>
+            <div class="kpiContent">
+              <span class="kpiLabel">${n.kpis.rateLabel}</span>
+              <div class="kpiValueRow">
+                <span class="kpiValue">${n.kpis.rate}</span>
+                <span class="kpiTrend">+2.5%</span>
+              </div>
+              <span class="kpiSubtitle">${n.kpis.rateSub}</span>
+            </div>
+            <div class="kpiIconBox">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            </div>
+          </div>
+
+          <!-- Card 4: Ticket Médio -->
+          <div class="kpiCard">
+            <div class="kpiCardGlow"></div>
+            <div class="kpiContent">
+              <span class="kpiLabel">${n.kpis.ticketLabel}</span>
+              <div class="kpiValueRow">
+                <span class="kpiValue">${n.kpis.ticket}</span>
+                <span class="kpiTrend">+8.1%</span>
+              </div>
+              <span class="kpiSubtitle">${n.kpis.ticketSub}</span>
+            </div>
+            <div class="kpiIconBox">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            </div>
+          </div>
         </div>
-      </div>
-    </div>
-  </section>
 
-  <!-- Script de Interatividade e Simulação -->
+        <!-- ROW 2: WELCOME CARD + RADIAL SATISFACTION GAUGE -->
+        <div class="welcomeGaugeGrid">
+          <!-- Welcome Card -->
+          <div class="welcomeCard">
+            <div class="welcomeContent">
+              <span class="welcomeBadge">Visão Geral Operacional</span>
+              <h2 class="welcomeTitle">Bem-vindo de volta, <br><span style="color: ${n.secondary};">${n.tradeName}</span></h2>
+              <p class="welcomeText">
+                Seu sistema está operando a 100% de capacidade hoje. Acompanhe os fluxos e resultados em tempo real.
+              </p>
+              <button type="button" class="welcomeCta" onclick="switchTab('operations')">
+                <span>Toque para gerenciar</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Radial Satisfaction Gauge Card -->
+          <div class="gaugeCard">
+            <div class="gaugeHeader">
+              <h3 style="font-size: 16px; font-weight: 700; color: #FFF;">Índice de Satisfação</h3>
+              <p class="gaugeSubtitle">De todos os atendimentos e pedidos</p>
+            </div>
+
+            <div class="gaugeCircleWrapper">
+              <svg class="gaugeSvg" viewBox="0 0 180 180">
+                <circle class="gaugeTrack" cx="90" cy="90" r="70" />
+                <circle class="gaugeProgress" cx="90" cy="90" r="70" stroke-dasharray="440" stroke-dashoffset="22" stroke="url(#gaugeGradient)" />
+                <defs>
+                  <linearGradient id="gaugeGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#0075FF" />
+                    <stop offset="100%" stop-color="#2CD9FF" />
+                  </linearGradient>
+                </defs>
+              </svg>
+              <div class="gaugeCenterText">
+                <span class="gaugeCenterPercent">95%</span>
+                <span class="gaugeCenterLabel">Excelente</span>
+              </div>
+            </div>
+
+            <div class="gaugeCardFooter">
+              <div style="font-size: 12px; color: #A0AEC0;">0%</div>
+              <div style="font-size: 13px; font-weight: 700; color: #FFF; background: rgba(255,255,255,0.06); padding: 4px 12px; border-radius: 8px;">NPS 95 • 4.9 ★★★★★</div>
+              <div style="font-size: 12px; color: #A0AEC0;">100%</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ROW 3: CHARTS GRID (WEEKLY BAR CHART + SALES SPLINE CHART) -->
+        <div class="chartsGrid">
+          <!-- Active Users / Weekly Bar Chart -->
+          <div class="chartCard">
+            <div class="chartHeader">
+              <div class="chartTitleGroup">
+                <h3 class="chartTitle">Desempenho Semanal</h3>
+                <div class="chartTrend">
+                  <span style="color: #10B981;">(+23%)</span>
+                  <span class="chartSubtitle" style="margin-top: 0;">mais que na última semana</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- SVG Bars -->
+            <div class="chartWrapper">
+              <svg class="svgChart" viewBox="0 0 500 160">
+                <line x1="40" y1="130" x2="480" y2="130" stroke="rgba(255,255,255,0.08)" stroke-dasharray="4" />
+                <line x1="40" y1="80" x2="480" y2="80" stroke="rgba(255,255,255,0.08)" stroke-dasharray="4" />
+                <line x1="40" y1="30" x2="480" y2="30" stroke="rgba(255,255,255,0.08)" stroke-dasharray="4" />
+
+                <!-- 7 Bars (Seg a Dom) -->
+                <rect x="70" y="55" width="16" height="75" rx="8" fill="#FFFFFF" opacity="0.9" />
+                <rect x="130" y="35" width="16" height="95" rx="8" fill="#FFFFFF" opacity="0.9" />
+                <rect x="190" y="70" width="16" height="60" rx="8" fill="#FFFFFF" opacity="0.9" />
+                <rect x="250" y="20" width="16" height="110" rx="8" fill="#FFFFFF" opacity="0.9" />
+                <rect x="310" y="45" width="16" height="85" rx="8" fill="#FFFFFF" opacity="0.9" />
+                <rect x="370" y="15" width="16" height="115" rx="8" fill="#FFFFFF" opacity="0.9" />
+                <rect x="430" y="40" width="16" height="90" rx="8" fill="#FFFFFF" opacity="0.9" />
+
+                <text x="78" y="150" font-size="11" fill="#A0AEC0" text-anchor="middle">Seg</text>
+                <text x="138" y="150" font-size="11" fill="#A0AEC0" text-anchor="middle">Ter</text>
+                <text x="198" y="150" font-size="11" fill="#A0AEC0" text-anchor="middle">Qua</text>
+                <text x="258" y="150" font-size="11" fill="#A0AEC0" text-anchor="middle">Qui</text>
+                <text x="318" y="150" font-size="11" fill="#A0AEC0" text-anchor="middle">Sex</text>
+                <text x="378" y="150" font-size="11" fill="#A0AEC0" text-anchor="middle">Sáb</text>
+                <text x="438" y="150" font-size="11" fill="#A0AEC0" text-anchor="middle">Dom</text>
+              </svg>
+            </div>
+
+            <!-- Micro Progress Bars -->
+            <div class="barChartMicroStats">
+              <div class="microStatItem">
+                <div class="microStatHeader">
+                  <span class="microStatDot" style="background: #0075FF;"></span>
+                  <span class="microStatLabel">Volume</span>
+                </div>
+                <span class="microStatValue">3.6K</span>
+                <div class="microProgressBar"><div class="microProgressFill" style="width: 72%;"></div></div>
+              </div>
+              <div class="microStatItem">
+                <div class="microStatHeader">
+                  <span class="microStatDot" style="background: #2CD9FF;"></span>
+                  <span class="microStatLabel">Cliques</span>
+                </div>
+                <span class="microStatValue">2.4M</span>
+                <div class="microProgressBar"><div class="microProgressFill" style="width: 85%;"></div></div>
+              </div>
+              <div class="microStatItem">
+                <div class="microStatHeader">
+                  <span class="microStatDot" style="background: #E31A1A;"></span>
+                  <span class="microStatLabel">Vendas</span>
+                </div>
+                <span class="microStatValue">R$ 18K</span>
+                <div class="microProgressBar"><div class="microProgressFill" style="width: 65%;"></div></div>
+              </div>
+              <div class="microStatItem">
+                <div class="microStatHeader">
+                  <span class="microStatDot" style="background: #FFB547;"></span>
+                  <span class="microStatLabel">Itens</span>
+                </div>
+                <span class="microStatValue">320</span>
+                <div class="microProgressBar"><div class="microProgressFill" style="width: 54%;"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sales Overview / Area Spline Chart -->
+          <div class="chartCard">
+            <div class="chartHeader">
+              <div class="chartTitleGroup">
+                <h3 class="chartTitle">Visão Geral de Vendas</h3>
+                <div class="chartTrend">
+                  <span style="color: #10B981;">(+5%)</span>
+                  <span class="chartSubtitle" style="margin-top: 0;">mais em 2026</span>
+                </div>
+              </div>
+              <div class="periodSelector">
+                <button type="button" class="periodBtn periodBtnActive">Mês</button>
+                <button type="button" class="periodBtn">Semana</button>
+                <button type="button" class="periodBtn">Ano</button>
+              </div>
+            </div>
+
+            <div class="chartWrapper">
+              <svg class="svgChart" viewBox="0 0 500 180">
+                <defs>
+                  <linearGradient id="salesGrad1" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#0075FF" stop-opacity="0.45" />
+                    <stop offset="100%" stop-color="#0075FF" stop-opacity="0.0" />
+                  </linearGradient>
+                  <linearGradient id="salesGrad2" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#2CD9FF" stop-opacity="0.3" />
+                    <stop offset="100%" stop-color="#2CD9FF" stop-opacity="0.0" />
+                  </linearGradient>
+                </defs>
+
+                <!-- Grid lines -->
+                <line x1="30" y1="140" x2="490" y2="140" stroke="rgba(255,255,255,0.06)" stroke-dasharray="3" />
+                <line x1="30" y1="90" x2="490" y2="90" stroke="rgba(255,255,255,0.06)" stroke-dasharray="3" />
+                <line x1="30" y1="40" x2="490" y2="40" stroke="rgba(255,255,255,0.06)" stroke-dasharray="3" />
+
+                <!-- Curve 1 Area -->
+                <path d="M 40 120 Q 90 70, 150 90 T 260 40 T 370 70 T 480 30 L 480 140 L 40 140 Z" fill="url(#salesGrad1)" />
+                <path d="M 40 120 Q 90 70, 150 90 T 260 40 T 370 70 T 480 30" fill="none" stroke="#0075FF" stroke-width="3" />
+
+                <!-- Curve 2 Area -->
+                <path d="M 40 135 Q 90 100, 150 115 T 260 80 T 370 95 T 480 65 L 480 140 L 40 140 Z" fill="url(#salesGrad2)" />
+                <path d="M 40 135 Q 90 100, 150 115 T 260 80 T 370 95 T 480 65" fill="none" stroke="#2CD9FF" stroke-width="2.5" stroke-dasharray="4" />
+
+                <!-- Months -->
+                <text x="40" y="160" font-size="10" fill="#A0AEC0">Jan</text>
+                <text x="100" y="160" font-size="10" fill="#A0AEC0">Fev</text>
+                <text x="160" y="160" font-size="10" fill="#A0AEC0">Mar</text>
+                <text x="220" y="160" font-size="10" fill="#A0AEC0">Abr</text>
+                <text x="280" y="160" font-size="10" fill="#A0AEC0">Mai</text>
+                <text x="340" y="160" font-size="10" fill="#A0AEC0">Jun</text>
+                <text x="400" y="160" font-size="10" fill="#A0AEC0">Jul</text>
+                <text x="470" y="160" font-size="10" fill="#A0AEC0">Ago</text>
+              </svg>
+            </div>
+
+            <div class="chartLegend">
+              <div class="chartLegendItem">
+                <span class="chartLegendDot" style="background: #0075FF;"></span>
+                <span>Receita 2026</span>
+              </div>
+              <div class="chartLegendItem">
+                <span class="chartLegendDot" style="background: #2CD9FF;"></span>
+                <span>Projeção Meta</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ROW 4: RECENT TABLE + OPERATIONAL TIMELINE -->
+        <div class="tablesGrid">
+          <!-- Recent Orders / Appointments Table -->
+          <div class="tableCard">
+            <div class="cardHeader">
+              <div>
+                <h3 class="cardHeaderTitle">Pedidos & Atendimentos Recentes</h3>
+                <p class="cardHeaderSubtitle">30 finalizados este mês</p>
+              </div>
+              <div class="cardActions">
+                <button type="button" class="btnPrimary" onclick="switchTab('catalog')">Ver Todos</button>
+              </div>
+            </div>
+
+            <div class="tableWrapper">
+              <table class="visionTable">
+                <thead>
+                  <tr>
+                    <th>Item / Procedimento</th>
+                    <th>Categoria</th>
+                    <th>Valor</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${n.catalog.map(item => `
+                    <tr>
+                      <td>
+                        <div class="itemCell">
+                          <div class="itemAvatar" style="background: ${n.primary};">${item.name.charAt(0)}</div>
+                          <div class="itemInfo">
+                            <span class="itemTitle">${item.name}</span>
+                            <span class="itemSub">Código #00${item.id}</span>
+                          </div>
+                        </div>
+                      </td>
+                      <td><span style="color: #A0AEC0; font-size: 13px;">${item.category}</span></td>
+                      <td><span class="itemPrice">${item.price}</span></td>
+                      <td><span class="itemBadge" style="background: rgba(16, 185, 129, 0.15); color: #10B981; border: 1px solid rgba(16, 185, 129, 0.3);">${item.status}</span></td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Connected Operational Timeline -->
+          <div class="timelineCard">
+            <div class="cardHeader">
+              <div>
+                <h3 class="cardHeaderTitle">Linha do Tempo Operacional</h3>
+                <p class="cardHeaderSubtitle">+19% este mês</p>
+              </div>
+            </div>
+
+            <div class="timelineWrapper">
+              ${n.timeline.map((event, idx) => `
+                <div class="timelineItem">
+                  <div class="timelineIconWrapper" style="border-color: ${event.color}; color: ${event.color};">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                  </div>
+                  <div class="timelineContent">
+                    <div class="timelineTitle">${event.title}</div>
+                    <div class="timelineTime">${event.time}</div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- TAB 2: OPERATIONS VIEW (KANBAN OR APPOINTMENTS AGENDAMENTO)       -->
+      <!-- ================================================================= -->
+      <section id="view-operations" style="display: ${activeTab === 'operations' ? 'block' : 'none'};">
+        <div class="operationsContainer">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 16px;">
+            <div>
+              <h2 style="font-size: 20px; font-weight: 700; color: #FFF;">
+                ${n.isOrderType ? 'Gestão de Comandas & Cozinha' : 'Agenda de Atendimentos & Consultas'}
+              </h2>
+              <p style="font-size: 13px; color: #A0AEC0; margin-top: 2px;">
+                ${n.isOrderType ? 'Controle o fluxo operacional das comandas em tempo real.' : 'Controle horários, clientes e profissionais com confirmação em tempo real.'}
+              </p>
+            </div>
+            <button type="button" class="btnPrimary" style="background: var(--vision-brand-gradient);">
+              ${n.isOrderType ? '+ Nova Comanda' : '+ Novo Agendamento'}
+            </button>
+          </div>
+
+          ${n.isOrderType ? `
+            <!-- KANBAN BOARD -->
+            <div class="kanbanBoard">
+              <div class="kanbanColumn">
+                <div class="kanbanHeader">
+                  <span>1. Recebidos</span>
+                  <span style="background: rgba(255,255,255,0.1); padding: 2px 8px; border-radius: 9999px; font-size: 11px;">1</span>
+                </div>
+                <div class="orderCard">
+                  <div style="display: flex; justify-content: space-between; font-weight: 700; font-size: 13px;">
+                    <span>#042 • Marina Souza</span>
+                    <span style="color: #0075FF;">Mesa 03</span>
+                  </div>
+                  <div style="font-size: 12px; color: #A0AEC0; margin: 8px 0;">2x Cappuccino Italiano, 1x Croissant</div>
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px;">
+                    <strong style="color: #FFF; font-size: 14px;">R$ 44,00</strong>
+                    <button type="button" class="btnPrimary" style="padding: 4px 10px; font-size: 11px;">Iniciar Preparo →</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="kanbanColumn">
+                <div class="kanbanHeader">
+                  <span>2. Em Preparo</span>
+                  <span style="background: rgba(255,255,255,0.1); padding: 2px 8px; border-radius: 9999px; font-size: 11px;">1</span>
+                </div>
+                <div class="orderCard">
+                  <div style="display: flex; justify-content: space-between; font-weight: 700; font-size: 13px;">
+                    <span>#041 • Rodrigo Silva</span>
+                    <span style="color: #0075FF;">Balcão</span>
+                  </div>
+                  <div style="font-size: 12px; color: #A0AEC0; margin: 8px 0;">1x Espresso Duplo Fazenda</div>
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px;">
+                    <strong style="color: #FFF; font-size: 14px;">R$ 14,00</strong>
+                    <button type="button" class="btnPrimary" style="padding: 4px 10px; font-size: 11px;">Pronto →</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="kanbanColumn">
+                <div class="kanbanHeader">
+                  <span>3. Pronto p/ Entrega</span>
+                  <span style="background: rgba(255,255,255,0.1); padding: 2px 8px; border-radius: 9999px; font-size: 11px;">1</span>
+                </div>
+                <div class="orderCard">
+                  <div style="display: flex; justify-content: space-between; font-weight: 700; font-size: 13px;">
+                    <span>#040 • Beatriz Lima</span>
+                    <span style="color: #0075FF;">Mesa 07</span>
+                  </div>
+                  <div style="font-size: 12px; color: #A0AEC0; margin: 8px 0;">1x Cold Brew Canela</div>
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px;">
+                    <strong style="color: #FFF; font-size: 14px;">R$ 18,00</strong>
+                    <button type="button" class="btnPrimary" style="padding: 4px 10px; font-size: 11px;">Concluir</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="kanbanColumn">
+                <div class="kanbanHeader">
+                  <span>4. Concluídos</span>
+                  <span style="background: rgba(255,255,255,0.1); padding: 2px 8px; border-radius: 9999px; font-size: 11px;">12</span>
+                </div>
+                <div class="orderCard" style="opacity: 0.75;">
+                  <div style="display: flex; justify-content: space-between; font-weight: 700; font-size: 13px;">
+                    <span>#039 • Felipe Ramos</span>
+                    <span style="color: #10B981;">Pago</span>
+                  </div>
+                  <div style="font-size: 12px; color: #A0AEC0; margin: 6px 0;">2x Espresso, 1x Torta Brownie</div>
+                  <strong style="color: #FFF; font-size: 13px;">R$ 48,00</strong>
+                </div>
+              </div>
+            </div>
+          ` : `
+            <!-- SCHEDULING TIMELINE TABLE -->
+            <div class="tableCard">
+              <div class="tableWrapper">
+                <table class="visionTable">
+                  <thead>
+                    <tr>
+                      <th>Cliente</th>
+                      <th>Horário</th>
+                      <th>Procedimento / Serviço</th>
+                      <th>Profissional</th>
+                      <th>Valor</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>
+                        <div class="itemCell">
+                          <div class="itemAvatar" style="background: ${n.primary};">L</div>
+                          <div class="itemInfo">
+                            <span class="itemTitle">Lucas Oliveira</span>
+                            <span class="itemSub">(11) 98452-1190</span>
+                          </div>
+                        </div>
+                      </td>
+                      <td><span style="color: #FFF; font-weight: 600;">14:30 (Hoje)</span></td>
+                      <td><span style="color: #A0AEC0;">${n.catalog[0].name}</span></td>
+                      <td><span style="color: #FFF;">Dr(a). Principal</span></td>
+                      <td><span class="itemPrice">${n.catalog[0].price}</span></td>
+                      <td><span class="itemBadge" style="background: rgba(16,185,129,0.2); color: #10B981; border: 1px solid rgba(16,185,129,0.4);">Confirmado</span></td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <div class="itemCell">
+                          <div class="itemAvatar" style="background: ${n.primary};">G</div>
+                          <div class="itemInfo">
+                            <span class="itemTitle">Gabriel Mendes</span>
+                            <span class="itemSub">(11) 97120-8844</span>
+                          </div>
+                        </div>
+                      </td>
+                      <td><span style="color: #FFF; font-weight: 600;">15:15 (Hoje)</span></td>
+                      <td><span style="color: #A0AEC0;">${n.catalog[1].name}</span></td>
+                      <td><span style="color: #FFF;">Equipe Sênior</span></td>
+                      <td><span class="itemPrice">${n.catalog[1].price}</span></td>
+                      <td><span class="itemBadge" style="background: rgba(0,117,255,0.2); color: #0075FF; border: 1px solid rgba(0,117,255,0.4);">Aguardando</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          `}
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- TAB 3: CATALOG & SERVICES VIEW (FIGMA NODE 580:3399)              -->
+      <!-- ================================================================= -->
+      <section id="view-catalog" style="display: ${activeTab === 'catalog' ? 'block' : 'none'};">
+        <div class="tableCard">
+          <div class="cardHeader">
+            <div>
+              <h2 class="cardHeaderTitle">Catálogo Oficial de Itens & Serviços</h2>
+              <p class="cardHeaderSubtitle">Gerencie preços, disponibilidade e categorias do seu nicho</p>
+            </div>
+            <div class="cardActions">
+              <button type="button" class="btnPrimary" style="background: var(--vision-brand-gradient);">
+                + Adicionar Item
+              </button>
+            </div>
+          </div>
+
+          <div class="tableWrapper">
+            <table class="visionTable">
+              <thead>
+                <tr>
+                  <th>Item / Nome</th>
+                  <th>Categoria</th>
+                  <th>Preço Unitário</th>
+                  <th>Disponibilidade</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${n.catalog.map(item => `
+                  <tr>
+                    <td>
+                      <div class="itemCell">
+                        <div class="itemAvatar" style="background: ${n.primary};">${item.name.charAt(0)}</div>
+                        <div class="itemInfo">
+                          <span class="itemTitle">${item.name}</span>
+                          <span class="itemSub">SKU-00${item.id}</span>
+                        </div>
+                      </div>
+                    </td>
+                    <td><span style="color: #A0AEC0; font-size: 13px;">${item.category}</span></td>
+                    <td><span class="itemPrice">${item.price}</span></td>
+                    <td><span class="itemBadge" style="background: rgba(16, 185, 129, 0.15); color: #10B981; border: 1px solid rgba(16, 185, 129, 0.3);">${item.status}</span></td>
+                    <td>
+                      <button type="button" style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); color: #FFF; padding: 4px 10px; border-radius: 6px; font-size: 11px; cursor: pointer;">Editar</button>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- TAB 4: BILLING VIEW (FIGMA NODE 580:3007)                         -->
+      <!-- ================================================================= -->
+      <section id="view-billing" style="display: ${activeTab === 'billing' ? 'block' : 'none'};">
+        <div class="billingContainer">
+          
+          <div class="billingTopGrid">
+            <!-- Corporate Holographic Credit Card -->
+            <div class="creditCard" style="background: linear-gradient(135deg, rgba(6, 11, 40, 0.95) 0%, rgba(10, 14, 35, 0.95) 100%), linear-gradient(81.62deg, ${n.primary} 2.25%, ${n.secondary} 79.87%);">
+              <div class="cardChipWrapper">
+                <div class="cardChip"></div>
+                <span class="cardBrand">VISION PLATINUM</span>
+              </div>
+              <div class="cardNumber">7812 2139 0823 7916</div>
+              <div class="cardFooter">
+                <div>
+                  <span class="cardLabel">Titular da Conta</span>
+                  <span class="cardHolder">${n.tradeName.toUpperCase()}</span>
+                </div>
+                <div>
+                  <span class="cardLabel">Expira em</span>
+                  <span class="cardHolder">05/29</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Invoices List Card -->
+            <div class="invoicesCard">
+              <div class="invoicesHeader">
+                <h3 style="font-size: 16px; font-weight: 700; color: #FFF;">Faturas & Recibos</h3>
+                <button type="button" class="btnPrimary" style="padding: 4px 12px; font-size: 11px;">Ver Todas</button>
+              </div>
+              <div class="invoicesList">
+                <div class="invoiceItem">
+                  <div>
+                    <div style="font-weight: 700; font-size: 13px; color: #FFF;">Fatura #MS-415646</div>
+                    <div style="font-size: 11px; color: #A0AEC0;">01 de Março, 2026</div>
+                  </div>
+                  <div style="display: flex; align-items: center; gap: 12px;">
+                    <strong style="color: #FFF; font-size: 13px;">R$ 1.800,00</strong>
+                    <span style="font-size: 12px; color: #0075FF; cursor: pointer; font-weight: 600;">PDF ↗</span>
+                  </div>
+                </div>
+                <div class="invoiceItem">
+                  <div>
+                    <div style="font-weight: 700; font-size: 13px; color: #FFF;">Fatura #MS-415645</div>
+                    <div style="font-size: 11px; color: #A0AEC0;">01 de Fevereiro, 2026</div>
+                  </div>
+                  <div style="display: flex; align-items: center; gap: 12px;">
+                    <strong style="color: #FFF; font-size: 13px;">R$ 1.800,00</strong>
+                    <span style="font-size: 12px; color: #0075FF; cursor: pointer; font-weight: 600;">PDF ↗</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Payment Methods & Transaction History -->
+          <div class="billingBottomGrid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 24px;">
+            <!-- Payment Methods Card -->
+            <div class="paymentMethodsCard">
+              <h3 style="font-size: 16px; font-weight: 700; color: #FFF; margin-bottom: 16px;">Métodos de Pagamento Aceitos</h3>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                <div style="padding: 14px; border-radius: 12px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; gap: 10px;">
+                  <span style="font-size: 20px;">💳</span>
+                  <div>
+                    <div style="font-size: 12px; font-weight: 700; color: #FFF;">Mastercard **** 7916</div>
+                    <div style="font-size: 11px; color: #A0AEC0;">Principal</div>
+                  </div>
+                </div>
+                <div style="padding: 14px; border-radius: 12px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; gap: 10px;">
+                  <span style="font-size: 20px;">⚡</span>
+                  <div>
+                    <div style="font-size: 12px; font-weight: 700; color: #FFF;">Pix Instantâneo</div>
+                    <div style="font-size: 11px; color: #10B981;">Ativo</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Transaction History -->
+            <div class="paymentMethodsCard">
+              <h3 style="font-size: 16px; font-weight: 700; color: #FFF; margin-bottom: 16px;">Histórico de Transações</h3>
+              <div style="display: flex; flex-direction: column; gap: 10px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.06);">
+                  <div>
+                    <div style="font-size: 13px; font-weight: 700; color: #FFF;">Servidor & Nuvem Vercel</div>
+                    <div style="font-size: 11px; color: #A0AEC0;">27 Março 2026, 12:30</div>
+                  </div>
+                  <strong style="color: #E53E3E; font-size: 13px;">- R$ 120,00</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0;">
+                  <div>
+                    <div style="font-size: 13px; font-weight: 700; color: #FFF;">Recebimento de Comandas / Serviços</div>
+                    <div style="font-size: 11px; color: #A0AEC0;">27 Março 2026, 14:00</div>
+                  </div>
+                  <strong style="color: #10B981; font-size: 13px;">+ R$ 2.450,00</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Interactive JavaScript -->
   <script>
     function switchTab(tabId) {
-      document.querySelectorAll('.view-container').forEach(el => el.classList.remove('active'));
-      document.querySelectorAll('.nav-tab').forEach(el => el.classList.remove('active'));
-      document.getElementById(tabId).classList.add('active');
-      event.target.classList.add('active');
+      const views = ['dashboard', 'operations', 'catalog', 'billing'];
+      views.forEach(v => {
+        const el = document.getElementById('view-' + v);
+        if (el) el.style.display = (v === tabId) ? 'block' : 'none';
+        const nav = document.getElementById('nav-' + v);
+        if (nav) {
+          if (v === tabId) nav.classList.add('navItemActive');
+          else nav.classList.remove('navItemActive');
+        }
+      });
+      const tabSelect = document.getElementById('qa-tab-select');
+      if (tabSelect) tabSelect.value = tabId;
+
+      const titles = {
+        dashboard: 'Dashboard',
+        operations: 'Operações',
+        catalog: 'Catálogo & Serviços',
+        billing: 'Faturamento & Cobrança'
+      };
+      document.getElementById('topbar-breadcrumb-title').innerText = titles[tabId] || 'Dashboard';
+      document.getElementById('topbar-main-title').innerText = titles[tabId] || 'Dashboard';
     }
 
-    function togglePicker(pickerId) {
-      const p = document.getElementById(pickerId);
-      p.style.display = p.style.display === 'none' ? 'block' : 'none';
+    function switchNiche(nicheKey) {
+      window.location.href = '?niche=' + nicheKey + '&tab=' + (document.getElementById('qa-tab-select').value || 'dashboard');
     }
 
-    function updateColor(key, hex) {
-      document.getElementById('swatch-box-' + key).style.background = hex;
-      document.getElementById('swatch-hex-' + key).innerText = hex.toUpperCase();
-      document.getElementById('color-native-input').value = hex;
-      document.getElementById('color-hex-input').value = hex.toUpperCase();
-      document.getElementById('preview-btn-cta').style.background = hex;
-      document.getElementById('preview-logo-box').style.background = hex;
+    function switchLocale(loc) {
+      document.querySelectorAll('.localeBtn').forEach(b => b.classList.remove('localeBtnActive'));
+      event.target.classList.add('localeBtnActive');
     }
 
-    function simulateUpload() {
-      document.getElementById('dropzone-box').style.display = 'none';
-      document.getElementById('logo-preview-box').style.display = 'block';
-    }
-
-    function removeLogo() {
-      document.getElementById('dropzone-box').style.display = 'block';
-      document.getElementById('logo-preview-box').style.display = 'none';
+    function toggleMobileSidebar() {
+      const sb = document.getElementById('vision-sidebar');
+      const bd = document.getElementById('mobile-backdrop');
+      if (sb.classList.contains('drawerOpen')) {
+        sb.classList.remove('drawerOpen');
+        bd.classList.remove('backdropOpen');
+      } else {
+        sb.classList.add('drawerOpen');
+        bd.classList.add('backdropOpen');
+      }
     }
   </script>
 </body>
 </html>
 `;
+}
 
 const server = http.createServer((req, res) => {
+  const parsedUrl = url.parse(req.url, true);
+  const niche = parsedUrl.query.niche || 'coffee_shop';
+  const tab = parsedUrl.query.tab || 'dashboard';
+  const locale = parsedUrl.query.locale || 'pt-br';
+
   res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-  res.end(htmlContent);
+  res.end(renderHtml(niche, tab, locale));
 });
 
 server.listen(PORT, () => {
-  console.log(`Showcase server running at http://localhost:${PORT}`);
+  console.log(`Vision UI Showcase running at http://localhost:${PORT}`);
 });

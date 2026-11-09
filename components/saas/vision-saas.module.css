@@ -1,0 +1,950 @@
+/* ==========================================================================
+   VISION UI DASHBOARD DESIGN SYSTEM (FIGMA NODES 580:3777, 580:3399, 580:3007)
+   Estética Futurista Dark Glassmorphism, 8px Grid, Gradientes Sofisticados
+   ========================================================================== */
+
+.visionRoot {
+  min-height: 100vh;
+  width: 100%;
+  background: var(--vision-bg, #0F1535);
+  background-image: 
+    radial-gradient(ellipse at 15% 15%, rgba(20, 30, 85, 0.45) 0%, transparent 60%),
+    radial-gradient(ellipse at 85% 85%, rgba(30, 20, 80, 0.35) 0%, transparent 60%),
+    linear-gradient(159.02deg, #0F123B 14.25%, #090D2E 56.45%, #020515 86.14%);
+  background-attachment: fixed;
+  color: var(--vision-text, #FFFFFF);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  position: relative;
+  display: flex;
+  overflow-x: hidden;
+}
+
+/* ==========================================================================
+   SIDEBAR (Vertical à esquerda, colada ao topo/rodapé)
+   ========================================================================== */
+.visionSidebar {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  bottom: 16px;
+  width: 260px;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(127.09deg, rgba(6, 11, 40, 0.94) 19.41%, rgba(10, 14, 35, 0.69) 76.65%);
+  border: 1px solid rgba(226, 232, 240, 0.12);
+  border-radius: 20px;
+  backdrop-filter: blur(120px);
+  -webkit-backdrop-filter: blur(120px);
+  padding: 24px 16px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.sidebarHeader {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 8px 20px 8px;
+  border-bottom: 1px solid rgba(226, 232, 240, 0.12);
+  position: relative;
+}
+
+.sidebarLogoWrapper {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--vision-brand-gradient, linear-gradient(81.62deg, #3182CE 2.25%, #0075FF 79.87%));
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.sidebarLogoImg {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 4px;
+}
+
+.sidebarBrandInfo {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.sidebarBrandName {
+  font-size: 15px;
+  font-weight: 700;
+  color: #FFFFFF;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  letter-spacing: -0.2px;
+}
+
+.sidebarNicheBadge {
+  font-size: 11px;
+  color: var(--vision-muted, #A0AEC0);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Nav List */
+.sidebarNav {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 20px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.sidebarNav::-webkit-scrollbar {
+  display: none;
+}
+
+.navItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--vision-muted, #A0AEC0);
+  border: 1px solid transparent;
+  cursor: pointer;
+  text-align: left;
+  font-size: 13.5px;
+  font-weight: 600;
+  transition: all 0.18s ease;
+  width: 100%;
+}
+
+.navItem:hover {
+  background: rgba(255, 255, 255, 0.04);
+  color: #FFFFFF;
+}
+
+.navItemActive {
+  background: linear-gradient(126.97deg, rgba(6, 11, 40, 0.74) 28.26%, rgba(10, 14, 35, 0.71) 91.2%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #FFFFFF;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+}
+
+.navIconBox {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(26, 31, 56, 0.8);
+  color: #FFFFFF;
+  transition: all 0.18s ease;
+  flex-shrink: 0;
+}
+
+.navItemActive .navIconBox {
+  background: var(--vision-brand-gradient, linear-gradient(81.62deg, #3182CE 2.25%, #0075FF 79.87%));
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+/* Bottom Help Card (Figma Vision UI Component) */
+.sidebarHelpCard {
+  margin-top: auto;
+  margin-bottom: 12px;
+  padding: 16px;
+  border-radius: 16px;
+  background: linear-gradient(127.09deg, rgba(6, 11, 40, 0.94) 19.41%, rgba(10, 14, 35, 0.49) 76.65%);
+  border: 1px solid rgba(226, 232, 240, 0.12);
+  position: relative;
+  overflow: hidden;
+}
+
+.sidebarHelpCard::before {
+  content: '';
+  position: absolute;
+  top: -20px;
+  right: -20px;
+  width: 60px;
+  height: 60px;
+  background: var(--vision-brand-primary, #0075FF);
+  filter: blur(30px);
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.helpIconBox {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: #FFFFFF;
+  color: #0F1535;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 10px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+.helpTitle {
+  font-size: 13px;
+  font-weight: 700;
+  color: #FFFFFF;
+  margin-bottom: 4px;
+}
+
+.helpSubtitle {
+  font-size: 11px;
+  color: var(--vision-muted, #A0AEC0);
+  line-height: 1.4;
+  margin-bottom: 12px;
+}
+
+.helpBtn {
+  display: block;
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--vision-brand-gradient, linear-gradient(81.62deg, #3182CE 2.25%, #0075FF 79.87%));
+  color: #FFFFFF;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.helpBtn:hover {
+  transform: translateY(-1px);
+  opacity: 0.95;
+}
+
+/* Sidebar Discrete Footer Links */
+.sidebarFooter {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(226, 232, 240, 0.1);
+}
+
+.footerLink {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--vision-muted, #A0AEC0);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  padding: 6px 8px;
+  border-radius: 8px;
+  transition: all 0.15s ease;
+}
+
+.footerLink:hover {
+  color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+/* ==========================================================================
+   MAIN CONTENT WRAPPER & TOPBAR
+   ========================================================================== */
+.visionMain {
+  flex: 1;
+  margin-left: 292px; /* 260px sidebar + 32px spacing */
+  padding: 16px 24px 48px 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.visionTopbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 24px;
+  margin-bottom: 24px;
+  border-radius: 18px;
+  background: linear-gradient(127.09deg, rgba(6, 11, 40, 0.74) 19.41%, rgba(10, 14, 35, 0.49) 76.65%);
+  border: 1px solid rgba(226, 232, 240, 0.12);
+  backdrop-filter: blur(120px);
+  -webkit-backdrop-filter: blur(120px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+.topbarBreadcrumbCol {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.breadcrumbText {
+  font-size: 12px;
+  color: var(--vision-muted, #A0AEC0);
+  font-weight: 500;
+}
+
+.topbarHeading {
+  font-size: 18px;
+  font-weight: 700;
+  color: #FFFFFF;
+  letter-spacing: -0.3px;
+}
+
+.topbarActions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+/* Search bar */
+.searchBox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 14px;
+  background: rgba(15, 20, 53, 0.6);
+  border: 1px solid rgba(226, 232, 240, 0.12);
+  color: #FFFFFF;
+  width: 220px;
+  transition: all 0.2s ease;
+}
+
+.searchBox:focus-within {
+  border-color: var(--vision-brand-primary, #0075FF);
+  box-shadow: 0 0 0 2px rgba(0, 117, 255, 0.25);
+  width: 260px;
+}
+
+.searchInput {
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #FFFFFF;
+  font-size: 12.5px;
+  width: 100%;
+}
+
+.searchInput::placeholder {
+  color: var(--vision-muted, #A0AEC0);
+}
+
+/* Status Badge */
+.statusBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 9999px;
+  background: rgba(1, 181, 116, 0.12);
+  border: 1px solid rgba(1, 181, 116, 0.28);
+  color: #01B574;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.statusDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #01B574;
+  box-shadow: 0 0 8px #01B574;
+  animation: pulseDot 2s infinite;
+}
+
+@keyframes pulseDot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.85); }
+}
+
+/* Locale Switcher */
+.localeSelector {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(15, 20, 53, 0.6);
+  border: 1px solid rgba(226, 232, 240, 0.12);
+  border-radius: 10px;
+  padding: 3px;
+}
+
+.localeBtn {
+  padding: 4px 8px;
+  border-radius: 7px;
+  border: none;
+  background: transparent;
+  color: var(--vision-muted, #A0AEC0);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.localeBtnActive {
+  background: var(--vision-brand-primary, #0075FF);
+  color: #FFFFFF;
+}
+
+/* Mobile Toggle */
+.mobileToggleBtn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #FFFFFF;
+  cursor: pointer;
+}
+
+/* ==========================================================================
+   CARDS & GRIDS (8px SCALE, VISION UI SPEC)
+   ========================================================================== */
+.cardGlass {
+  background: linear-gradient(127.09deg, rgba(6, 11, 40, 0.94) 19.41%, rgba(10, 14, 35, 0.49) 76.65%);
+  border: 1px solid rgba(226, 232, 240, 0.12);
+  border-radius: 20px;
+  backdrop-filter: blur(120px);
+  -webkit-backdrop-filter: blur(120px);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+  padding: 24px;
+  position: relative;
+  overflow: hidden;
+}
+
+/* ROW 1: MINI STATS GRID (4 CARDS) */
+.miniStatsGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+.statCard {
+  background: linear-gradient(127.09deg, rgba(6, 11, 40, 0.94) 19.41%, rgba(10, 14, 35, 0.49) 76.65%);
+  border: 1px solid rgba(226, 232, 240, 0.12);
+  border-radius: 20px;
+  padding: 18px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.statCard:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+.statInfo {
+  display: flex;
+  flex-direction: column;
+}
+
+.statSubtitle {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--vision-muted, #A0AEC0);
+  letter-spacing: 0.5px;
+  margin-bottom: 4px;
+}
+
+.statValueRow {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.statValue {
+  font-size: 22px;
+  font-weight: 700;
+  color: #FFFFFF;
+  letter-spacing: -0.3px;
+}
+
+.statBadgePositive {
+  font-size: 12px;
+  font-weight: 700;
+  color: #01B574;
+}
+
+.statBadgeNeutral {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--vision-muted, #A0AEC0);
+}
+
+.statIconBox {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--vision-brand-gradient, linear-gradient(81.62deg, #3182CE 2.25%, #0075FF 79.87%));
+  color: #FFFFFF;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  flex-shrink: 0;
+}
+
+/* ROW 2: FEATURED CARDS (WELCOME + SATISFACTION GAUGE) */
+.featuredGrid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+.welcomeCard {
+  position: relative;
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 320px;
+}
+
+.welcomeGlowArt {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 45%;
+  background: radial-gradient(circle at 70% 40%, var(--vision-brand-primary, #0075FF) 0%, transparent 70%);
+  opacity: 0.25;
+  pointer-events: none;
+}
+
+.welcomeEyebrow {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--vision-muted, #A0AEC0);
+  margin-bottom: 6px;
+}
+
+.welcomeTitle {
+  font-size: 26px;
+  font-weight: 700;
+  color: #FFFFFF;
+  letter-spacing: -0.4px;
+  margin-bottom: 12px;
+  max-width: 80%;
+}
+
+.welcomeDesc {
+  font-size: 14px;
+  color: var(--vision-muted, #A0AEC0);
+  line-height: 1.6;
+  max-width: 75%;
+  margin-bottom: 24px;
+}
+
+.welcomeCtaLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #FFFFFF;
+  font-size: 13.5px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  padding: 0;
+  transition: gap 0.2s ease;
+}
+
+.welcomeCtaLink:hover {
+  gap: 12px;
+  color: var(--vision-brand-accent, #0075FF);
+}
+
+/* Satisfaction Gauge Card */
+.satisfactionCard {
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  justify-content: space-between;
+}
+
+.cardHeaderRow {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.cardHeaderTitle {
+  font-size: 16px;
+  font-weight: 700;
+  color: #FFFFFF;
+}
+
+.cardHeaderSubtitle {
+  font-size: 12px;
+  color: var(--vision-muted, #A0AEC0);
+}
+
+.gaugeContainer {
+  position: relative;
+  width: 180px;
+  height: 180px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 12px 0;
+}
+
+.gaugeSvg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.gaugeCenterText {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.gaugePercentage {
+  font-size: 34px;
+  font-weight: 800;
+  color: #FFFFFF;
+  letter-spacing: -0.5px;
+}
+
+.gaugeLegend {
+  font-size: 11px;
+  color: var(--vision-muted, #A0AEC0);
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+.satisfactionFooterBox {
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: rgba(15, 20, 53, 0.7);
+  border: 1px solid rgba(226, 232, 240, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--vision-muted, #A0AEC0);
+}
+
+/* ROW 3: CHARTS GRID (ACTIVE USERS / BAR CHART + SALES OVERVIEW AREA CHART) */
+.chartsGrid {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+.chartCard {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+}
+
+.chartCanvasWrapper {
+  width: 100%;
+  height: 220px;
+  position: relative;
+  margin: 16px 0;
+}
+
+.microStatsRow {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(226, 232, 240, 0.08);
+}
+
+.microStatItem {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.microStatLabel {
+  font-size: 11px;
+  color: var(--vision-muted, #A0AEC0);
+}
+
+.microStatValue {
+  font-size: 15px;
+  font-weight: 700;
+  color: #FFFFFF;
+}
+
+.microProgressBar {
+  width: 100%;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 2px;
+  overflow: hidden;
+  margin-top: 4px;
+}
+
+.microProgressFill {
+  height: 100%;
+  background: var(--vision-brand-primary, #0075FF);
+  border-radius: 2px;
+}
+
+/* ROW 4: RECENT PROJECTS/ORDERS TABLE & TIMELINE */
+.bottomGrid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 24px;
+}
+
+/* VISION UI TABLE STYLES (Tables Screen 580:3399) */
+.visionTable {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13px;
+  margin-top: 12px;
+}
+
+.visionTable th {
+  padding: 12px 14px;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--vision-muted, #A0AEC0);
+  border-bottom: 1px solid rgba(226, 232, 240, 0.08);
+  letter-spacing: 0.5px;
+}
+
+.visionTable td {
+  padding: 14px;
+  color: #FFFFFF;
+  border-bottom: 1px solid rgba(226, 232, 240, 0.05);
+  vertical-align: middle;
+}
+
+.visionTable tr:last-child td {
+  border-bottom: none;
+}
+
+.visionTable tr:hover td {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.badgePill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+}
+
+.badgeSuccess {
+  background: rgba(1, 181, 116, 0.15);
+  border: 1px solid rgba(1, 181, 116, 0.35);
+  color: #01B574;
+}
+
+.badgeInfo {
+  background: rgba(0, 117, 255, 0.15);
+  border: 1px solid rgba(0, 117, 255, 0.35);
+  color: #3182CE;
+}
+
+.badgeWarning {
+  background: rgba(255, 181, 71, 0.15);
+  border: 1px solid rgba(255, 181, 71, 0.35);
+  color: #FFB547;
+}
+
+.badgeDanger {
+  background: rgba(227, 26, 26, 0.15);
+  border: 1px solid rgba(227, 26, 26, 0.35);
+  color: #E31A1A;
+}
+
+/* TIMELINE (Figma Node 580:3777) */
+.timelineList {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  position: relative;
+  padding-left: 20px;
+  margin-top: 16px;
+}
+
+.timelineList::before {
+  content: '';
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  left: 9px;
+  width: 2px;
+  background: rgba(226, 232, 240, 0.1);
+}
+
+.timelineItem {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.timelineDot {
+  position: absolute;
+  left: -20px;
+  top: 2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0F1535;
+  border: 2px solid var(--vision-brand-primary, #0075FF);
+  box-shadow: 0 0 10px var(--vision-brand-primary, #0075FF);
+}
+
+.timelineTitle {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #FFFFFF;
+}
+
+.timelineTime {
+  font-size: 11.5px;
+  color: var(--vision-muted, #A0AEC0);
+  margin-top: 2px;
+}
+
+/* ==========================================================================
+   BILLING SCREEN STYLES (Figma Node 580:3007)
+   ========================================================================== */
+.creditCardWidget {
+  border-radius: 20px;
+  padding: 24px;
+  background: var(--vision-brand-gradient, linear-gradient(81.62deg, #3182CE 2.25%, #0075FF 79.87%));
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.4);
+  position: relative;
+  overflow: hidden;
+  min-height: 180px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+.creditCardWidget::after {
+  content: '';
+  position: absolute;
+  top: -30%;
+  right: -20%;
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  pointer-events: none;
+}
+
+.cardChip {
+  width: 36px;
+  height: 26px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.cardNumberText {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: #FFFFFF;
+}
+
+.cardDetailsRow {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.85);
+  text-transform: uppercase;
+}
+
+/* ==========================================================================
+   RESPONSIVE BREAKPOINTS (1440px, 1024px, 768px, 390px, 360px)
+   ========================================================================== */
+@media (max-width: 1200px) {
+  .miniStatsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .featuredGrid, .chartsGrid, .bottomGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 1024px) {
+  .visionSidebar {
+    transform: translateX(-110%);
+    box-shadow: 0 0 50px rgba(0, 0, 0, 0.7);
+  }
+  .visionSidebar.drawerOpen {
+    transform: translateX(0);
+  }
+  .visionMain {
+    margin-left: 0;
+    padding: 16px;
+  }
+  .mobileToggleBtn {
+    display: inline-flex;
+  }
+}
+
+@media (max-width: 640px) {
+  .miniStatsGrid {
+    grid-template-columns: 1fr;
+  }
+  .topbarActions {
+    gap: 8px;
+  }
+  .searchBox {
+    display: none;
+  }
+  .welcomeTitle {
+    font-size: 22px;
+    max-width: 100%;
+  }
+  .welcomeDesc {
+    max-width: 100%;
+  }
+  .microStatsRow {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

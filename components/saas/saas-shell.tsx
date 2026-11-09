@@ -1,24 +1,18 @@
 'use client';
 
-import React from 'react';
-import Link from 'next/link';
+import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import {
-  ArrowLeft,
-  Building2,
-  CheckCircle2,
-  Scissors,
-  Coffee,
-  Utensils,
-  Stethoscope,
-  Activity,
-  Shirt,
-} from 'lucide-react';
-import { SaasOperationalData, BusinessNiche } from '@/lib/saas/types';
-import { SaasKPIsView } from './saas-kpis';
-import { SaasSchedulingView } from './saas-scheduling-view';
-import { SaasOrdersView } from './saas-orders-view';
-import s from './saas.module.css';
+import { SaasOperationalData } from '@/lib/saas/types';
+import { SaasSupportedLocale, normalizeSaasLocale } from '@/lib/saas/i18n';
+import { getVisionTokens } from './vision-theme';
+import { VisionSidebar, VisionTab } from './vision-sidebar';
+import { VisionTopbar } from './vision-topbar';
+import { VisionDashboardView } from './vision-dashboard-view';
+import { VisionOperationsView } from './vision-operations-view';
+import { VisionCatalogView } from './vision-catalog-view';
+import { VisionTeamView } from './vision-team-view';
+import { VisionBillingView } from './vision-billing-view';
+import s from './vision-saas.module.css';
 
 interface SaasShellProps {
   data: SaasOperationalData;
@@ -27,133 +21,114 @@ interface SaasShellProps {
 
 export function SaasShell({ data, userTenants = [] }: SaasShellProps) {
   const router = useRouter();
-  const { tenant, nicheDef, appointments, services, professionals, products, orders, kpis } = data;
+  const { tenant, nicheDef } = data;
 
-  const isSchedulingNiche = ['barbershop', 'dentist', 'clinic'].includes(tenant.businessType);
+  const [activeTab, setActiveTab] = useState<VisionTab>('dashboard');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [locale, setLocale] = useState<SaasSupportedLocale>(() =>
+    normalizeSaasLocale(tenant.locale || 'pt-br')
+  );
+
+  // Deriva tokens oficiais Vision UI baseados na identidade do tenant
+  const visionTokens = getVisionTokens(tenant.brandTheme);
 
   const styleVariables = {
-    '--saas-canvas': '#F8FAFC',
-    '--saas-surface': '#FFFFFF',
-    '--saas-border': 'rgba(20, 38, 61, 0.08)',
-    '--saas-text-base': '#0F172A',
-    '--saas-text-muted': '#64748B',
-    '--saas-brand-primary': tenant.brandTheme?.primary || '#14263D',
-    '--saas-brand-secondary': tenant.brandTheme?.secondary || '#0B1522',
-    '--saas-brand-accent': tenant.brandTheme?.accent || '#D4A373',
-    '--saas-primary': tenant.brandTheme?.primary || '#14263D',
-    '--saas-secondary': tenant.brandTheme?.secondary || '#0B1522',
-    '--saas-accent': tenant.brandTheme?.accent || '#D4A373',
+    '--vision-bg': visionTokens.canvasBg,
+    '--vision-card-bg': visionTokens.cardBg,
+    '--vision-card-border': visionTokens.cardBorder,
+    '--vision-text': visionTokens.textPrimary,
+    '--vision-muted': visionTokens.textMuted,
+    '--vision-brand-primary': visionTokens.brandPrimary,
+    '--vision-brand-secondary': visionTokens.brandSecondary,
+    '--vision-brand-accent': visionTokens.brandAccent,
+    '--vision-brand-gradient': visionTokens.brandGradient,
+    '--vision-brand-glow': visionTokens.brandGlow,
+    '--saas-canvas': visionTokens.canvasBg,
+    '--saas-surface': '#10153B',
+    '--saas-text-base': '#FFFFFF',
+    '--saas-text-muted': '#A0AEC0',
+    '--saas-primary': visionTokens.brandPrimary,
+    '--saas-secondary': visionTokens.brandSecondary,
+    '--saas-accent': visionTokens.brandAccent,
   } as React.CSSProperties;
 
-  function getNicheIcon(niche: BusinessNiche) {
-    switch (niche) {
-      case 'barbershop':
-        return <Scissors size={18} />;
-      case 'coffee_shop':
-        return <Coffee size={18} />;
-      case 'restaurant':
-        return <Utensils size={18} />;
-      case 'dentist':
-        return <Stethoscope size={18} />;
-      case 'clinic':
-        return <Activity size={18} />;
-      case 'clothing_store':
-        return <Shirt size={18} />;
-      default:
-        return <Building2 size={18} />;
-    }
-  }
-
   return (
-    <div className={s.saasRoot} style={styleVariables}>
-      {/* Topbar */}
-      <header className={s.saasTopbar}>
-        <div className={s.topbarLeft}>
-          <Link href="/cliente" className={s.backHubBtn}>
-            <ArrowLeft size={14} />
-            <span>Voltar à central OpenPage</span>
-          </Link>
+    <div className={s.visionRoot} style={styleVariables}>
+      {/* 1. Sidebar Vertical Oficial (Figma Vision UI) */}
+      <VisionSidebar
+        activeTab={activeTab}
+        onTabChange={tab => {
+          setActiveTab(tab);
+          setSearchQuery('');
+        }}
+        tradeName={tenant.trade_name}
+        nicheTitle={nicheDef.title}
+        businessType={tenant.businessType}
+        logoUrl={tenant.logo_url}
+        locale={locale}
+        isDrawerOpen={isDrawerOpen}
+        onCloseDrawer={() => setIsDrawerOpen(false)}
+      />
 
-          <div className={s.brandIdentity}>
-            <div className={s.brandLogo}>
-              {tenant.logo_url ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={tenant.logo_url}
-                  alt={tenant.trade_name}
-                  style={{ width: '100%', height: '100%', objectFit: 'contain', padding: 2 }}
-                />
-              ) : (
-                getNicheIcon(tenant.businessType)
-              )}
-            </div>
-            <div className={s.brandInfo}>
-              <span className={s.brandName}>{tenant.trade_name}</span>
-              <span className={s.nicheBadge}>{nicheDef.title}</span>
-            </div>
-          </div>
-        </div>
+      {/* 2. Área de Conteúdo Principal */}
+      <div className={s.visionMain}>
+        {/* Topbar no topo da tela */}
+        <VisionTopbar
+          activeTab={activeTab}
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+          locale={locale}
+          onLocaleChange={setLocale}
+          userTenants={userTenants}
+          currentTenantId={tenant.id}
+          onTenantChange={tId => router.push(`/cliente/saas?tenant=${tId}`)}
+          onToggleMobileMenu={() => setIsDrawerOpen(!isDrawerOpen)}
+        />
 
-        <div className={s.topbarRight}>
-          {userTenants.length > 1 && (
-            <select
-              className={s.tenantSelector}
-              value={tenant.id}
-              onChange={e => router.push(`/cliente/saas?tenant=${e.target.value}`)}
-            >
-              {userTenants.map(t => (
-                <option key={t.id} value={t.id}>
-                  {t.trade_name}
-                </option>
-              ))}
-            </select>
+        {/* View da Aba Ativa */}
+        <main>
+          {activeTab === 'dashboard' && (
+            <VisionDashboardView
+              data={data}
+              locale={locale}
+              onOpenOperations={() => setActiveTab('operations')}
+              onOpenCatalog={() => setActiveTab('catalog')}
+            />
           )}
 
-          <div
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 6,
-              padding: '6px 12px',
-              borderRadius: 9999,
-              background: 'rgba(16, 185, 129, 0.12)',
-              border: '1px solid rgba(16, 185, 129, 0.25)',
-              color: '#059669',
-              fontSize: 12,
-              fontWeight: 700,
-            }}
-          >
-            <CheckCircle2 size={14} />
-            <span>SaaS Operacional</span>
-          </div>
-        </div>
-      </header>
+          {activeTab === 'operations' && (
+            <VisionOperationsView
+              data={data}
+              locale={locale}
+              searchQuery={searchQuery}
+            />
+          )}
 
-      {/* Main Container */}
-      <main className={s.saasContent}>
-        {/* Real-time KPIs */}
-        <SaasKPIsView kpis={kpis} currency={tenant.currency || 'BRL'} niche={tenant.businessType} locale={tenant.locale} />
+          {activeTab === 'catalog' && (
+            <VisionCatalogView
+              data={data}
+              locale={locale}
+              searchQuery={searchQuery}
+            />
+          )}
 
-        {/* Niche Specialized View */}
-        {isSchedulingNiche ? (
-          <SaasSchedulingView
-            tenantId={tenant.id}
-            niche={tenant.businessType}
-            currency={tenant.currency || 'BRL'}
-            appointments={appointments}
-            services={services}
-            professionals={professionals}
-          />
-        ) : (
-          <SaasOrdersView
-            tenantId={tenant.id}
-            niche={tenant.businessType}
-            currency={tenant.currency || 'BRL'}
-            orders={orders}
-            products={products}
-          />
-        )}
-      </main>
+          {activeTab === 'team' && (
+            <VisionTeamView
+              data={data}
+              locale={locale}
+              searchQuery={searchQuery}
+            />
+          )}
+
+          {activeTab === 'billing' && (
+            <VisionBillingView
+              data={data}
+              locale={locale}
+            />
+          )}
+        </main>
+      </div>
     </div>
   );
 }
