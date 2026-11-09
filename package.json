@@ -13,7 +13,8 @@
     "typecheck": "tsc --noEmit",
     "test:portal": "tsx scripts/test_project_portal.mjs",
     "test:i18n": "tsx scripts/test_certificates_and_i18n.mjs",
-    "test:saas": "tsx scripts/test_saas_factory.mjs"
+    "test:saas": "tsx scripts/test_saas_factory.mjs",
+    "test:db": "node --env-file=.env.local scripts/verify_db_schema_integrity.mjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
