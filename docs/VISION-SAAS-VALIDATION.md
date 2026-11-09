@@ -41,7 +41,7 @@ Acessibilidade: labels de formulário, foco visível, drawer com Escape e conten
 
 ```sh
 mkdir -p work/vision
-node_modules/.bin/esbuild scripts/fixtures/vision-harness.tsx --bundle --jsx=automatic --loader:.module.css=local-css --define:process.env={} --alias:next/navigation=./scripts/fixtures/vision-router.tsx --alias:next/link=./scripts/fixtures/vision-router.tsx --alias:@/lib/saas/service=./scripts/fixtures/vision-actions.ts --external:/saas/* --outfile=work/vision/after.js
+node_modules/.bin/esbuild scripts/fixtures/vision-harness.tsx --bundle --jsx=automatic --loader:.module.css=local-css --define:process.env={} --alias:next/navigation=./scripts/fixtures/vision-router.tsx --alias:next/link=./scripts/fixtures/vision-router.tsx --alias:@/lib/saas/service=./scripts/fixtures/vision-actions.ts --alias:@/lib/saas/automation/actions=./scripts/fixtures/vision-actions.ts --alias:@/lib/saas/automation/push-actions=./scripts/fixtures/vision-actions.ts --external:/saas/* --outfile=work/vision/after.js
 node scripts/test_vision_components.cjs
 VISION_TEST_EMPTY=1 node scripts/test_vision_components.cjs
 node --import tsx scripts/test_vision_analytics.ts
@@ -70,3 +70,5 @@ O cliente confirmou login no preview como migkkja@gmail.com e enviou uma captura
 - Adicionadas abas Clientes, Análises, Raio-X, Modo Resgate, Configurações e Suporte; períodos Hoje/Semana/Mês no dashboard. Clientes e profissionais têm criação/edição autorizada por tenant; configurações comerciais são persistidas no servidor. O Raio-X atual resume registros e expediente; Resgate filtra ausência de retorno em registros carregados, sem envio de campanha. Isso NÃO equivale à paridade completa com o Raio-X 4.0, scheduler, push, ocupação por minuto, campanhas, fila de espera e livro-caixa do template original. Essas funções continuam pendentes de adaptação segura ao Neon; não há botões alegando execução dessas automações.
 
 Testes regionais: scripts/test_regional_settings.ts e scripts/test_vision_regional.cjs. A suíte de componentes anterior delega para a suíte regional, pois o contrato antigo de seletor manual deixou de existir. Fixtures de navegador não comprovam autenticação nem persistência real por HTTP.
+
+A implementação posterior de regras operacionais, integração regional externa e Web Push opcional está descrita em REGIONAL-AUTOMATIONS.md. Os limites de autenticação real e publicação continuam válidos; as limitações antigas de prevenção de colisão/ocupação foram tratadas nessa branch, sem implicar validação end-to-end.

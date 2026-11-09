@@ -1,4 +1,5 @@
 "use client";
+import { VisionAutomationView } from "./vision-automation-view";
 import { VisionRecordsView } from "./vision-records-view";
 import type { SaasOperationalData } from "@/lib/saas/types";
 import { formatSaasMoney, type SaasSupportedLocale } from "@/lib/saas/i18n";
@@ -12,6 +13,7 @@ export function VisionBillingView(props: {
   searchQuery?: string;
 }) {
   const a = operationalSeries(props.data);
+  if(props.data.automation) return <VisionAutomationView data={props.data} locale={props.locale} mode="billing"/>;
   return (
     <div className={s.recordsView}>
       <div className={s.recordCards}>

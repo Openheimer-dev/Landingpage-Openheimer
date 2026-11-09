@@ -12,6 +12,7 @@ import { VisionOperationsView } from "./vision-operations-view";
 import { VisionCatalogView } from "./vision-catalog-view";
 import { VisionTeamView } from "./vision-team-view";
 import { VisionBusinessView } from "./vision-business-view";
+import { VisionAutomationView } from "./vision-automation-view";
 import { VisionBillingView } from "./vision-billing-view";
 import s from "./vision-saas.module.css";
 
@@ -137,6 +138,7 @@ export function SaasShell({ data, userTenants = [] }: SaasShellProps) {
             />
           )}
 
+          {activeTab === "queue" && data.automation && <VisionAutomationView data={data} locale={locale} mode="queue"/>}
           {activeTab === "billing" && (
             <VisionBillingView data={data} locale={locale} />
           )}

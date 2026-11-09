@@ -1,4 +1,5 @@
 "use client";
+import { VisionAutomationView } from "./vision-automation-view";
 import { VisionPeopleEditor } from "./vision-people-editor";
 import { useState } from "react";
 import Link from "next/link";
@@ -101,6 +102,7 @@ export function VisionBusinessView({
       setBusy(false);
     }
   }
+  if (data.automation && (mode === "diagnosis" || mode === "rescue")) return <VisionAutomationView data={data} locale={locale} mode={mode}/>;
   return (
     <div className={s.recordsView}>
       <div>
@@ -265,6 +267,7 @@ export function VisionBusinessView({
           </article>
         </>
       )}
+      {mode === "settings" && data.automation && <VisionAutomationView data={data} locale={locale} mode="settings"/>}
     </div>
   );
 }

@@ -3,7 +3,7 @@ export const siteConfig = {
   title: "Miguel de Cassio Openheimer | Desenvolvimento web e UI/UX",
   description:
     "Desenvolvo sites modernos e interfaces intuitivas. Conheça meus serviços de desenvolvimento web, manutenção, web design e UI/UX.",
-  url: process.env.NEXT_PUBLIC_SITE_URL || "https://openpage-blush.vercel.app",
+  url: process.env.NEXT_PUBLIC_SITE_URL || "https://openheimer.vercel.app",
 };
 // Número fornecido pelo titular no site original. Substitua aqui para atualizar todos os CTAs.
 export const contactConfig = {

@@ -1,5 +1,6 @@
 "use client";
 
+import { automationCopy } from "@/lib/saas/automation/copy";
 import React from "react";
 import { visionCopy as copy } from "@/lib/saas/vision-copy";
 import { Search, Menu } from "lucide-react";
@@ -32,6 +33,8 @@ export function VisionTopbar({
 
   function getHeadingTitle(tab: VisionTab): string {
     switch (tab) {
+      case "queue":
+        return automationCopy(locale,"queue");
       case "dashboard":
         return t.vision?.dashboard || "Dashboard";
       case "operations":

@@ -221,6 +221,7 @@ export const saasServices = pgTable('saas_services', {
   created_at: timestamp({ withTimezone: true, mode: 'string' }).notNull().defaultNow(),
 }, t => [
   index('saas_service_tenant').on(t.tenant_id),
+  uniqueIndex('saas_services_id_tenant').on(t.id,t.tenant_id),
 ]);
 
 export const saasProfessionals = pgTable('saas_professionals', {
@@ -236,6 +237,7 @@ export const saasProfessionals = pgTable('saas_professionals', {
   created_at: timestamp({ withTimezone: true, mode: 'string' }).notNull().defaultNow(),
 }, t => [
   index('saas_prof_tenant').on(t.tenant_id),
+  uniqueIndex('saas_professionals_id_tenant').on(t.id,t.tenant_id),
 ]);
 
 export const saasAppointments = pgTable('saas_appointments', {
@@ -248,6 +250,8 @@ export const saasAppointments = pgTable('saas_appointments', {
   customer_email: text(),
   scheduled_at: timestamp({ withTimezone: true, mode: 'string' }).notNull(),
   duration_minutes: integer().notNull().default(30),
+  buffer_minutes: integer().notNull().default(0),
+  hold_expires_at: timestamp({ withTimezone: true, mode: 'string' }),
   total_price_cents: integer().notNull().default(0),
   status: text().notNull().default('confirmed'), // pending, confirmed, completed, cancelled, no_show
   notes: text().notNull().default(''),
@@ -255,6 +259,7 @@ export const saasAppointments = pgTable('saas_appointments', {
 }, t => [
   index('saas_appt_tenant').on(t.tenant_id, t.scheduled_at),
   index('saas_appt_prof').on(t.professional_id),
+  uniqueIndex('saas_appointments_id_tenant').on(t.id,t.tenant_id),
 ]);
 
 export const saasProducts = pgTable('saas_products', {
@@ -319,6 +324,7 @@ export const saasCustomers = pgTable('saas_customers', {
   created_at: timestamp({ withTimezone: true, mode: 'string' }).notNull().defaultNow(),
 }, t => [
   index('saas_customer_tenant').on(t.tenant_id),
+  uniqueIndex('saas_customers_id_tenant').on(t.id,t.tenant_id),
 ]);
 
 export const saasOperatingHours = pgTable('saas_operating_hours', {

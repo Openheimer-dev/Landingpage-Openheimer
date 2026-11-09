@@ -74,7 +74,7 @@ export function VisionRecordsView({
           customerPhone: String(form.get("phone")),
           serviceId: String(form.get("item")),
           professionalId: String(form.get("professional")) || undefined,
-          scheduledAt: new Date(String(form.get("date"))).toISOString(),
+          scheduledAt: String(form.get("date")),
           notes: String(form.get("notes") || ""),
         });
       else {
