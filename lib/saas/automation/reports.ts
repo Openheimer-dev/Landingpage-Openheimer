@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { saasTenants, saasProfessionals } from "@/lib/db/schema";
 import { operationalReports } from "@/lib/db/automation-schema";
 import { availability, dayInZone, occupied, financialSummary } from "./engine";
+import { operationalRules } from "./insights";
 import { loadAutomationData } from "./queries";
 export async function generateOperationalReport(
   tenant: typeof saasTenants.$inferSelect,
@@ -77,6 +78,16 @@ export async function generateOperationalReport(
       .length,
     completed: records.filter((b) => b.status === "completed").length,
     cancelled: records.filter((b) => b.status === "cancelled").length,
+    insights: operationalRules({
+      bookings: data.bookings,
+      day: input.day,
+      zone: tenant.timezone,
+      capacityMinutes: capacity,
+      occupiedMinutes: busy,
+      incomeCents: finances.income,
+      goalCents: data.settings.dailyGoalCents,
+      lowOccupancyPercent: data.settings.lowOccupancyPercent,
+    }),
     generatedAt: new Date().toISOString(),
   };
   const inserted = await db()

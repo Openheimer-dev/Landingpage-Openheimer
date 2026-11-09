@@ -43,6 +43,13 @@ const { chromium } = require("playwright"),
         content: fs.readFileSync("work/vision/after.js", "utf8"),
       });
       await page.getByTestId("dashboard").waitFor();
+      if (width === 390 && (await page.locator('[data-tone="light"]').count()))
+        assert.notEqual(
+          await page
+            .getByRole("button", { name: "Abrir navegação" })
+            .evaluate((el) => getComputedStyle(el).color),
+          "rgb(255, 255, 255)",
+        );
       async function tab(id) {
         if (width < 1100)
           await page.getByRole("button", { name: "Abrir navegação" }).click();
@@ -60,6 +67,16 @@ const { chromium } = require("playwright"),
       ]) {
         await tab(id);
         await page.locator("[data-saas-view] h2").first().waitFor();
+        if (
+          niche === "barbershop" &&
+          ["settings", "billing", "diagnosis"].includes(id)
+        ) {
+          fs.mkdirSync("work/vision/automation", { recursive: true });
+          await page.screenshot({
+            path: `work/vision/automation/${id}-${width}.png`,
+            fullPage: true,
+          });
+        }
         assert(
           await page.evaluate(
             () => document.documentElement.scrollWidth <= innerWidth,

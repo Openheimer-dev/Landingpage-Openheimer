@@ -97,13 +97,11 @@ export async function saveAutomationSettings(
         target: [saasModules.tenant_id, saasModules.module_key],
         set: { config: JSON.stringify(settings) },
       });
-    await tx
-      .insert(saasAudit)
-      .values({
-        tenant_id: input.tenantId,
-        actor_id: actor,
-        action: "automation_settings_updated",
-      });
+    await tx.insert(saasAudit).values({
+      tenant_id: input.tenantId,
+      actor_id: actor,
+      action: "automation_settings_updated",
+    });
   });
   refreshed();
 }
@@ -240,26 +238,22 @@ export async function saveScheduleBlock(input: {
           .limit(1);
         if (!p) throw new Error("Professional not found");
       }
-      await tx
-        .insert(scheduleBlocks)
-        .values({
-          tenant_id: input.tenantId,
-          professional_id: input.professionalId || null,
-          day: input.day,
-          start_minute: input.start,
-          end_minute: input.end,
-          reason: text(input.reason),
-        });
-    }
-    await tx
-      .insert(saasAudit)
-      .values({
+      await tx.insert(scheduleBlocks).values({
         tenant_id: input.tenantId,
-        actor_id: actor,
-        action: input.removeId
-          ? "schedule_block_removed"
-          : "schedule_block_created",
+        professional_id: input.professionalId || null,
+        day: input.day,
+        start_minute: input.start,
+        end_minute: input.end,
+        reason: text(input.reason),
       });
+    }
+    await tx.insert(saasAudit).values({
+      tenant_id: input.tenantId,
+      actor_id: actor,
+      action: input.removeId
+        ? "schedule_block_removed"
+        : "schedule_block_created",
+    });
   });
   refreshed();
 }
@@ -328,14 +322,12 @@ export async function saveFinancialEntry(input: {
       })
       .returning();
     if (inserted.length)
-      await tx
-        .insert(saasAudit)
-        .values({
-          tenant_id: input.tenantId,
-          actor_id: actor,
-          action: "manual_financial_entry",
-          details: inserted[0].id,
-        });
+      await tx.insert(saasAudit).values({
+        tenant_id: input.tenantId,
+        actor_id: actor,
+        action: "manual_financial_entry",
+        details: inserted[0].id,
+      });
     else {
       const [old] = await tx
         .select()
@@ -350,7 +342,13 @@ export async function saveFinancialEntry(input: {
         old.amount_cents !== values.amount_cents ||
         old.description !== description ||
         old.direction !== values.direction ||
-        old.day !== values.day
+        old.day !== values.day ||
+        old.category !== values.category ||
+        old.currency !== values.currency ||
+        old.payment_method !== values.payment_method ||
+        old.notes !== values.notes ||
+        old.supplier !== values.supplier ||
+        old.appointment_id !== values.appointment_id
       )
         throw new Error("Idempotency key already used with different data");
     }
@@ -379,14 +377,12 @@ export async function setFinancialEntryStatus(input: {
       )
       .returning();
     if (!updated.length) throw new Error("Pending entry not found");
-    await tx
-      .insert(saasAudit)
-      .values({
-        tenant_id: input.tenantId,
-        actor_id: actor,
-        action: "financial_entry_status",
-        details: `${input.entryId}:${input.status}`,
-      });
+    await tx.insert(saasAudit).values({
+      tenant_id: input.tenantId,
+      actor_id: actor,
+      action: "financial_entry_status",
+      details: `${input.entryId}:${input.status}`,
+    });
   });
   refreshed();
 }
@@ -428,16 +424,14 @@ export async function saveMarketingConsent(input: {
         target: [marketingConsents.tenant_id, marketingConsents.customer_id],
         set: v,
       });
-    await tx
-      .insert(saasAudit)
-      .values({
-        tenant_id: input.tenantId,
-        actor_id: actor,
-        action: input.given
-          ? "marketing_consent_recorded"
-          : "marketing_consent_revoked",
-        details: input.customerId,
-      });
+    await tx.insert(saasAudit).values({
+      tenant_id: input.tenantId,
+      actor_id: actor,
+      action: input.given
+        ? "marketing_consent_recorded"
+        : "marketing_consent_revoked",
+      details: input.customerId,
+    });
   });
   refreshed();
 }

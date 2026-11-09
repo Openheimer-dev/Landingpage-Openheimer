@@ -150,20 +150,18 @@ export async function reserveAppointment(input: {
     }
     if (!professionalId)
       throw new Error("No professional available at this time");
-    await tx
-      .insert(saasAppointments)
-      .values({
-        tenant_id: tenant.id,
-        customer_name: input.customerName.trim(),
-        customer_phone: input.customerPhone.trim(),
-        service_id: service.id,
-        professional_id: professionalId,
-        scheduled_at: new Date(start).toISOString(),
-        duration_minutes: service.duration_minutes,
-        buffer_minutes: service.buffer_minutes,
-        total_price_cents: service.price_cents,
-        status: "confirmed",
-        notes: input.notes,
-      });
+    await tx.insert(saasAppointments).values({
+      tenant_id: tenant.id,
+      customer_name: input.customerName.trim(),
+      customer_phone: input.customerPhone.trim(),
+      service_id: service.id,
+      professional_id: professionalId,
+      scheduled_at: new Date(start).toISOString(),
+      duration_minutes: service.duration_minutes,
+      buffer_minutes: service.buffer_minutes,
+      total_price_cents: service.price_cents,
+      status: "confirmed",
+      notes: input.notes,
+    });
   });
 }

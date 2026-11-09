@@ -1,12 +1,13 @@
 import "server-only";
 import { and, eq, lte, sql } from "drizzle-orm";
+import { dispatchReportNotifications } from "./push";
 import { db } from "@/lib/db";
 import { saasTenants, saasModules, saasAppointments } from "@/lib/db/schema";
 import { waitlist } from "@/lib/db/automation-schema";
 import { dayInZone, minuteOf } from "./engine";
 import { generateOperationalReport } from "./reports";
 import { defaultAutomationSettings, type AutomationSettings } from "./types";
-/** No delivery provider and no messages: only expires holds and saves idempotent snapshots. */
+/** Disabled unless explicitly configured; push dispatch also requires its separate flag and device opt-in. */
 export async function runOperationalScheduler(now = new Date()) {
   const tenants = await db()
     .select({ tenant: saasTenants, config: saasModules.config })
@@ -75,5 +76,6 @@ export async function runOperationalScheduler(now = new Date()) {
       if (result.created) snapshots++;
     }
   }
-  return { tenants: tenants.length, snapshots, expired };
+  const notifications = await dispatchReportNotifications(now);
+  return { tenants: tenants.length, snapshots, expired, notifications };
 }

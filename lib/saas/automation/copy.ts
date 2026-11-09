@@ -1,5 +1,86 @@
 import type { SaasSupportedLocale } from "../i18n";
 const strings = {
+  status: ["Status", "Status", "Estado", "État"],
+  push: [
+    "Notificações de relatórios",
+    "Report notifications",
+    "Notificaciones de informes",
+    "Notifications de rapports",
+  ],
+  pushEnable: [
+    "Ativar neste aparelho",
+    "Enable on this device",
+    "Activar en este dispositivo",
+    "Activer sur cet appareil",
+  ],
+  pushDisable: [
+    "Desativar para minha conta nesta empresa",
+    "Disable for my account in this business",
+    "Desactivar para mi cuenta en este negocio",
+    "Désactiver pour mon compte dans cette entreprise",
+  ],
+  pushHint: [
+    "Somente com sua permissão. No iPhone, abra o site instalado na Tela de Início. A notificação não contém nomes ou valores financeiros.",
+    "Only with your permission. On iPhone, open the Home Screen app. Notifications contain no names or financial amounts.",
+    "Solo con tu permiso. En iPhone, abre la app de la pantalla de inicio. Las notificaciones no incluyen nombres ni importes.",
+    "Avec votre permission uniquement. Sur iPhone, ouvrez l’application de l’écran d’accueil. Aucun nom ni montant financier dans les notifications.",
+  ],
+  pushDisabled: [
+    "Notificações ainda não habilitadas neste ambiente.",
+    "Notifications are not enabled in this environment yet.",
+    "Las notificaciones aún no están habilitadas en este entorno.",
+    "Les notifications ne sont pas encore activées dans cet environnement.",
+  ],
+  pushUnavailable: [
+    "Não foi possível ativar. Confira a permissão do navegador e tente novamente.",
+    "Unable to enable. Check browser permission and try again.",
+    "No se pudo activar. Revisa el permiso del navegador e inténtalo de nuevo.",
+    "Activation impossible. Vérifiez la permission du navigateur et réessayez.",
+  ],
+
+  goalNear: [
+    "Recebimentos próximos da meta",
+    "Receipts near goal",
+    "Cobros cerca del objetivo",
+    "Encaissements proches de l’objectif",
+  ],
+  goalReached: [
+    "Meta de recebimentos atingida",
+    "Receipts goal reached",
+    "Objetivo de cobros alcanzado",
+    "Objectif d’encaissements atteint",
+  ],
+  cancelIncrease: [
+    "Cancelamentos acima do dia anterior (amostras ≥ 10)",
+    "Cancellations above previous day (samples ≥ 10)",
+    "Cancelaciones superiores al día anterior (muestras ≥ 10)",
+    "Annulations supérieures à la veille (échantillons ≥ 10)",
+  ],
+  retentionOverdue: [
+    "Retornos acima do intervalo histórico; não indica abandono",
+    "Returns later than historical interval; not a churn prediction",
+    "Retornos fuera del intervalo histórico; no predice abandono",
+    "Retours au-delà de l’intervalle historique; aucune prédiction d’abandon",
+  ],
+  openings: [
+    "Encaixes por serviço",
+    "Openings by service",
+    "Huecos por servicio",
+    "Créneaux par service",
+  ],
+  usualDays: [
+    "Intervalo habitual (dias)",
+    "Usual interval (days)",
+    "Intervalo habitual (días)",
+    "Intervalle habituel (jours)",
+  ],
+  insufficient: [
+    "Histórico insuficiente",
+    "Insufficient history",
+    "Historial insuficiente",
+    "Historique insuffisant",
+  ],
+
   finance: [
     "Livro financeiro",
     "Financial ledger",

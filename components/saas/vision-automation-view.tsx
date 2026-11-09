@@ -1,5 +1,11 @@
 "use client";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useState, useEffect, type FormEvent, type ReactNode } from "react";
+import {
+  customerRetention,
+  operationalRules,
+  serviceOpenings,
+} from "@/lib/saas/automation/insights";
+import { VisionPushControls } from "./vision-push-controls";
 import { useRouter } from "next/navigation";
 import type { SaasOperationalData } from "@/lib/saas/types";
 import {
@@ -49,12 +55,18 @@ export function VisionAutomationView({
     router = useRouter();
   const t = (key: AutomationCopyKey) => automationCopy(locale, key),
     money = (v: number) => formatSaasMoney(v, data.tenant.currency, locale);
+  const [serviceId, setServiceId] = useState(data.services[0]?.id || "");
   const [notice, setNotice] = useState(""),
     [busy, setBusy] = useState(false),
     [date, setDate] = useState(a.day),
     [days, setDays] = useState(30),
     [requestId, setRequestId] = useState(() => crypto.randomUUID());
-  const [now] = useState(() => Date.now());
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (mode !== "queue") return;
+    const timer = setInterval(() => setNow(Date.now()), 30000);
+    return () => clearInterval(timer);
+  }, [mode]);
   async function run(task: () => Promise<unknown>) {
     setBusy(true);
     setNotice("");
@@ -147,6 +159,41 @@ export function VisionAutomationView({
     occupied = capacities.reduce((n, p) => n + p.occupiedMinutes, 0),
     occupancy = cap ? Math.round((100 * occupied) / cap) : null;
   const totals = financialSummary(a.entries, data.tenant.currency);
+  const todayFinance = financialSummary(
+    a.entries.filter((e) => e.day === date),
+    data.tenant.currency,
+  );
+  const insights = operationalRules({
+    bookings: a.bookings,
+    day: date,
+    zone,
+    capacityMinutes: cap,
+    occupiedMinutes: occupied,
+    incomeCents: todayFinance.income,
+    goalCents: settings.dailyGoalCents,
+    lowOccupancyPercent: settings.lowOccupancyPercent,
+    now,
+  });
+  const selectedService = data.services.find(
+    (service) => service.id === serviceId,
+  );
+  const openings = selectedService
+    ? serviceOpenings({
+        day: date,
+        zone,
+        professionals: staff,
+        service: {
+          id: selectedService.id,
+          durationMinutes: selectedService.durationMinutes,
+          bufferMinutes: selectedService.bufferMinutes,
+        },
+        shifts: a.shifts,
+        blocks: a.blocks,
+        hours: a.hours,
+        bookings: a.bookings,
+        now,
+      })
+    : [];
   function exportCsv() {
     const cell = (x: unknown) =>
       '"' +
@@ -252,7 +299,7 @@ export function VisionAutomationView({
             )}
             {field("day", input("day", "date", a.day))}
             {field(
-              "pending",
+              "status",
               <select name="status">
                 <option value="pending">{t("pending")}</option>
                 <option value="settled">{t("settled")}</option>
@@ -403,6 +450,7 @@ export function VisionAutomationView({
             <p>{t("scheduledHint")}</p>
             {submit}
           </form>
+          <VisionPushControls tenantId={tenantId} locale={locale} />
           <h3>{t("hours")}</h3>
           <div className={s.hoursGrid}>
             {a.hours.map((h) => (
@@ -561,6 +609,34 @@ export function VisionAutomationView({
               </article>
             ))}
           </div>
+          {insights.rules.map((rule) => (
+            <p key={rule.code}>
+              {t(rule.code)}: {rule.value}
+            </p>
+          ))}
+          <h3>{t("openings")}</h3>
+          <label>
+            {t("service")}
+            <select
+              value={serviceId}
+              onChange={(e) => setServiceId(e.target.value)}
+            >
+              {data.services.map((service) => (
+                <option key={service.id} value={service.id}>
+                  {service.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <div className={s.hoursGrid}>
+            {openings.slice(0, 12).map((slot) => (
+              <p key={slot.professionalId + slot.start}>
+                {staff.find((p) => p.id === slot.professionalId)?.name} ·{" "}
+                {formatSaasDateTime(slot.start, locale, zone)}
+              </p>
+            ))}
+          </div>
+          {!openings.length && <p>{t("empty")}</p>}
           <h3>{t("reports")}</h3>
           <p>{t("reportsHint")}</p>
           <div className={s.filterChips}>
@@ -655,10 +731,17 @@ export function VisionAutomationView({
               now,
             ).map((c) => {
               const person = customers.find((p) => p.id === c.customerId)!;
+              const retention = customerRetention(a.bookings, zone, now).find(
+                (r) => r.phone === person.phone?.replace(/\D/g, ""),
+              );
               return (
                 <article className={s.cardGlass} key={c.customerId}>
                   <h3>{person.name}</h3>
                   <p>{person.phone}</p>
+                  <p>
+                    {t("usualDays")}:{" "}
+                    {retention?.usualDays ?? t("insufficient")}
+                  </p>
                   <p>
                     {t("lastVisit")}:{" "}
                     {formatSaasDateTime(c.lastVisit, locale, zone)}

@@ -208,6 +208,64 @@ export const operationalReports = pgTable(
   },
   (t) => [
     uniqueIndex("saas_report_day_kind").on(t.tenant_id, t.day, t.kind),
+    uniqueIndex("saas_reports_id_tenant").on(t.id, t.tenant_id),
     check("saas_report_kind", sql`${t.kind} in ('briefing','closing')`),
+  ],
+);
+
+export const pushSubscriptions = pgTable(
+  "saas_push_subscriptions",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    tenant_id: uuid()
+      .notNull()
+      .references(() => saasTenants.id),
+    user_id: text().notNull(),
+    endpoint: text().notNull(),
+    p256dh: text().notNull(),
+    auth: text().notNull(),
+    morning: boolean().notNull().default(false),
+    evening: boolean().notNull().default(false),
+    created_at: stamp(),
+  },
+  (t) => [
+    uniqueIndex("saas_push_id_tenant").on(t.id, t.tenant_id),
+    uniqueIndex("saas_push_device_user").on(t.tenant_id, t.user_id, t.endpoint),
+    index("saas_push_tenant").on(t.tenant_id),
+  ],
+);
+export const pushDeliveries = pgTable(
+  "saas_push_deliveries",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    tenant_id: uuid()
+      .notNull()
+      .references(() => saasTenants.id),
+    report_id: uuid()
+      .notNull()
+      .references(() => operationalReports.id),
+    subscription_id: uuid()
+      .notNull()
+      .references(() => pushSubscriptions.id),
+    status: text().notNull().default("pending"),
+    attempts: integer().notNull().default(0),
+    sent_at: timestamp({ withTimezone: true, mode: "string" }),
+  },
+  (t) => [
+    foreignKey({
+      name: "saas_push_report_owner",
+      columns: [t.report_id, t.tenant_id],
+      foreignColumns: [operationalReports.id, operationalReports.tenant_id],
+    }),
+    foreignKey({
+      name: "saas_push_subscription_owner",
+      columns: [t.subscription_id, t.tenant_id],
+      foreignColumns: [pushSubscriptions.id, pushSubscriptions.tenant_id],
+    }),
+    uniqueIndex("saas_push_report_device").on(t.report_id, t.subscription_id),
+    check(
+      "saas_push_delivery_status",
+      sql`${t.status} in ('pending','sent','failed','expired')`,
+    ),
   ],
 );

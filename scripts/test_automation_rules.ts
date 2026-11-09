@@ -231,3 +231,108 @@ assert.equal(
 console.log(
   "Operational rules: capacity, overlap, breaks, absences, timezone/DST, expiring holds, settled ledger, consent and rescue passed.",
 );
+
+import {
+  customerRetention,
+  dayComparison,
+  goalProgress,
+  serviceOpenings,
+} from "../lib/saas/automation/insights";
+const visits = [
+  "2026-09-01T12:00:00Z",
+  "2026-09-11T12:00:00Z",
+  "2026-09-21T12:00:00Z",
+].map((scheduled_at, i) =>
+  booking("visit" + i, "09:00", 30, { status: "completed", scheduled_at }),
+);
+const retention = customerRetention(
+  visits,
+  zone,
+  Date.parse("2026-10-05T12:00:00Z"),
+)[0];
+assert.equal(retention.usualDays, 10);
+assert.equal(retention.category, "overdue");
+assert.equal(
+  customerRetention(visits.slice(0, 2), zone, now)[0].usualDays,
+  null,
+);
+assert.equal(goalProgress(8000, 10000)?.state, "near");
+assert.equal(goalProgress(10000, 10000)?.state, "reached");
+assert.equal(goalProgress(1000, 0), null);
+assert.equal(
+  dayComparison(
+    [booking("cancel", "10:00", 30, { status: "cancelled" })],
+    day,
+    zone,
+  ).cancellationIncrease,
+  null,
+);
+const many = [
+  ...Array.from({ length: 10 }, (_, i) =>
+    booking("today" + i, "10:00", 30, {
+      status: i < 4 ? "cancelled" : "confirmed",
+    }),
+  ),
+  ...Array.from({ length: 10 }, (_, i) =>
+    booking("yesterday" + i, "10:00", 30, {
+      scheduled_at: "2026-11-08T10:00:00-03:00",
+      status: i < 1 ? "cancelled" : "confirmed",
+    }),
+  ),
+];
+assert.equal(dayComparison(many, day, zone).cancellationIncrease, true);
+const openings = serviceOpenings({
+  ...input,
+  professionals: [{ id: p, active: true }],
+  service: { id: "service", durationMinutes: 30, bufferMinutes: 10 },
+  now: Date.parse("2026-11-09T08:00:00-03:00"),
+});
+assert(openings.length > 0);
+assert(
+  openings.every(
+    (s) =>
+      !(
+        Date.parse(s.start) < Date.parse(day + "T13:00:00-03:00") &&
+        Date.parse(s.end) > Date.parse(day + "T12:00:00-03:00")
+      ),
+  ),
+);
+assert(
+  openings.every((s) => Date.parse(s.end) - Date.parse(s.start) === 40 * 60000),
+);
+console.log(
+  "Insights: three-visit retention/median, minimum sample comparison, goal progress and service openings passed.",
+);
+
+import { validatePushSubscription } from "../lib/saas/automation/push-contract";
+const pub = Buffer.alloc(65, 1);
+pub[0] = 4;
+const subscription = {
+  endpoint: "https://fcm.googleapis.com/fcm/send/fixture",
+  keys: {
+    p256dh: pub.toString("base64url"),
+    auth: Buffer.alloc(16, 1).toString("base64url"),
+  },
+};
+assert.equal(
+  validatePushSubscription(subscription).endpoint,
+  subscription.endpoint,
+);
+for (const endpoint of [
+  "http://fcm.googleapis.com/token",
+  "https://127.0.0.1/internal",
+  "https://169.254.169.254/metadata",
+  "https://fcm.googleapis.com.evil.test/token",
+  "https://user:password@fcm.googleapis.com/token",
+  "https://fcm.googleapis.com:8443/token",
+])
+  assert.throws(() => validatePushSubscription({ ...subscription, endpoint }));
+assert.throws(() =>
+  validatePushSubscription({
+    ...subscription,
+    keys: { ...subscription.keys, auth: "invalid" },
+  }),
+);
+console.log(
+  "Push contract: provider allow-list, HTTPS, credentials/ports, SSRF and encryption-key validation passed. No delivery sent.",
+);

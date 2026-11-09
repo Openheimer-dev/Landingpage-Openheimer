@@ -24,6 +24,7 @@ const fs = require("node:fs"),
     "saveFinancialEntry",
     "getAutomationData",
     "addToWaitlist",
+    "getPushPreferences",
   ]) {
     const entry = Object.entries(manifest.node).find(
       ([, v]) => v.exportedName === name,
@@ -37,7 +38,9 @@ const fs = require("node:fs"),
         Origin: base,
       },
       body: JSON.stringify([
-        { tenantId: "c2e33cca-8aff-4c77-9e5b-4e7efa793fe0" },
+        name === "getAutomationData" || name === "getPushPreferences"
+          ? "c2e33cca-8aff-4c77-9e5b-4e7efa793fe0"
+          : { tenantId: "c2e33cca-8aff-4c77-9e5b-4e7efa793fe0" },
       ]),
     });
     assert(
