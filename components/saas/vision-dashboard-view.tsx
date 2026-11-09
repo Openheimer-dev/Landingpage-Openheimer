@@ -1,277 +1,398 @@
-'use client';
-
-import React from 'react';
+"use client";
+import { useState } from "react";
 import {
-  CheckCircle2,
-  Clock,
-  AlertCircle,
-  MoreVertical,
   ArrowRight,
-} from 'lucide-react';
-import { SaasOperationalData } from '@/lib/saas/types';
-import { SaasSupportedLocale, formatSaasMoney, formatSaasDateTime, getSaasStrings } from '@/lib/saas/i18n';
-import { VisionKPIs } from './vision-kpis';
+  Check,
+  Wallet,
+  ShoppingBag,
+  Layers,
+  Clock,
+} from "lucide-react";
+import type { SaasOperationalData } from "@/lib/saas/types";
 import {
-  VisionWelcomeCard,
-  VisionSatisfactionGauge,
-  VisionActiveUsersChart,
-  VisionSalesOverviewChart,
-} from './vision-charts';
-import s from './vision-saas.module.css';
-
-interface VisionDashboardViewProps {
+  formatSaasMoney,
+  formatSaasDateTime,
+  toIntlLocale,
+  type SaasSupportedLocale,
+} from "@/lib/saas/i18n";
+import { visionCopy as copy, type VisionCopyKey } from "@/lib/saas/vision-copy";
+import { operationalSeries } from "@/lib/saas/vision-analytics";
+import s from "./vision-saas.module.css";
+export function VisionDashboardView({
+  data: incomingData,
+  locale,
+  onOpenOperations,
+  onOpenCatalog,
+}: {
   data: SaasOperationalData;
   locale: SaasSupportedLocale;
   onOpenOperations: () => void;
   onOpenCatalog: () => void;
-}
-
-export function VisionDashboardView({
-  data,
-  locale,
-  onOpenOperations,
-}: VisionDashboardViewProps) {
-  const { tenant, nicheDef, orders, appointments, kpis } = data;
-  const t = getSaasStrings(locale);
-  const isScheduling = ['barbershop', 'dentist', 'clinic'].includes(tenant.businessType);
-
-  // Status badge helper
-  function renderStatusBadge(status: string) {
-    switch (status) {
-      case 'completed':
-      case 'ready':
-      case 'confirmed':
-        return (
-          <span className={`${s.badgePill} ${s.badgeSuccess}`}>
-            <CheckCircle2 size={12} />
-            <span>{status === 'ready' ? 'Pronto' : 'Concluído'}</span>
-          </span>
-        );
-      case 'preparing':
-      case 'pending':
-        return (
-          <span className={`${s.badgePill} ${s.badgeInfo}`}>
-            <Clock size={12} />
-            <span>{status === 'preparing' ? 'Preparando' : 'Pendente'}</span>
-          </span>
-        );
-      case 'cancelled':
-        return (
-          <span className={`${s.badgePill} ${s.badgeDanger}`}>
-            <AlertCircle size={12} />
-            <span>Cancelado</span>
-          </span>
-        );
-      default:
-        return (
-          <span className={`${s.badgePill} ${s.badgeWarning}`}>
-            <span>Recebido</span>
-          </span>
-        );
-    }
-  }
-
+}) {
+  const [period, setPeriod] = useState<1 | 7 | 30>(7);
+  const [reference] = useState(() => new Date());
+  const cutoff = new Date(reference);
+  cutoff.setUTCDate(cutoff.getUTCDate() - (period - 1));
+  const localDay = (value: string | Date) =>
+    new Intl.DateTimeFormat("en-CA", {
+      timeZone: incomingData.tenant.timezone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(new Date(value));
+  const from = localDay(cutoff),
+    to = localDay(reference);
+  const inPeriod = (value: string) =>
+    localDay(value) >= from && localDay(value) <= to;
+  const data = {
+    ...incomingData,
+    orders: incomingData.orders.filter((r) => inPeriod(r.createdAt)),
+    appointments: incomingData.appointments.filter((r) =>
+      inPeriod(r.scheduledAt),
+    ),
+  };
+  const t = (key: VisionCopyKey) => copy(locale, key),
+    a = operationalSeries(data, reference, period),
+    money = (n: number) => formatSaasMoney(n, data.tenant.currency, locale),
+    scheduling = ["barbershop", "dentist", "clinic"].includes(
+      data.tenant.businessType,
+    );
+  const events = (
+    scheduling
+      ? data.appointments.map((r) => ({
+          id: r.id,
+          name: r.customerName,
+          date: r.scheduledAt,
+          status: r.status,
+          value: r.totalPriceCents,
+          detail: r.serviceName,
+        }))
+      : data.orders.map((r) => ({
+          id: r.id,
+          name: r.customerName,
+          date: r.createdAt,
+          status: r.status,
+          value: r.totalCents,
+          detail: "#" + r.orderNumber,
+        }))
+  ).sort((x, y) => y.date.localeCompare(x.date));
+  const maxCount = Math.max(1, ...a.series.map((r) => r.count)),
+    maxRevenue = Math.max(1, ...a.series.map((r) => r.revenue));
+  const points = a.series
+    .map(
+      (r, i) =>
+        `${40 + (i * 540) / Math.max(1, a.series.length - 1)},${220 - (r.revenue / maxRevenue) * 170}`,
+    )
+    .join(" ");
+  const cards = [
+    { label: t("revenue"), value: money(a.revenue), Icon: Wallet },
+    {
+      label: t(scheduling ? "agenda" : "orders"),
+      value: String(a.total),
+      Icon: ShoppingBag,
+    },
+    {
+      label: t("ticket"),
+      value: money(a.done ? a.revenue / a.done : 0),
+      Icon: Layers,
+    },
+    {
+      label: t("completion"),
+      value: a.rate === null ? "—" : a.rate + "%",
+      Icon: Check,
+    },
+  ];
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-      {/* ROW 1: MINI STATS (4 CARDS) */}
-      <VisionKPIs
-        kpis={kpis}
-        currency={tenant.currency || 'BRL'}
-        niche={tenant.businessType}
-        locale={locale}
-      />
-
-      {/* ROW 2: FEATURED CARDS (WELCOME + SATISFACTION RATE) */}
+    <div className={s.dashboard} data-testid="dashboard">
+      <div className={s.periodControls}>
+        {([1, 7, 30] as const).map((value) => (
+          <button
+            key={value}
+            aria-pressed={period === value}
+            onClick={() => setPeriod(value)}
+          >
+            {t(value === 1 ? "today" : value === 7 ? "week" : "month")}
+          </button>
+        ))}
+      </div>
+      <div className={s.miniStatsGrid}>
+        {cards.map(({ label, value, Icon }) => (
+          <article className={s.statCard} key={label}>
+            <div>
+              <p className={s.statSubtitle}>{label}</p>
+              <strong className={s.statValue}>{value}</strong>
+            </div>
+            <span className={s.statIconBox}>
+              <Icon size={21} />
+            </span>
+          </article>
+        ))}
+      </div>
       <div className={s.featuredGrid}>
-        <VisionWelcomeCard
-          tradeName={tenant.trade_name}
-          nicheTitle={nicheDef.title}
-          locale={locale}
-          onOpenOperations={onOpenOperations}
-        />
-        <VisionSatisfactionGauge rate={kpis.completedRate || 95} locale={locale} />
+        <article className={`${s.cardGlass} ${s.welcomeCard}`}>
+          <div className={s.welcomeGlowArt} />
+          <div>
+            <p className={s.welcomeEyebrow}>{t("welcome")}</p>
+            <h2 className={s.welcomeTitle}>{data.tenant.trade_name}</h2>
+            <p className={s.welcomeDesc}>{t("intro")}</p>
+          </div>
+          <button className={s.welcomeCtaLink} onClick={onOpenOperations}>
+            {t("manage")}
+            <ArrowRight size={15} />
+          </button>
+        </article>
+        <article className={`${s.cardGlass} ${s.satisfactionCard}`}>
+          <h2>{t("completion")}</h2>
+          <p className={s.cardHeaderSubtitle}>{t("records")}</p>
+          <div
+            className={s.gaugeContainer}
+            role="img"
+            aria-label={`${t("completion")}: ${a.rate ?? "—"}`}
+          >
+            <svg viewBox="0 0 220 160" aria-hidden="true">
+              <path
+                d="M25 130 A85 85 0 1 1 195 130"
+                pathLength="100"
+                fill="none"
+                stroke="var(--vision-muted)" strokeOpacity=".15"
+                strokeWidth="12"
+              />
+              <path
+                d="M25 130 A85 85 0 1 1 195 130"
+                pathLength="100"
+                fill="none"
+                stroke="var(--vision-brand-accent)"
+                strokeWidth="12"
+                strokeDasharray={`${a.rate ?? 0} 100`}
+                strokeLinecap="round"
+              />
+            </svg>
+            <span className={s.gaugeCenterText}>
+              <Check size={22} />
+            </span>
+          </div>
+          <div className={s.satisfactionFooterBox}>
+            <span>0%</span>
+            <strong>{a.rate === null ? "—" : a.rate + "%"}</strong>
+            <span>100%</span>
+          </div>
+        </article>
+        <article className={`${s.cardGlass} ${s.referralCard}`}>
+          <h2>{t("overview")}</h2>
+          <div className={s.referralBody}>
+            <div>
+              <div className={s.insetStat}>
+                <p>{t("completed")}</p>
+                <strong>{a.done}</strong>
+              </div>
+              <div className={s.insetStat}>
+                <p>{t("pending")}</p>
+                <strong>
+                  {
+                    events.filter((r) =>
+                      [
+                        "pending",
+                        "confirmed",
+                        "received",
+                        "preparing",
+                        "ready",
+                      ].includes(r.status),
+                    ).length
+                  }
+                </strong>
+              </div>
+            </div>
+            <div className={s.score}>
+              <small>{t("revenue")}</small>
+              <strong>{money(a.revenue)}</strong>
+              <small>{t("records")}</small>
+            </div>
+          </div>
+        </article>
       </div>
-
-      {/* ROW 3: CHARTS (ACTIVE USERS / BAR CHART + SALES OVERVIEW AREA CHART) */}
       <div className={s.chartsGrid}>
-        <VisionActiveUsersChart locale={locale} />
-        <VisionSalesOverviewChart locale={locale} />
+        <article className={`${s.cardGlass} ${s.chartCard}`}>
+          <h2>{t("overview")}</h2>
+          <p className={s.cardHeaderSubtitle}>{t("period")}</p>
+          {a.series.some((r) => r.revenue > 0) ? (
+            <svg
+              className={s.areaChart}
+              viewBox="0 0 620 260"
+              role="img"
+              aria-label={t("overview")}
+            >
+              {[50, 100, 150, 200].map((y) => (
+                <line
+                  key={y}
+                  x1="40"
+                  x2="580"
+                  y1={y}
+                  y2={y}
+                  stroke="var(--vision-muted)"
+                  strokeOpacity=".2"
+                  strokeDasharray="4 4"
+                />
+              ))}
+              <polygon
+                points={`40,220 ${points} 580,220`}
+                fill="var(--vision-brand-primary)"
+                opacity=".25"
+              />
+              <polyline
+                points={points}
+                fill="none"
+                stroke="var(--vision-brand-accent)"
+                strokeWidth="3"
+              />
+              {a.series.map((r, i) => (
+                <text
+                  key={r.date}
+                  x={40 + (i * 540) / Math.max(1, a.series.length - 1)}
+                  y="250"
+                  textAnchor="middle"
+                  fill="var(--vision-muted)"
+                  fontSize="11"
+                >
+                  {new Intl.DateTimeFormat(toIntlLocale(locale), {
+                    weekday: "short",
+                    timeZone: data.tenant.timezone,
+                  }).format(new Date(r.date))}
+                </text>
+              ))}
+            </svg>
+          ) : (
+            <div className={s.chartEmpty}>
+              <Wallet size={30} />
+              <p>{t("empty")}</p>
+              <small>{t("emptyHint")}</small>
+            </div>
+          )}
+        </article>
+        <article className={`${s.cardGlass} ${s.chartCard}`}>
+          <div className={s.barChart} role="img" aria-label={t("weekly")}>
+            {a.series.map((r) => (
+              <div key={r.date}>
+                <span>{r.count}</span>
+                <i
+                  style={{ height: Math.max(3, (r.count / maxCount) * 150) }}
+                />
+                <small>
+                  {new Intl.DateTimeFormat(toIntlLocale(locale), {
+                    weekday: "short",
+                    timeZone: data.tenant.timezone,
+                  }).format(new Date(r.date))}
+                </small>
+              </div>
+            ))}
+          </div>
+          <h2>{t("weekly")}</h2>
+          <p className={s.cardHeaderSubtitle}>{t("period")}</p>
+          <div className={s.microStatsRow}>
+            {[
+              [t("completed"), a.done],
+              [
+                t("pending"),
+                events.filter((r) =>
+                  [
+                    "pending",
+                    "confirmed",
+                    "received",
+                    "preparing",
+                    "ready",
+                  ].includes(r.status),
+                ).length,
+              ],
+              [t("catalog"), data.products.length + data.services.length],
+            ].map(([label, value]) => (
+              <div key={label}>
+                <small>{label}</small>
+                <strong>{value}</strong>
+                <span className={s.microProgressBar} />
+              </div>
+            ))}
+          </div>
+        </article>
       </div>
-
-      {/* ROW 4: RECENT ACTIVITY TABLE + TIMELINE */}
       <div className={s.bottomGrid}>
-        {/* Recent Items Table (Figma Node 580:3399 Tables style) */}
-        <div className={s.cardGlass}>
+        <article className={s.cardGlass}>
           <div className={s.cardHeaderRow}>
             <div>
-              <h3 className={s.cardHeaderTitle}>
-                {isScheduling ? 'Atendimentos Recentes' : 'Pedidos Recentes'}
-              </h3>
-              <span className={s.cardHeaderSubtitle}>
-                {isScheduling
-                  ? `${appointments.length} agendamentos registrados`
-                  : `${orders.length} pedidos no fluxo`}
-              </span>
+              <h2>{t(scheduling ? "agenda" : "orders")}</h2>
+              <p className={s.cardHeaderSubtitle}>
+                {t("records")} · {a.total}
+              </p>
             </div>
-            <button
-              type="button"
-              onClick={onOpenOperations}
-              style={{
-                background: 'transparent',
-                border: 'none',
-                color: 'var(--vision-brand-primary, #0075FF)',
-                fontSize: 12,
-                fontWeight: 700,
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                gap: 4,
-              }}
-            >
-              <span>Ver todos</span>
-              <ArrowRight size={13} />
+            <button className={s.welcomeCtaLink} onClick={onOpenOperations}>
+              {t("viewAll")}
+              <ArrowRight size={14} />
             </button>
           </div>
-
-          <div style={{ overflowX: 'auto' }}>
+          <div className={s.tableScroll}>
             <table className={s.visionTable}>
               <thead>
                 <tr>
-                  <th>{isScheduling ? 'Cliente & Horário' : 'Pedido & Cliente'}</th>
-                  <th>{isScheduling ? 'Serviço & Profissional' : 'Itens'}</th>
-                  <th>Valor</th>
-                  <th>Status</th>
-                  <th style={{ textAlign: 'right' }}>Ações</th>
+                  <th>{t("customer")}</th>
+                  <th>{t("item")}</th>
+                  <th>{t("value")}</th>
+                  <th>{t("status")}</th>
                 </tr>
               </thead>
               <tbody>
-                {isScheduling ? (
-                  appointments.slice(0, 5).map(apt => (
-                    <tr key={apt.id}>
-                      <td>
-                        <div style={{ fontWeight: 700, color: '#FFFFFF' }}>{apt.customerName}</div>
-                        <div style={{ fontSize: 11, color: 'var(--vision-muted, #A0AEC0)' }}>
-                          {formatSaasDateTime(apt.scheduledAt, locale, tenant.timezone)}
-                        </div>
-                      </td>
-                      <td>
-                        <div style={{ color: '#FFFFFF' }}>{apt.serviceName || 'Serviço'}</div>
-                        <div style={{ fontSize: 11, color: 'var(--vision-muted, #A0AEC0)' }}>
-                          {apt.professionalName || 'Profissional'}
-                        </div>
-                      </td>
-                      <td style={{ fontWeight: 700, color: '#FFFFFF' }}>
-                        {formatSaasMoney(apt.totalPriceCents, tenant.currency, locale)}
-                      </td>
-                      <td>{renderStatusBadge(apt.status)}</td>
-                      <td style={{ textAlign: 'right' }}>
-                        <button
-                          type="button"
-                          onClick={onOpenOperations}
-                          style={{
-                            background: 'transparent',
-                            border: 'none',
-                            color: 'var(--vision-muted, #A0AEC0)',
-                            cursor: 'pointer',
-                          }}
-                        >
-                          <MoreVertical size={16} />
-                        </button>
-                      </td>
-                    </tr>
-                  ))
-                ) : (
-                  orders.slice(0, 5).map(ord => (
-                    <tr key={ord.id}>
-                      <td>
-                        <div style={{ fontWeight: 700, color: '#FFFFFF' }}>
-                          #{ord.orderNumber} - {ord.customerName}
-                        </div>
-                        <div style={{ fontSize: 11, color: 'var(--vision-muted, #A0AEC0)' }}>
-                          {formatSaasDateTime(ord.createdAt, locale, tenant.timezone)}
-                        </div>
-                      </td>
-                      <td>
-                        <div style={{ color: '#FFFFFF', maxWidth: 180, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                          {ord.items.map(i => `${i.quantity}x ${i.name}`).join(', ')}
-                        </div>
-                        <div style={{ fontSize: 11, color: 'var(--vision-muted, #A0AEC0)' }}>
-                          {ord.orderType}
-                        </div>
-                      </td>
-                      <td style={{ fontWeight: 700, color: '#FFFFFF' }}>
-                        {formatSaasMoney(ord.totalCents, tenant.currency, locale)}
-                      </td>
-                      <td>{renderStatusBadge(ord.status)}</td>
-                      <td style={{ textAlign: 'right' }}>
-                        <button
-                          type="button"
-                          onClick={onOpenOperations}
-                          style={{
-                            background: 'transparent',
-                            border: 'none',
-                            color: 'var(--vision-muted, #A0AEC0)',
-                            cursor: 'pointer',
-                          }}
-                        >
-                          <MoreVertical size={16} />
-                        </button>
-                      </td>
-                    </tr>
-                  ))
-                )}
+                {events.slice(0, 6).map((r) => (
+                  <tr key={r.id}>
+                    <td>
+                      <strong>{r.name}</strong>
+                      <small>
+                        {formatSaasDateTime(
+                          r.date,
+                          locale,
+                          data.tenant.timezone,
+                        )}
+                      </small>
+                    </td>
+                    <td>{r.detail}</td>
+                    <td>{money(r.value)}</td>
+                    <td>
+                      <span className={s.badgePill}>
+                        {t(r.status as VisionCopyKey)}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
               </tbody>
             </table>
+            {!events.length && (
+              <div className={s.emptyState}>
+                {t("empty")}
+                <button onClick={onOpenOperations}>{t("new")}</button>
+              </div>
+            )}
           </div>
-        </div>
-
-        {/* Timeline Card (Figma Node 580:3777 style) */}
-        <div className={s.cardGlass}>
-          <div className={s.cardHeaderRow}>
-            <div>
-              <h3 className={s.cardHeaderTitle}>
-                {t.vision?.ordersTimeline || 'Linha do Tempo Operacional'}
-              </h3>
-              <span className={s.cardHeaderSubtitle}>Atividades de hoje</span>
-            </div>
-          </div>
-
+        </article>
+        <article className={s.cardGlass}>
+          <h2>{t("activity")}</h2>
+          <p className={s.cardHeaderSubtitle}>{t("records")}</p>
           <div className={s.timelineList}>
-            <div className={s.timelineItem}>
-              <div className={s.timelineDot} style={{ borderColor: '#01B574' }}>
-                <CheckCircle2 size={12} color="#01B574" />
+            {events.slice(0, 6).map((r) => (
+              <div className={s.timelineItem} key={r.id}>
+                <Clock size={15} />
+                <div>
+                  <strong>
+                    {r.detail} · {t(r.status as VisionCopyKey)}
+                  </strong>
+                  <time>
+                    {formatSaasDateTime(r.date, locale, data.tenant.timezone)}
+                  </time>
+                </div>
               </div>
-              <span className={s.timelineTitle}>Abertura do caixa e expediente</span>
-              <span className={s.timelineTime}>08:00 - Sistema pronto</span>
-            </div>
-
-            <div className={s.timelineItem}>
-              <div className={s.timelineDot} style={{ borderColor: 'var(--vision-brand-primary, #0075FF)' }}>
-                <Clock size={12} color="var(--vision-brand-primary, #0075FF)" />
-              </div>
-              <span className={s.timelineTitle}>
-                {isScheduling ? 'Primeiro cliente atendido' : 'Pedido matinal despachado'}
-              </span>
-              <span className={s.timelineTime}>09:30 - Sucesso</span>
-            </div>
-
-            <div className={s.timelineItem}>
-              <div className={s.timelineDot} style={{ borderColor: '#FFB547' }}>
-                <Clock size={12} color="#FFB547" />
-              </div>
-              <span className={s.timelineTitle}>Atualização de estoque / insumos</span>
-              <span className={s.timelineTime}>11:45 - Verificado</span>
-            </div>
-
-            <div className={s.timelineItem}>
-              <div className={s.timelineDot} style={{ borderColor: '#01B574' }}>
-                <CheckCircle2 size={12} color="#01B574" />
-              </div>
-              <span className={s.timelineTitle}>Pico operacional gerenciado</span>
-              <span className={s.timelineTime}>14:00 - 100% de pontualidade</span>
-            </div>
+            ))}
+            {!events.length && <p className={s.emptyState}>{t("emptyHint")}</p>}
           </div>
-        </div>
+          <button className={s.welcomeCtaLink} onClick={onOpenCatalog}>
+            {t("catalog")}
+            <ArrowRight size={14} />
+          </button>
+        </article>
       </div>
     </div>
   );

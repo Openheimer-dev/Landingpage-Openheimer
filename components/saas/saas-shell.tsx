@@ -1,18 +1,20 @@
-'use client';
+"use client";
 
-import React, { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { SaasOperationalData } from '@/lib/saas/types';
-import { SaasSupportedLocale, normalizeSaasLocale } from '@/lib/saas/i18n';
-import { getVisionTokens } from './vision-theme';
-import { VisionSidebar, VisionTab } from './vision-sidebar';
-import { VisionTopbar } from './vision-topbar';
-import { VisionDashboardView } from './vision-dashboard-view';
-import { VisionOperationsView } from './vision-operations-view';
-import { VisionCatalogView } from './vision-catalog-view';
-import { VisionTeamView } from './vision-team-view';
-import { VisionBillingView } from './vision-billing-view';
-import s from './vision-saas.module.css';
+import React, { useState } from "react";
+import { useRouter } from "next/navigation";
+import { SaasOperationalData } from "@/lib/saas/types";
+import { normalizeSaasLocale, toIntlLocale } from "@/lib/saas/i18n";
+import { getVisionTokens } from "./vision-theme";
+import { VisionSidebar, VisionTab } from "./vision-sidebar";
+import { VisionTopbar } from "./vision-topbar";
+import { VisionDashboardView } from "./vision-dashboard-view";
+import { VisionOperationsView } from "./vision-operations-view";
+import { VisionCatalogView } from "./vision-catalog-view";
+import { VisionTeamView } from "./vision-team-view";
+import { VisionBusinessView } from "./vision-business-view";
+import { VisionAutomationView } from "./vision-automation-view";
+import { VisionBillingView } from "./vision-billing-view";
+import s from "./vision-saas.module.css";
 
 interface SaasShellProps {
   data: SaasOperationalData;
@@ -23,44 +25,47 @@ export function SaasShell({ data, userTenants = [] }: SaasShellProps) {
   const router = useRouter();
   const { tenant, nicheDef } = data;
 
-  const [activeTab, setActiveTab] = useState<VisionTab>('dashboard');
-  const [searchQuery, setSearchQuery] = useState('');
+  const [activeTab, setActiveTab] = useState<VisionTab>("dashboard");
+  const [searchQuery, setSearchQuery] = useState("");
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
-  const [locale, setLocale] = useState<SaasSupportedLocale>(() =>
-    normalizeSaasLocale(tenant.locale || 'pt-br')
-  );
-
+  const locale = normalizeSaasLocale(tenant.locale);
   // Deriva tokens oficiais Vision UI baseados na identidade do tenant
   const visionTokens = getVisionTokens(tenant.brandTheme);
 
   const styleVariables = {
-    '--vision-bg': visionTokens.canvasBg,
-    '--vision-card-bg': visionTokens.cardBg,
-    '--vision-card-border': visionTokens.cardBorder,
-    '--vision-text': visionTokens.textPrimary,
-    '--vision-muted': visionTokens.textMuted,
-    '--vision-brand-primary': visionTokens.brandPrimary,
-    '--vision-brand-secondary': visionTokens.brandSecondary,
-    '--vision-brand-accent': visionTokens.brandAccent,
-    '--vision-brand-gradient': visionTokens.brandGradient,
-    '--vision-brand-glow': visionTokens.brandGlow,
-    '--saas-canvas': visionTokens.canvasBg,
-    '--saas-surface': '#10153B',
-    '--saas-text-base': '#FFFFFF',
-    '--saas-text-muted': '#A0AEC0',
-    '--saas-primary': visionTokens.brandPrimary,
-    '--saas-secondary': visionTokens.brandSecondary,
-    '--saas-accent': visionTokens.brandAccent,
+    "--vision-art-tint": visionTokens.artTint,
+    "--vision-bg": visionTokens.canvasBg,
+    "--vision-card-bg": visionTokens.cardBg,
+    "--vision-card-border": visionTokens.cardBorder,
+    "--vision-text": visionTokens.textPrimary,
+    "--vision-muted": visionTokens.textMuted,
+    "--vision-on-brand": visionTokens.onBrand,
+    "--vision-brand-primary": visionTokens.brandPrimary,
+    "--vision-brand-secondary": visionTokens.brandSecondary,
+    "--vision-brand-accent": visionTokens.brandAccent,
+    "--vision-brand-gradient": visionTokens.brandGradient,
+    "--vision-brand-glow": visionTokens.brandGlow,
+    "--saas-canvas": visionTokens.canvasBg,
+    "--saas-surface": visionTokens.canvasBg,
+    "--saas-text-base": visionTokens.textPrimary,
+    "--saas-text-muted": visionTokens.textMuted,
+    "--saas-primary": visionTokens.brandPrimary,
+    "--saas-secondary": visionTokens.brandSecondary,
+    "--saas-accent": visionTokens.brandAccent,
   } as React.CSSProperties;
 
   return (
-    <div className={s.visionRoot} style={styleVariables}>
+    <div
+      className={s.visionRoot}
+      style={styleVariables} lang={toIntlLocale(locale)}
+      data-tone={visionTokens.tone}
+    >
       {/* 1. Sidebar Vertical Oficial (Figma Vision UI) */}
       <VisionSidebar
         activeTab={activeTab}
-        onTabChange={tab => {
+        onTabChange={(tab) => {
           setActiveTab(tab);
-          setSearchQuery('');
+          setSearchQuery("");
         }}
         tradeName={tenant.trade_name}
         nicheTitle={nicheDef.title}
@@ -79,25 +84,37 @@ export function SaasShell({ data, userTenants = [] }: SaasShellProps) {
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
           locale={locale}
-          onLocaleChange={setLocale}
           userTenants={userTenants}
           currentTenantId={tenant.id}
-          onTenantChange={tId => router.push(`/cliente/saas?tenant=${tId}`)}
+          onTenantChange={(tId) => router.push(`/cliente/saas?tenant=${tId}`)}
           onToggleMobileMenu={() => setIsDrawerOpen(!isDrawerOpen)}
         />
 
         {/* View da Aba Ativa */}
-        <main>
-          {activeTab === 'dashboard' && (
+        <div data-saas-view>
+          {(
+            ["customers", "diagnosis", "rescue", "settings", "support"] as const
+          ).map((mode) =>
+            activeTab === mode ? (
+              <VisionBusinessView
+                key={mode}
+                mode={mode}
+                data={data}
+                locale={locale}
+                searchQuery={searchQuery}
+              />
+            ) : null,
+          )}
+          {(activeTab === "dashboard" || activeTab === "analytics") && (
             <VisionDashboardView
               data={data}
               locale={locale}
-              onOpenOperations={() => setActiveTab('operations')}
-              onOpenCatalog={() => setActiveTab('catalog')}
+              onOpenOperations={() => setActiveTab("operations")}
+              onOpenCatalog={() => setActiveTab("catalog")}
             />
           )}
 
-          {activeTab === 'operations' && (
+          {activeTab === "operations" && (
             <VisionOperationsView
               data={data}
               locale={locale}
@@ -105,7 +122,7 @@ export function SaasShell({ data, userTenants = [] }: SaasShellProps) {
             />
           )}
 
-          {activeTab === 'catalog' && (
+          {activeTab === "catalog" && (
             <VisionCatalogView
               data={data}
               locale={locale}
@@ -113,7 +130,7 @@ export function SaasShell({ data, userTenants = [] }: SaasShellProps) {
             />
           )}
 
-          {activeTab === 'team' && (
+          {activeTab === "team" && (
             <VisionTeamView
               data={data}
               locale={locale}
@@ -121,13 +138,11 @@ export function SaasShell({ data, userTenants = [] }: SaasShellProps) {
             />
           )}
 
-          {activeTab === 'billing' && (
-            <VisionBillingView
-              data={data}
-              locale={locale}
-            />
+          {activeTab === "queue" && data.automation && <VisionAutomationView data={data} locale={locale} mode="queue"/>}
+          {activeTab === "billing" && (
+            <VisionBillingView data={data} locale={locale} />
           )}
-        </main>
+        </div>
       </div>
     </div>
   );

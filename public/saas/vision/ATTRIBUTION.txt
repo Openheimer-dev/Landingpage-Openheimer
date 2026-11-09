@@ -1,0 +1,5 @@
+Vision UI Free React — Creative Tim and Simmmple
+Source: https://github.com/creativetimofficial/vision-ui-dashboard-react
+welcome.png: src/assets/images/cardimgfree.png
+canvas.png: src/assets/images/body-background.png
+Distributed under the included MIT License. Reference design by Simmmple and Creative Tim.
