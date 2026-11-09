@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { currentUser } from "@/lib/auth/server";
 import {
   saasAudit,
+  saasTenants,
   saasProfessionals,
   saasServices,
   saasCustomers,
@@ -301,6 +302,16 @@ export async function saveFinancialEntry(input: {
     actor_id: actor,
   };
   await db().transaction(async (tx) => {
+    await tx.execute(
+      sql`select pg_advisory_xact_lock(hashtextextended(${input.tenantId},0))`,
+    );
+    const [currencyTenant] = await tx
+      .select({ currency: saasTenants.currency })
+      .from(saasTenants)
+      .where(eq(saasTenants.id, input.tenantId));
+    if (!currencyTenant) throw new Error("Tenant not found");
+    values.currency = currencyTenant.currency;
+
     if (input.appointmentId) {
       const [a] = await tx
         .select()

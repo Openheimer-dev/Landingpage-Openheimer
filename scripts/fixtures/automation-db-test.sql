@@ -8,7 +8,7 @@ BEGIN
  BEGIN
   SELECT id INTO prof FROM saas_professionals WHERE tenant_id=a LIMIT 1;
   INSERT INTO saas_customers(tenant_id,name,phone) VALUES(a,'AUTOMATION FIXTURE ONLY','0000000000') RETURNING id INTO customer;
-  INSERT INTO saas_professional_shifts(tenant_id,professional_id,weekday,start_minute,end_minute,lunch_start,lunch_end) VALUES(a,prof,1,540,1080,720,780);
+  INSERT INTO saas_professional_shifts(tenant_id,professional_id,weekday,start_minute,end_minute,lunch_start,lunch_end) VALUES(a,prof,1,540,1080,720,780) ON CONFLICT(tenant_id,professional_id,weekday) DO UPDATE SET start_minute=540,end_minute=1080,lunch_start=720,lunch_end=780;
   BEGIN
    INSERT INTO saas_professional_shifts(tenant_id,professional_id,weekday,start_minute,end_minute) VALUES(b,prof,1,540,1080);
    RAISE EXCEPTION 'Cross-tenant professional was accepted';

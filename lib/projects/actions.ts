@@ -108,12 +108,15 @@ export async function saveClient(data: FormData) {
         .returning();
       target = client.id;
     }
+    // Serialize currency initialization with bookings and the manual financial ledger.
+    const currencyTenants = await tx.select({id:saasTenants.id}).from(saasTenants).where(eq(saasTenants.client_id,target)).orderBy(saasTenants.id);
+    for (const tenant of currencyTenants) await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${tenant.id},0))`);
     const region = regionalSettings(preferredLocale);
     await tx
       .update(saasTenants)
       .set({
         locale: region.locale,
-        currency: sql`CASE WHEN NOT EXISTS(SELECT 1 FROM saas_orders WHERE tenant_id=${saasTenants.id}) AND NOT EXISTS(SELECT 1 FROM saas_appointments WHERE tenant_id=${saasTenants.id}) THEN ${region.currency} ELSE ${saasTenants.currency} END`,
+        currency: sql`CASE WHEN NOT EXISTS(SELECT 1 FROM saas_orders WHERE tenant_id=${saasTenants.id}) AND NOT EXISTS(SELECT 1 FROM saas_appointments WHERE tenant_id=${saasTenants.id}) AND NOT EXISTS(SELECT 1 FROM saas_financial_entries WHERE tenant_id=${saasTenants.id}) THEN ${region.currency} ELSE ${saasTenants.currency} END`,
       })
       .where(eq(saasTenants.client_id, target));
     await tx

@@ -116,6 +116,37 @@ const { chromium } = require("playwright"),
       }
       console.log("PASS automation UI", niche, width);
     }
+  for (const [locale, heading] of [
+    ["en", "Financial ledger"],
+    ["es", "Libro financiero"],
+    ["fr-ca", "Grand livre"],
+  ]) {
+    await page.setViewportSize({ width: 390, height: 1000 });
+    await page.goto(
+      `https://vision.test/?automation=1&populated=1&niche=barbershop&locale=${locale}`,
+    );
+    await page.addStyleTag({
+      content: fs.readFileSync("app/globals.css", "utf8"),
+    });
+    await page.addStyleTag({
+      content: fs.readFileSync("work/vision/after.css", "utf8"),
+    });
+    await page.addScriptTag({
+      content: fs.readFileSync("work/vision/after.js", "utf8"),
+    });
+    await page.getByTestId("dashboard").waitFor();
+    await page
+      .locator('header button[aria-controls="saas-navigation"]')
+      .click();
+    await page.locator('aside button[data-tab="billing"]').click();
+    await page.getByRole("heading", { name: heading, exact: true }).waitFor();
+    assert(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+    console.log("PASS automation locale", locale);
+  }
   assert.deepEqual(errors, []);
   await browser.close();
   console.log(
