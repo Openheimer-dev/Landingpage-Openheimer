@@ -1819,4 +1819,241 @@
     grid-template-columns: 1fr 1fr;
   }
 }
-.sidebarLogoWrapper,.statIconBox,.helpBtn,.navItemActive .navIconBox{background:var(--vision-brand-primary);color:var(--vision-on-brand,#fff)}
+.sidebarLogoWrapper,
+.statIconBox,
+.helpBtn,
+.navItemActive .navIconBox {
+  background: var(--vision-brand-primary);
+  color: var(--vision-on-brand, #fff);
+}
+/* Tenant-driven color: artwork is a luminance mask, never fixed blue pixels. */
+.visionRoot {
+  background:
+    radial-gradient(
+      ellipse at 70% 70%,
+      color-mix(in srgb, var(--vision-brand-primary) 22%, transparent),
+      transparent 65%
+    ),
+    var(--vision-bg);
+  color: var(--vision-text);
+  font-family: var(--font-manrope, Arial), sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+.visionSidebar {
+  background: var(--vision-card-bg);
+  border: var(--vision-card-border);
+}
+.cardGlass,
+.statCard {
+  background: var(--vision-card-bg);
+  border: var(--vision-card-border);
+  color: var(--vision-text);
+}
+.welcomeCard {
+  background: var(--vision-card-bg);
+  position: relative;
+}
+.welcomeCard:before {
+  inset: 0;
+  background: var(--vision-art-tint);
+  mask: url("/saas/vision/welcome.png") center/cover luminance;
+  opacity: 0.45;
+  mix-blend-mode: multiply;
+}
+.welcomeCard > div:not(.welcomeGlowArt),
+.welcomeCard > .welcomeCtaLink {
+  z-index: 1;
+}
+.sidebarFooter {
+  margin-top: auto;
+}
+.visionRoot h1,
+.visionRoot h2,
+.visionRoot h3,
+.visionRoot strong,
+.sidebarBrandName,
+.topbarHeading,
+.statValue,
+.welcomeTitle,
+.cardHeaderTitle,
+.microStatValue,
+.timelineTitle,
+.visionTable td {
+  color: var(--vision-text);
+}
+.visionRoot p,
+.sidebarNicheBadge,
+.breadcrumbText,
+.statSubtitle,
+.cardHeaderSubtitle,
+.microStatLabel,
+.timelineTime,
+.visionTable th,
+.visionTable td small,
+.chartEmpty,
+.emptyState,
+.recordCards p {
+  color: var(--vision-muted);
+}
+.visionRoot h1,
+.visionRoot h2 {
+  font-weight: 650;
+  letter-spacing: -0.035em;
+}
+.statValue {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.navItem {
+  color: var(--vision-muted);
+  font-size: 13px;
+}
+.navItem:hover,
+.navItemActive {
+  color: var(--vision-text);
+  background: color-mix(in srgb, var(--vision-brand-primary) 9%, transparent);
+}
+.navIconBox {
+  background: color-mix(in srgb, var(--vision-brand-primary) 9%, transparent);
+  color: var(--vision-brand-accent);
+}
+.welcomeCtaLink,
+.footerLink,
+.header button {
+  color: var(--vision-text);
+}
+.welcomeTitle {
+  font-size: 26px !important;
+  max-width: 65%;
+  line-height: 1.25 !important;
+}
+.welcomeDesc {
+  max-width: 43%;
+  font-size: 13px;
+  line-height: 1.75;
+}
+.satisfactionFooterBox,
+.insetStat,
+.barChart {
+  background: color-mix(in srgb, var(--vision-bg) 75%, transparent);
+}
+.score {
+  border-color: color-mix(in srgb, var(--vision-text) 10%, transparent);
+}
+.score:after {
+  border-top-color: var(--vision-brand-accent);
+  border-right-color: var(--vision-brand-accent);
+}
+.recordForm {
+  background: var(--vision-bg);
+  border: var(--vision-card-border);
+}
+.recordsView label {
+  color: var(--vision-muted);
+}
+.recordsView select,
+.recordsView input,
+.recordsView textarea,
+.searchBox,
+.searchInput {
+  background: var(--vision-bg);
+  color: var(--vision-text);
+  border-color: color-mix(in srgb, var(--vision-text) 20%, transparent);
+}
+.recordsView button,
+.emptyState button,
+.badgePill {
+  color: var(--vision-text);
+  border-color: color-mix(in srgb, var(--vision-text) 18%, transparent);
+}
+.barChart i {
+  background: var(--vision-brand-accent);
+}
+.barChart span,
+.barChart small,
+.satisfactionFooterBox,
+.score small {
+  color: var(--vision-muted);
+}
+.timelineList:before {
+  background: color-mix(in srgb, var(--vision-text) 15%, transparent);
+}
+.visionTable td,
+.visionTable th {
+  border-color: color-mix(in srgb, var(--vision-text) 12%, transparent);
+}
+.timelineItem > svg {
+  background: var(--vision-bg);
+}
+.barChart {
+  border: var(--vision-card-border);
+}
+.visionRoot[data-tone="light"] .statusBadge {
+  color: #086b52;
+  background: #086b520e;
+  border-color: #086b522e;
+}
+.visionRoot[data-tone="light"] .statusDot {
+  background: #086b52;
+  box-shadow: none;
+}
+.visionRoot[data-tone="light"] .score strong,
+.visionRoot[data-tone="light"] .satisfactionFooterBox strong {
+  color: var(--vision-text);
+}
+.visionRoot[data-tone="dark"] .welcomeCard:before {
+  mix-blend-mode: screen;
+  opacity: 0.55;
+}
+@media (max-width: 700px) {
+  .welcomeDesc {
+    max-width: 55%;
+  }
+  .welcomeTitle {
+    font-size: 23px !important;
+  }
+  .sidebarFooter {
+    padding-top: 24px;
+  }
+}
+.periodControls {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+}
+.periodControls button {
+  padding: 9px 16px;
+  border-radius: 12px;
+  border: var(--vision-card-border);
+  background: var(--vision-card-bg);
+  color: var(--vision-muted);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.periodControls button[aria-pressed="true"] {
+  background: var(--vision-brand-primary);
+  color: var(--vision-on-brand);
+}
+.sidebarNav {
+  overflow-y: auto;
+  min-height: 0;
+  flex: 1;
+  scrollbar-width: thin;
+}
+.sidebarFooter {
+  flex-shrink: 0;
+}
+.visionRoot[data-tone="light"] .navItemActive {
+  background: #14263d0b;
+}
+.visionRoot[data-tone="light"] .badgePill {
+  background: #14263d0b;
+}
+.microStatsRow small,
+.timelineItem time {
+  color: var(--vision-muted);
+}
+.tenantSelect{max-width:240px;padding:9px 12px;border:var(--vision-card-border);background:var(--vision-card-bg);color:var(--vision-text);border-radius:12px;font:inherit;font-size:12px}.tenantSelect option{background:var(--vision-bg);color:var(--vision-text)}.searchBox:focus-within{box-shadow:0 0 0 2px color-mix(in srgb,var(--vision-brand-primary) 20%,transparent)}
+.bottomGrid>.cardGlass{min-height:320px}

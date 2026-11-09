@@ -1,4 +1,5 @@
 import React from "react";
+import {regionalSettings} from '../../lib/saas/regional-settings';
 import { SiteChrome } from "../../components/site-chrome";
 import { ClientePortalShell } from "../../components/project-portal/portal-shell";
 import { createRoot } from "react-dom/client";
@@ -17,10 +18,9 @@ const data = {
     trade_name: "Empresa de teste",
     tagline: "Ambiente de teste isolado",
     logo_url: null,
-    brandTheme: def.defaultPalette,
+    brandTheme: {...def.defaultPalette,primary:new URLSearchParams(location.search).get('primary')||def.defaultPalette.primary},
     timezone: "America/Sao_Paulo",
-    locale: "pt-br",
-    currency: "BRL",
+    ...regionalSettings(new URLSearchParams(location.search).get('locale')),
     phone: null,
     email: null,
     address: null,

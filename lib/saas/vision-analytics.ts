@@ -1,5 +1,9 @@
 import type { SaasOperationalData } from "./types";
-export function operationalSeries(data: SaasOperationalData, now = new Date()) {
+export function operationalSeries(
+  data: SaasOperationalData,
+  now = new Date(),
+  days = 7,
+) {
   const scheduling = ["barbershop", "dentist", "clinic"].includes(
     data.tenant.businessType,
   );
@@ -21,9 +25,9 @@ export function operationalSeries(data: SaasOperationalData, now = new Date()) {
       month: "2-digit",
       day: "2-digit",
     }).format(date);
-  const series = Array.from({ length: 7 }, (_, i) => {
+  const series = Array.from({ length: days }, (_, i) => {
     const date = new Date(now);
-    date.setUTCDate(date.getUTCDate() - 6 + i);
+    date.setUTCDate(date.getUTCDate() - (days - 1) + i);
     const rows = source.filter((r) => day(new Date(r.date)) === day(date));
     return {
       date: date.toISOString(),

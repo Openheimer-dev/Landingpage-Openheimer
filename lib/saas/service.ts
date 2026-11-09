@@ -21,6 +21,7 @@ import {
   projects,
 } from "@/lib/db/schema";
 import { requireUser, currentUser } from "@/lib/auth/server";
+import { regionalSettings } from "./regional-settings";
 import { NICHES, getNicheDefinition } from "./niche-config";
 import {
   BusinessNiche,
@@ -239,7 +240,7 @@ export async function createSaaS({
   logoUrl,
   brandTheme,
   timezone = "America/Sao_Paulo",
-  currency = "BRL",
+  currency,
   phone,
   email,
   address,
@@ -291,7 +292,7 @@ export async function createSaaS({
           brand_theme: JSON.stringify(brandTheme),
           timezone,
           locale: inheritedLocale,
-          currency,
+          currency: currency || regionalSettings(inheritedLocale).currency,
           phone: phone || null,
           email: email || null,
           address: address || null,
@@ -593,6 +594,12 @@ export async function updateTenantStatus(
 export async function getTenantOperationalData(tenantId: string) {
   const { tenant } = await verifyTenantAccess(tenantId);
   const database = db();
+  const [regionalClient] = await database
+    .select({ locale: clients.preferred_locale })
+    .from(clients)
+    .where(eq(clients.id, tenant.client_id))
+    .limit(1);
+  const effectiveLocale = regionalClient?.locale || tenant.locale;
 
   // 1. Módulos
   const modulesRows = await database
@@ -750,6 +757,17 @@ export async function getTenantOperationalData(tenantId: string) {
     stockQuantity: v.stock_quantity,
   }));
 
+  const customersRows = await database
+    .select({
+      id: saasCustomers.id,
+      name: saasCustomers.name,
+      phone: saasCustomers.phone,
+      email: saasCustomers.email,
+      notes: saasCustomers.notes,
+    })
+    .from(saasCustomers)
+    .where(eq(saasCustomers.tenant_id, tenantId));
+
   // 6. Pedidos
   const orderRows = await database
     .select()
@@ -837,6 +855,7 @@ export async function getTenantOperationalData(tenantId: string) {
   return {
     tenant: {
       ...tenant,
+      locale: effectiveLocale,
       businessType: tenant.business_type as BusinessNiche,
       status: tenant.status as TenantStatus,
       brandTheme: parsedBrandTheme,
@@ -849,6 +868,7 @@ export async function getTenantOperationalData(tenantId: string) {
     professionals,
     products,
     variants,
+    customers: customersRows,
     orders,
     kpis,
   };
@@ -1269,13 +1289,121 @@ export async function saveSaasVariantAction(input: {
       .returning({ id: saasVariants.id });
     if (!result.length) throw new Error("Variant not found");
   } else
-    await database
-      .insert(saasVariants)
-      .values({
-        ...values,
-        tenant_id: input.tenantId,
-        variant_type: "size_color",
-      });
+    await database.insert(saasVariants).values({
+      ...values,
+      tenant_id: input.tenantId,
+      variant_type: "size_color",
+    });
+  revalidatePath("/cliente/saas");
+  return { success: true };
+}
+
+export async function saveSaasSettingsAction(input: {
+  tenantId: string;
+  tradeName: string;
+  timezone: string;
+  address: string;
+  phone: string;
+}) {
+  const { role } = await verifyTenantAccess(input.tenantId);
+  if (role === "staff") throw new Error("Forbidden");
+  if (
+    input.tradeName.trim().length < 2 ||
+    input.tradeName.length > 160 ||
+    input.address.length > 300 ||
+    input.phone.length > 35
+  )
+    throw new Error("Invalid settings");
+  new Intl.DateTimeFormat("en", { timeZone: input.timezone }).format(
+    new Date(),
+  );
+  await db()
+    .update(saasTenants)
+    .set({
+      trade_name: input.tradeName.trim(),
+      timezone: input.timezone,
+      address: input.address,
+      phone: input.phone,
+      updated_at: new Date().toISOString(),
+    })
+    .where(eq(saasTenants.id, input.tenantId));
+  revalidatePath("/cliente/saas");
+  return { success: true };
+}
+
+export async function saveSaasPersonAction(input: {
+  tenantId: string;
+  id?: string;
+  kind: "customer" | "professional";
+  name: string;
+  phone: string;
+  email: string;
+  notes: string;
+  roleTitle: string;
+}) {
+  const { role } = await verifyTenantAccess(input.tenantId);
+  if (input.kind === "professional" && role === "staff")
+    throw new Error("Forbidden");
+  if (
+    !["customer", "professional"].includes(input.kind) ||
+    input.name.trim().length < 2 ||
+    input.name.length > 160 ||
+    input.phone.length > 35 ||
+    input.email.length > 254 ||
+    input.notes.length > 2000 ||
+    input.roleTitle.length > 100 ||
+    (input.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.email))
+  )
+    throw new Error("Invalid person");
+  const database = db();
+  if (input.kind === "customer") {
+    const values = {
+      name: input.name.trim(),
+      phone: input.phone || null,
+      email: input.email || null,
+      notes: input.notes,
+    };
+    if (input.id) {
+      const rows = await database
+        .update(saasCustomers)
+        .set(values)
+        .where(
+          and(
+            eq(saasCustomers.id, input.id),
+            eq(saasCustomers.tenant_id, input.tenantId),
+          ),
+        )
+        .returning({ id: saasCustomers.id });
+      if (!rows.length) throw new Error("Not found");
+    } else
+      await database
+        .insert(saasCustomers)
+        .values({ ...values, tenant_id: input.tenantId });
+  } else {
+    const values = {
+      name: input.name.trim(),
+      phone: input.phone || null,
+      email: input.email || null,
+      specialties: input.notes,
+      role_title: input.roleTitle,
+    };
+    if (input.id) {
+      const rows = await database
+        .update(saasProfessionals)
+        .set(values)
+        .where(
+          and(
+            eq(saasProfessionals.id, input.id),
+            eq(saasProfessionals.tenant_id, input.tenantId),
+          ),
+        )
+        .returning({ id: saasProfessionals.id });
+      if (!rows.length) throw new Error("Not found");
+    } else
+      await database
+        .insert(saasProfessionals)
+        .values({ ...values, tenant_id: input.tenantId });
+  }
   revalidatePath("/cliente/saas");
   return { success: true };
 }

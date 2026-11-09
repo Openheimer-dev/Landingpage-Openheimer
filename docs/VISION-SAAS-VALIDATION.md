@@ -57,3 +57,16 @@ Playwright/Chromium precisam estar disponíveis na máquina de testes. CHROMIUM_
 4. Comparação integral das telas de tabelas e financeiro requer acesso à referência após o limite Figma; revisão visual final ainda pendente.
 5. Conferir variantes/estoque e fluxo de pedidos/agenda no preview com dados autorizados; horário digitado no formulário usa o fuso do navegador. Não há reserva/decremento automático de estoque ou prevenção nova de colisões de agenda nesta entrega.
 6. Nenhum merge/deploy de produção enquanto os critérios acima permanecerem pendentes. O usuário autorizou publicação **após validar tudo**; não interpretar os testes simulados como validação completa.
+
+## Ajustes solicitados após a primeira captura real
+
+O cliente confirmou login no preview como migkkja@gmail.com e enviou uma captura da Central e do SaaS. A captura do SaaS mostra sidebar e dashboard visíveis; isso confirma o resultado visual nessa sessão, sem comprovar isolamento ou mutações. Foram criados seis tenants TESTE A vinculados somente à conta autorizada, e um TESTE B separado na branch de teste. Não houve gravação produtiva.
+
+- Seletor manual de tradução removido; preferência do cliente é lida no servidor. O padrão de moeda de novos SaaS segue pt-br→BRL, en→USD, es→EUR, fr-ca→CAD. Ao editar um cliente, tenants sem operações herdam a nova moeda. Tenants com histórico financeiro preservam a unidade monetária; não se faz conversão cambial nem relabel de valores históricos.
+- Central recebeu textos do dicionário existente conforme o cadastro. Isso não traduz automaticamente sites de clientes hospedados em repositórios independentes; esses sites ainda precisam consumir a mesma configuração regional. A landing institucional não foi redesenhada.
+- Card de ajuda removido da sidebar; suporte fica como aba/link, conforme a referência operacional fornecida.
+- Cores escuras produzem superfícies claras bege, texto marinho e acentos da marca. Cores claras usam superfícies escuras. A água-viva agora usa uma máscara de luminância tingida pela marca, sem pixels azuis fixos no painel. Fonte, peso e contraste ajustados.
+- Repositório template-barbearia-dono consultado sem alterações. A conversa referenciada não pôde ser lida: read_thread não está disponível neste ambiente.
+- Adicionadas abas Clientes, Análises, Raio-X, Modo Resgate, Configurações e Suporte; períodos Hoje/Semana/Mês no dashboard. Clientes e profissionais têm criação/edição autorizada por tenant; configurações comerciais são persistidas no servidor. O Raio-X atual resume registros e expediente; Resgate filtra ausência de retorno em registros carregados, sem envio de campanha. Isso NÃO equivale à paridade completa com o Raio-X 4.0, scheduler, push, ocupação por minuto, campanhas, fila de espera e livro-caixa do template original. Essas funções continuam pendentes de adaptação segura ao Neon; não há botões alegando execução dessas automações.
+
+Testes regionais: scripts/test_regional_settings.ts e scripts/test_vision_regional.cjs. A suíte de componentes anterior delega para a suíte regional, pois o contrato antigo de seletor manual deixou de existir. Fixtures de navegador não comprovam autenticação nem persistência real por HTTP.

@@ -1,4 +1,5 @@
 "use client";
+import { useState } from "react";
 import {
   ArrowRight,
   Check,
@@ -18,7 +19,7 @@ import { visionCopy as copy, type VisionCopyKey } from "@/lib/saas/vision-copy";
 import { operationalSeries } from "@/lib/saas/vision-analytics";
 import s from "./vision-saas.module.css";
 export function VisionDashboardView({
-  data,
+  data: incomingData,
   locale,
   onOpenOperations,
   onOpenCatalog,
@@ -28,8 +29,30 @@ export function VisionDashboardView({
   onOpenOperations: () => void;
   onOpenCatalog: () => void;
 }) {
+  const [period, setPeriod] = useState<1 | 7 | 30>(7);
+  const [reference] = useState(() => new Date());
+  const cutoff = new Date(reference);
+  cutoff.setUTCDate(cutoff.getUTCDate() - (period - 1));
+  const localDay = (value: string | Date) =>
+    new Intl.DateTimeFormat("en-CA", {
+      timeZone: incomingData.tenant.timezone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(new Date(value));
+  const from = localDay(cutoff),
+    to = localDay(reference);
+  const inPeriod = (value: string) =>
+    localDay(value) >= from && localDay(value) <= to;
+  const data = {
+    ...incomingData,
+    orders: incomingData.orders.filter((r) => inPeriod(r.createdAt)),
+    appointments: incomingData.appointments.filter((r) =>
+      inPeriod(r.scheduledAt),
+    ),
+  };
   const t = (key: VisionCopyKey) => copy(locale, key),
-    a = operationalSeries(data),
+    a = operationalSeries(data, reference, period),
     money = (n: number) => formatSaasMoney(n, data.tenant.currency, locale),
     scheduling = ["barbershop", "dentist", "clinic"].includes(
       data.tenant.businessType,
@@ -56,7 +79,10 @@ export function VisionDashboardView({
   const maxCount = Math.max(1, ...a.series.map((r) => r.count)),
     maxRevenue = Math.max(1, ...a.series.map((r) => r.revenue));
   const points = a.series
-    .map((r, i) => `${40 + i * 90},${220 - (r.revenue / maxRevenue) * 170}`)
+    .map(
+      (r, i) =>
+        `${40 + (i * 540) / Math.max(1, a.series.length - 1)},${220 - (r.revenue / maxRevenue) * 170}`,
+    )
     .join(" ");
   const cards = [
     { label: t("revenue"), value: money(a.revenue), Icon: Wallet },
@@ -78,6 +104,17 @@ export function VisionDashboardView({
   ];
   return (
     <div className={s.dashboard} data-testid="dashboard">
+      <div className={s.periodControls}>
+        {([1, 7, 30] as const).map((value) => (
+          <button
+            key={value}
+            aria-pressed={period === value}
+            onClick={() => setPeriod(value)}
+          >
+            {t(value === 1 ? "today" : value === 7 ? "week" : "month")}
+          </button>
+        ))}
+      </div>
       <div className={s.miniStatsGrid}>
         {cards.map(({ label, value, Icon }) => (
           <article className={s.statCard} key={label}>
@@ -117,7 +154,7 @@ export function VisionDashboardView({
                 d="M25 130 A85 85 0 1 1 195 130"
                 pathLength="100"
                 fill="none"
-                stroke="#222950"
+                stroke="var(--vision-muted)" strokeOpacity=".15"
                 strokeWidth="12"
               />
               <path
@@ -150,7 +187,19 @@ export function VisionDashboardView({
               </div>
               <div className={s.insetStat}>
                 <p>{t("pending")}</p>
-                <strong>{data.kpis.pendingCount}</strong>
+                <strong>
+                  {
+                    events.filter((r) =>
+                      [
+                        "pending",
+                        "confirmed",
+                        "received",
+                        "preparing",
+                        "ready",
+                      ].includes(r.status),
+                    ).length
+                  }
+                </strong>
               </div>
             </div>
             <div className={s.score}>
@@ -179,7 +228,8 @@ export function VisionDashboardView({
                   x2="580"
                   y1={y}
                   y2={y}
-                  stroke="#ffffff20"
+                  stroke="var(--vision-muted)"
+                  strokeOpacity=".2"
                   strokeDasharray="4 4"
                 />
               ))}
@@ -197,10 +247,10 @@ export function VisionDashboardView({
               {a.series.map((r, i) => (
                 <text
                   key={r.date}
-                  x={40 + i * 90}
+                  x={40 + (i * 540) / Math.max(1, a.series.length - 1)}
                   y="250"
                   textAnchor="middle"
-                  fill="#a0aec0"
+                  fill="var(--vision-muted)"
                   fontSize="11"
                 >
                   {new Intl.DateTimeFormat(toIntlLocale(locale), {
@@ -240,7 +290,18 @@ export function VisionDashboardView({
           <div className={s.microStatsRow}>
             {[
               [t("completed"), a.done],
-              [t("pending"), data.kpis.pendingCount],
+              [
+                t("pending"),
+                events.filter((r) =>
+                  [
+                    "pending",
+                    "confirmed",
+                    "received",
+                    "preparing",
+                    "ready",
+                  ].includes(r.status),
+                ).length,
+              ],
               [t("catalog"), data.products.length + data.services.length],
             ].map(([label, value]) => (
               <div key={label}>

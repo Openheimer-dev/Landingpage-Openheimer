@@ -1,5 +1,45 @@
 import type { SaasSupportedLocale } from "./i18n";
 const rows = {
+  week: ["Semana", "Week", "Semana", "Semaine"],
+  month: ["Mês", "Month", "Mes", "Mois"],
+  customers: ["Clientes", "Customers", "Clientes", "Clients"],
+  analytics: ["Análises", "Analytics", "Análisis", "Analyses"],
+  diagnosis: ["Raio-X", "Operational diagnosis", "Diagnóstico", "Diagnostic"],
+  rescue: [
+    "Modo Resgate",
+    "Recovery opportunities",
+    "Recuperación",
+    "Récupération",
+  ],
+  settings: ["Configurações", "Settings", "Configuración", "Paramètres"],
+  sample: [
+    "Dados dos registros carregados; sem projeções ou envios automáticos.",
+    "Loaded records only; no forecasts or automatic messages.",
+    "Solo registros cargados; sin pronósticos ni envíos automáticos.",
+    "Dossiers chargés uniquement; sans prévisions ni envois automatiques.",
+  ],
+  days: [
+    "Dias sem retorno",
+    "Days since last visit",
+    "Días sin volver",
+    "Jours depuis la visite",
+  ],
+  lastVisit: [
+    "Último registro",
+    "Last record",
+    "Último registro",
+    "Dernier dossier",
+  ],
+  timezone: ["Fuso horário", "Time zone", "Zona horaria", "Fuseau horaire"],
+  address: ["Endereço", "Address", "Dirección", "Adresse"],
+  business: [
+    "Nome comercial",
+    "Business name",
+    "Nombre comercial",
+    "Nom commercial",
+  ],
+  contact: ["Contato", "Contact", "Contacto", "Contact"],
+
   variants: [
     "Variações e estoque",
     "Variants and stock",
@@ -18,7 +58,7 @@ const rows = {
   operations: ["Operações", "Operations", "Operaciones", "Opérations"],
   catalog: ["Catálogo", "Catalog", "Catálogo", "Catalogue"],
   services: ["Serviços", "Services", "Servicios", "Services"],
-  team: ["Profissionais", "Professionals", "Profesionales", "Professionnels"],
+  team: ["Equipe", "Team", "Equipo", "Équipe"],
   billing: ["Financeiro", "Revenue", "Finanzas", "Finances"],
   agenda: ["Agenda", "Schedule", "Agenda", "Rendez-vous"],
   orders: ["Pedidos", "Orders", "Pedidos", "Commandes"],

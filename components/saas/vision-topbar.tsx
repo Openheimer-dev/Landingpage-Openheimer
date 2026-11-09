@@ -12,7 +12,6 @@ interface VisionTopbarProps {
   searchQuery: string;
   onSearchChange: (q: string) => void;
   locale: SaasSupportedLocale;
-  onLocaleChange: (loc: SaasSupportedLocale) => void;
   userTenants?: { id: string; trade_name: string; business_type: string }[];
   currentTenantId: string;
   onTenantChange: (id: string) => void;
@@ -24,7 +23,6 @@ export function VisionTopbar({
   searchQuery,
   onSearchChange,
   locale,
-  onLocaleChange,
   userTenants = [],
   currentTenantId,
   onTenantChange,
@@ -44,8 +42,16 @@ export function VisionTopbar({
         return t.vision?.team || "Equipe & Profissionais";
       case "billing":
         return t.vision?.billing || "Faturamento & Cobrança";
+      case "customers":
+      case "analytics":
+      case "diagnosis":
+      case "rescue":
+      case "settings":
+        return copy(locale, tab);
+      case "support":
+        return copy(locale, "support");
       default:
-        return "Dashboard";
+        return copy(locale, "dashboard");
     }
   }
 
@@ -70,7 +76,7 @@ export function VisionTopbar({
           <input
             type="text"
             className={s.searchInput}
-            disabled={activeTab === "dashboard" || activeTab === "billing"}
+            disabled={!['operations','catalog','team','customers','rescue'].includes(activeTab)}
             title={copy(locale, "noSearch")}
             aria-label={copy(locale, "search")}
             placeholder={
@@ -83,27 +89,15 @@ export function VisionTopbar({
 
         {/* Multi-Tenant Switcher */}
         {userTenants.length > 1 && (
-          <select
+          <select className={s.tenantSelect}
             aria-label={copy(locale, "name")}
             value={currentTenantId}
             onChange={(e) => onTenantChange(e.target.value)}
-            style={{
-              background: "rgba(15, 20, 53, 0.7)",
-              border: "1px solid rgba(226, 232, 240, 0.15)",
-              borderRadius: "12px",
-              padding: "6px 12px",
-              color: "#FFFFFF",
-              fontSize: "12px",
-              fontWeight: 600,
-              outline: "none",
-              cursor: "pointer",
-            }}
           >
             {userTenants.map((tn) => (
               <option
                 key={tn.id}
                 value={tn.id}
-                style={{ background: "#0F1535", color: "#FFFFFF" }}
               >
                 {tn.trade_name}
               </option>
@@ -115,38 +109,6 @@ export function VisionTopbar({
         <div className={s.statusBadge}>
           <span className={s.statusDot} />
           <span>{t.vision?.operational || "SaaS Operacional"}</span>
-        </div>
-
-        {/* Locale Selector */}
-        <div className={s.localeSelector} title={copy(locale, "locale")}>
-          <button
-            type="button"
-            className={`${s.localeBtn} ${locale === "pt-br" ? s.localeBtnActive : ""}`}
-            onClick={() => onLocaleChange("pt-br")}
-          >
-            PT
-          </button>
-          <button
-            type="button"
-            className={`${s.localeBtn} ${locale === "en" ? s.localeBtnActive : ""}`}
-            onClick={() => onLocaleChange("en")}
-          >
-            EN
-          </button>
-          <button
-            type="button"
-            className={`${s.localeBtn} ${locale === "es" ? s.localeBtnActive : ""}`}
-            onClick={() => onLocaleChange("es")}
-          >
-            ES
-          </button>
-          <button
-            type="button"
-            className={`${s.localeBtn} ${locale === "fr-ca" ? s.localeBtnActive : ""}`}
-            onClick={() => onLocaleChange("fr-ca")}
-          >
-            FR
-          </button>
         </div>
 
         {/* Mobile Menu Toggle Button */}

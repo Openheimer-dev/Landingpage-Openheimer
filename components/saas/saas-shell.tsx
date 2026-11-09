@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { SaasOperationalData } from "@/lib/saas/types";
-import { SaasSupportedLocale, normalizeSaasLocale } from "@/lib/saas/i18n";
+import { normalizeSaasLocale, toIntlLocale } from "@/lib/saas/i18n";
 import { getVisionTokens } from "./vision-theme";
 import { VisionSidebar, VisionTab } from "./vision-sidebar";
 import { VisionTopbar } from "./vision-topbar";
@@ -11,6 +11,7 @@ import { VisionDashboardView } from "./vision-dashboard-view";
 import { VisionOperationsView } from "./vision-operations-view";
 import { VisionCatalogView } from "./vision-catalog-view";
 import { VisionTeamView } from "./vision-team-view";
+import { VisionBusinessView } from "./vision-business-view";
 import { VisionBillingView } from "./vision-billing-view";
 import s from "./vision-saas.module.css";
 
@@ -26,33 +27,12 @@ export function SaasShell({ data, userTenants = [] }: SaasShellProps) {
   const [activeTab, setActiveTab] = useState<VisionTab>("dashboard");
   const [searchQuery, setSearchQuery] = useState("");
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
-  const [locale, setLocale] = useState<SaasSupportedLocale>(() =>
-    normalizeSaasLocale(tenant.locale || "pt-br"),
-  );
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      try {
-        const saved = localStorage.getItem("openpage:saas:locale:" + tenant.id);
-        setLocale(normalizeSaasLocale(saved || tenant.locale));
-      } catch {
-        /* Storage may be disabled. */
-      }
-    }, 0);
-    return () => clearTimeout(timer);
-  }, [tenant.id, tenant.locale]);
-  function changeLocale(value: SaasSupportedLocale) {
-    setLocale(value);
-    try {
-      localStorage.setItem("openpage:saas:locale:" + tenant.id, value);
-    } catch {
-      /* Selection remains usable without storage. */
-    }
-  }
+  const locale = normalizeSaasLocale(tenant.locale);
   // Deriva tokens oficiais Vision UI baseados na identidade do tenant
   const visionTokens = getVisionTokens(tenant.brandTheme);
 
   const styleVariables = {
+    "--vision-art-tint": visionTokens.artTint,
     "--vision-bg": visionTokens.canvasBg,
     "--vision-card-bg": visionTokens.cardBg,
     "--vision-card-border": visionTokens.cardBorder,
@@ -65,16 +45,20 @@ export function SaasShell({ data, userTenants = [] }: SaasShellProps) {
     "--vision-brand-gradient": visionTokens.brandGradient,
     "--vision-brand-glow": visionTokens.brandGlow,
     "--saas-canvas": visionTokens.canvasBg,
-    "--saas-surface": "#10153B",
-    "--saas-text-base": "#FFFFFF",
-    "--saas-text-muted": "#A0AEC0",
+    "--saas-surface": visionTokens.canvasBg,
+    "--saas-text-base": visionTokens.textPrimary,
+    "--saas-text-muted": visionTokens.textMuted,
     "--saas-primary": visionTokens.brandPrimary,
     "--saas-secondary": visionTokens.brandSecondary,
     "--saas-accent": visionTokens.brandAccent,
   } as React.CSSProperties;
 
   return (
-    <div className={s.visionRoot} style={styleVariables}>
+    <div
+      className={s.visionRoot}
+      style={styleVariables} lang={toIntlLocale(locale)}
+      data-tone={visionTokens.tone}
+    >
       {/* 1. Sidebar Vertical Oficial (Figma Vision UI) */}
       <VisionSidebar
         activeTab={activeTab}
@@ -99,7 +83,6 @@ export function SaasShell({ data, userTenants = [] }: SaasShellProps) {
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
           locale={locale}
-          onLocaleChange={changeLocale}
           userTenants={userTenants}
           currentTenantId={tenant.id}
           onTenantChange={(tId) => router.push(`/cliente/saas?tenant=${tId}`)}
@@ -108,7 +91,20 @@ export function SaasShell({ data, userTenants = [] }: SaasShellProps) {
 
         {/* View da Aba Ativa */}
         <div data-saas-view>
-          {activeTab === "dashboard" && (
+          {(
+            ["customers", "diagnosis", "rescue", "settings", "support"] as const
+          ).map((mode) =>
+            activeTab === mode ? (
+              <VisionBusinessView
+                key={mode}
+                mode={mode}
+                data={data}
+                locale={locale}
+                searchQuery={searchQuery}
+              />
+            ) : null,
+          )}
+          {(activeTab === "dashboard" || activeTab === "analytics") && (
             <VisionDashboardView
               data={data}
               locale={locale}

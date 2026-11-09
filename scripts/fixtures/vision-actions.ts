@@ -12,3 +12,7 @@ export const createOrderAction = save,
   saveSaasCatalogAction = save;
 
 export const saveSaasVariantAction=save;
+
+export const saveSaasSettingsAction=save;
+
+export const saveSaasPersonAction=save;

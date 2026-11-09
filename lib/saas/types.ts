@@ -1,31 +1,31 @@
 export type BusinessNiche =
-  | 'barbershop'
-  | 'coffee_shop'
-  | 'restaurant'
-  | 'dentist'
-  | 'clinic'
-  | 'clothing_store';
+  | "barbershop"
+  | "coffee_shop"
+  | "restaurant"
+  | "dentist"
+  | "clinic"
+  | "clothing_store";
 
 export type TenantStatus =
-  | 'draft'
-  | 'building'
-  | 'testing'
-  | 'active'
-  | 'paused'
-  | 'suspended'
-  | 'archived';
+  | "draft"
+  | "building"
+  | "testing"
+  | "active"
+  | "paused"
+  | "suspended"
+  | "archived";
 
-export type MemberRole = 'owner' | 'manager' | 'staff';
+export type MemberRole = "owner" | "manager" | "staff";
 
 export type ModuleKey =
-  | 'scheduling'
-  | 'staff'
-  | 'catalog'
-  | 'orders'
-  | 'tables'
-  | 'variants'
-  | 'customers'
-  | 'analytics';
+  | "scheduling"
+  | "staff"
+  | "catalog"
+  | "orders"
+  | "tables"
+  | "variants"
+  | "customers"
+  | "analytics";
 
 export interface BrandPalette {
   primary: string;
@@ -109,7 +109,7 @@ export interface AppointmentRecord {
   scheduledAt: string;
   durationMinutes: number;
   totalPriceCents: number;
-  status: 'pending' | 'confirmed' | 'completed' | 'cancelled' | 'no_show';
+  status: "pending" | "confirmed" | "completed" | "cancelled" | "no_show";
   notes: string;
 }
 
@@ -129,9 +129,9 @@ export interface OrderRecord {
   orderNumber: number;
   customerName: string;
   customerPhone: string;
-  orderType: 'takeout' | 'dine_in' | 'whatsapp' | 'delivery';
+  orderType: "takeout" | "dine_in" | "whatsapp" | "delivery";
   tableNumber?: string | null;
-  status: 'received' | 'preparing' | 'ready' | 'completed' | 'cancelled';
+  status: "received" | "preparing" | "ready" | "completed" | "cancelled";
   items: OrderItem[];
   totalCents: number;
   paymentMethod: string;
@@ -157,7 +157,7 @@ export interface VariantRecord {
   id: string;
   tenantId: string;
   productId: string;
-  variantType: 'size' | 'color' | 'size_color' | 'portion';
+  variantType: "size" | "color" | "size_color" | "portion";
   name: string;
   sku: string;
   priceDeltaCents: number;
@@ -241,6 +241,13 @@ export interface SaasOperationalData {
   appointments: AppointmentRecord[];
   services: ServiceRecord[];
   professionals: ProfessionalRecord[];
+  customers?: {
+    id: string;
+    name: string;
+    phone: string | null;
+    email: string | null;
+    notes: string;
+  }[];
   variants?: VariantRecord[];
   products: ProductRecord[];
   orders: OrderRecord[];

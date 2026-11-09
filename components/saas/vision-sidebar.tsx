@@ -10,7 +10,6 @@ import {
   Layers,
   Users,
   CreditCard,
-  HelpCircle,
   ArrowUpRight,
   X,
   Scissors,
@@ -20,13 +19,27 @@ import {
   Activity,
   Shirt,
   Building2,
+  BarChart3,
+  ScanLine,
+  Target,
+  Settings,
 } from "lucide-react";
 import { BusinessNiche } from "@/lib/saas/types";
 import { SaasSupportedLocale } from "@/lib/saas/i18n";
 import s from "./vision-saas.module.css";
 
 export type VisionTab =
-  "dashboard" | "operations" | "catalog" | "team" | "billing";
+  | "dashboard"
+  | "operations"
+  | "catalog"
+  | "team"
+  | "billing"
+  | "customers"
+  | "analytics"
+  | "diagnosis"
+  | "rescue"
+  | "settings"
+  | "support";
 
 interface VisionSidebarProps {
   activeTab: VisionTab;
@@ -128,6 +141,37 @@ export function VisionSidebar({
     },
   ];
 
+  navItems.splice(2, 0, {
+    id: "customers",
+    label: copy(locale, "customers"),
+    icon: <Users size={18} />,
+  });
+  navItems.push(
+    {
+      id: "analytics",
+      label: copy(locale, "analytics"),
+      icon: <BarChart3 size={18} />,
+    },
+    {
+      id: "diagnosis",
+      label: copy(locale, "diagnosis"),
+      icon: <ScanLine size={18} />,
+    },
+    { id: "rescue", label: copy(locale, "rescue"), icon: <Target size={18} /> },
+    {
+      id: "settings",
+      label: copy(locale, "settings"),
+      icon: <Settings size={18} />,
+    },
+    {
+      id: "support",
+      label: copy(locale, "support"),
+      icon: <Building2 size={18} />,
+    },
+  );
+
+  const order:VisionTab[]=['dashboard','operations','customers','team','catalog','analytics','diagnosis','rescue','billing','settings','support'];
+  navItems.sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id));
   return (
     <>
       {/* Backdrop overlay for mobile drawer */}
@@ -195,6 +239,7 @@ export function VisionSidebar({
             return (
               <button
                 key={item.id}
+                data-tab={item.id}
                 type="button"
                 className={`${s.navItem} ${isActive ? s.navItemActive : ""}`}
                 aria-current={isActive ? "page" : undefined}
@@ -209,22 +254,6 @@ export function VisionSidebar({
             );
           })}
         </nav>
-
-        {/* Bottom Help Card (Figma Vision UI) */}
-        <div className={s.sidebarHelpCard}>
-          <div className={s.helpIconBox}>
-            <HelpCircle size={16} />
-          </div>
-          <h4 className={s.helpTitle}>{copy(locale, "help")}</h4>
-          <p className={s.helpSubtitle}>{copy(locale, "helpHint")}</p>
-          <Link
-            href="/cliente/suporte"
-
-            className={s.helpBtn}
-          >
-            {copy(locale, "support")}
-          </Link>
-        </div>
 
         {/* Sidebar Footer with discrete links */}
         <div className={s.sidebarFooter}>
