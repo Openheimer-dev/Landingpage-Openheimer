@@ -1,10 +1,11 @@
-'use client';
+"use client";
 
-import React from 'react';
-import { Search, Menu } from 'lucide-react';
-import { VisionTab } from './vision-sidebar';
-import { SaasSupportedLocale, getSaasStrings } from '@/lib/saas/i18n';
-import s from './vision-saas.module.css';
+import React from "react";
+import { visionCopy as copy } from "@/lib/saas/vision-copy";
+import { Search, Menu } from "lucide-react";
+import { VisionTab } from "./vision-sidebar";
+import { SaasSupportedLocale, getSaasStrings } from "@/lib/saas/i18n";
+import s from "./vision-saas.module.css";
 
 interface VisionTopbarProps {
   activeTab: VisionTab;
@@ -33,18 +34,18 @@ export function VisionTopbar({
 
   function getHeadingTitle(tab: VisionTab): string {
     switch (tab) {
-      case 'dashboard':
-        return t.vision?.dashboard || 'Dashboard';
-      case 'operations':
-        return t.vision?.operations || 'Operações';
-      case 'catalog':
-        return t.vision?.catalog || 'Catálogo & Serviços';
-      case 'team':
-        return t.vision?.team || 'Equipe & Profissionais';
-      case 'billing':
-        return t.vision?.billing || 'Faturamento & Cobrança';
+      case "dashboard":
+        return t.vision?.dashboard || "Dashboard";
+      case "operations":
+        return t.vision?.operations || "Operações";
+      case "catalog":
+        return t.vision?.catalog || "Catálogo & Serviços";
+      case "team":
+        return t.vision?.team || "Equipe & Profissionais";
+      case "billing":
+        return t.vision?.billing || "Faturamento & Cobrança";
       default:
-        return 'Dashboard';
+        return "Dashboard";
     }
   }
 
@@ -53,7 +54,7 @@ export function VisionTopbar({
       {/* Breadcrumb & Heading */}
       <div className={s.topbarBreadcrumbCol}>
         <span className={s.breadcrumbText}>
-          {t.vision?.pages || 'Páginas'} / {getHeadingTitle(activeTab)}
+          {t.vision?.pages || "Páginas"} / {getHeadingTitle(activeTab)}
         </span>
         <h1 className={s.topbarHeading}>{getHeadingTitle(activeTab)}</h1>
       </div>
@@ -62,35 +63,48 @@ export function VisionTopbar({
       <div className={s.topbarActions}>
         {/* Search Bar */}
         <div className={s.searchBox}>
-          <Search size={15} style={{ color: 'var(--vision-muted, #A0AEC0)', flexShrink: 0 }} />
+          <Search
+            size={15}
+            style={{ color: "var(--vision-muted, #A0AEC0)", flexShrink: 0 }}
+          />
           <input
             type="text"
             className={s.searchInput}
-            placeholder={t.vision?.searchPlaceholder || 'Buscar pedidos, itens...'}
+            disabled={activeTab === "dashboard" || activeTab === "billing"}
+            title={copy(locale, "noSearch")}
+            aria-label={copy(locale, "search")}
+            placeholder={
+              t.vision?.searchPlaceholder || "Buscar pedidos, itens..."
+            }
             value={searchQuery}
-            onChange={e => onSearchChange(e.target.value)}
+            onChange={(e) => onSearchChange(e.target.value)}
           />
         </div>
 
         {/* Multi-Tenant Switcher */}
         {userTenants.length > 1 && (
           <select
+            aria-label={copy(locale, "name")}
             value={currentTenantId}
-            onChange={e => onTenantChange(e.target.value)}
+            onChange={(e) => onTenantChange(e.target.value)}
             style={{
-              background: 'rgba(15, 20, 53, 0.7)',
-              border: '1px solid rgba(226, 232, 240, 0.15)',
-              borderRadius: '12px',
-              padding: '6px 12px',
-              color: '#FFFFFF',
-              fontSize: '12px',
+              background: "rgba(15, 20, 53, 0.7)",
+              border: "1px solid rgba(226, 232, 240, 0.15)",
+              borderRadius: "12px",
+              padding: "6px 12px",
+              color: "#FFFFFF",
+              fontSize: "12px",
               fontWeight: 600,
-              outline: 'none',
-              cursor: 'pointer',
+              outline: "none",
+              cursor: "pointer",
             }}
           >
-            {userTenants.map(tn => (
-              <option key={tn.id} value={tn.id} style={{ background: '#0F1535', color: '#FFFFFF' }}>
+            {userTenants.map((tn) => (
+              <option
+                key={tn.id}
+                value={tn.id}
+                style={{ background: "#0F1535", color: "#FFFFFF" }}
+              >
                 {tn.trade_name}
               </option>
             ))}
@@ -100,36 +114,36 @@ export function VisionTopbar({
         {/* Status Badge */}
         <div className={s.statusBadge}>
           <span className={s.statusDot} />
-          <span>{t.vision?.operational || 'SaaS Operacional'}</span>
+          <span>{t.vision?.operational || "SaaS Operacional"}</span>
         </div>
 
         {/* Locale Selector */}
-        <div className={s.localeSelector} title="Selecionar idioma">
+        <div className={s.localeSelector} title={copy(locale, "locale")}>
           <button
             type="button"
-            className={`${s.localeBtn} ${locale === 'pt-br' ? s.localeBtnActive : ''}`}
-            onClick={() => onLocaleChange('pt-br')}
+            className={`${s.localeBtn} ${locale === "pt-br" ? s.localeBtnActive : ""}`}
+            onClick={() => onLocaleChange("pt-br")}
           >
             PT
           </button>
           <button
             type="button"
-            className={`${s.localeBtn} ${locale === 'en' ? s.localeBtnActive : ''}`}
-            onClick={() => onLocaleChange('en')}
+            className={`${s.localeBtn} ${locale === "en" ? s.localeBtnActive : ""}`}
+            onClick={() => onLocaleChange("en")}
           >
             EN
           </button>
           <button
             type="button"
-            className={`${s.localeBtn} ${locale === 'es' ? s.localeBtnActive : ''}`}
-            onClick={() => onLocaleChange('es')}
+            className={`${s.localeBtn} ${locale === "es" ? s.localeBtnActive : ""}`}
+            onClick={() => onLocaleChange("es")}
           >
             ES
           </button>
           <button
             type="button"
-            className={`${s.localeBtn} ${locale === 'fr-ca' ? s.localeBtnActive : ''}`}
-            onClick={() => onLocaleChange('fr-ca')}
+            className={`${s.localeBtn} ${locale === "fr-ca" ? s.localeBtnActive : ""}`}
+            onClick={() => onLocaleChange("fr-ca")}
           >
             FR
           </button>
@@ -140,7 +154,8 @@ export function VisionTopbar({
           type="button"
           className={s.mobileToggleBtn}
           onClick={onToggleMobileMenu}
-          aria-label="Abrir menu lateral"
+          aria-label={copy(locale, "menu")}
+          aria-controls="saas-navigation"
         >
           <Menu size={20} />
         </button>

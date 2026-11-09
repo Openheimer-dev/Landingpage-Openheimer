@@ -1,7 +1,8 @@
-'use client';
+"use client";
 
-import React from 'react';
-import Link from 'next/link';
+import React, { useEffect, useRef } from "react";
+import { visionCopy as copy, localizedNiche } from "@/lib/saas/vision-copy";
+import Link from "next/link";
 import {
   LayoutDashboard,
   ShoppingBag,
@@ -19,12 +20,13 @@ import {
   Activity,
   Shirt,
   Building2,
-} from 'lucide-react';
-import { BusinessNiche } from '@/lib/saas/types';
-import { SaasSupportedLocale, getSaasStrings } from '@/lib/saas/i18n';
-import s from './vision-saas.module.css';
+} from "lucide-react";
+import { BusinessNiche } from "@/lib/saas/types";
+import { SaasSupportedLocale } from "@/lib/saas/i18n";
+import s from "./vision-saas.module.css";
 
-export type VisionTab = 'dashboard' | 'operations' | 'catalog' | 'team' | 'billing';
+export type VisionTab =
+  "dashboard" | "operations" | "catalog" | "team" | "billing";
 
 interface VisionSidebarProps {
   activeTab: VisionTab;
@@ -42,29 +44,56 @@ export function VisionSidebar({
   activeTab,
   onTabChange,
   tradeName,
-  nicheTitle,
+
   businessType,
   logoUrl,
   locale,
   isDrawerOpen,
   onCloseDrawer,
 }: VisionSidebarProps) {
-  const t = getSaasStrings(locale);
-  const isScheduling = ['barbershop', 'dentist', 'clinic'].includes(businessType);
+  const panel = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (!isDrawerOpen) return;
+    const previous = document.activeElement as HTMLElement;
+    panel.current?.querySelector<HTMLButtonElement>("button")?.focus();
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onCloseDrawer();
+      if (e.key === "Tab") {
+        const nodes = Array.from(
+          panel.current?.querySelectorAll<HTMLElement>("button,a") || [],
+        );
+        if (e.shiftKey && document.activeElement === nodes[0]) {
+          e.preventDefault();
+          nodes.at(-1)?.focus();
+        } else if (!e.shiftKey && document.activeElement === nodes.at(-1)) {
+          e.preventDefault();
+          nodes[0]?.focus();
+        }
+      }
+    };
+    document.addEventListener("keydown", key);
+    return () => {
+      document.removeEventListener("keydown", key);
+      previous?.focus();
+    };
+  }, [isDrawerOpen, onCloseDrawer]);
+  const isScheduling = ["barbershop", "dentist", "clinic"].includes(
+    businessType,
+  );
 
   function getNicheIcon(type: BusinessNiche) {
     switch (type) {
-      case 'barbershop':
+      case "barbershop":
         return <Scissors size={20} />;
-      case 'coffee_shop':
+      case "coffee_shop":
         return <Coffee size={20} />;
-      case 'restaurant':
+      case "restaurant":
         return <Utensils size={20} />;
-      case 'dentist':
+      case "dentist":
         return <Stethoscope size={20} />;
-      case 'clinic':
+      case "clinic":
         return <Activity size={20} />;
-      case 'clothing_store':
+      case "clothing_store":
         return <Shirt size={20} />;
       default:
         return <Building2 size={20} />;
@@ -73,30 +102,28 @@ export function VisionSidebar({
 
   const navItems: { id: VisionTab; label: string; icon: React.ReactNode }[] = [
     {
-      id: 'dashboard',
-      label: t.vision?.dashboard || 'Dashboard',
+      id: "dashboard",
+      label: copy(locale, "dashboard"),
       icon: <LayoutDashboard size={18} />,
     },
     {
-      id: 'operations',
-      label: isScheduling
-        ? t.vision?.scheduling || 'Agenda & Horários'
-        : t.vision?.orders || 'Pedidos & Comandas',
+      id: "operations",
+      label: isScheduling ? copy(locale, "agenda") : copy(locale, "orders"),
       icon: isScheduling ? <Calendar size={18} /> : <ShoppingBag size={18} />,
     },
     {
-      id: 'catalog',
-      label: isScheduling ? 'Serviços & Procedimentos' : t.vision?.catalog || 'Catálogo & Cardápio',
+      id: "catalog",
+      label: copy(locale, isScheduling ? "services" : "catalog"),
       icon: <Layers size={18} />,
     },
     {
-      id: 'team',
-      label: t.vision?.team || 'Equipe & Profissionais',
+      id: "team",
+      label: copy(locale, "team"),
       icon: <Users size={18} />,
     },
     {
-      id: 'billing',
-      label: t.vision?.billing || 'Faturamento & Cobrança',
+      id: "billing",
+      label: copy(locale, "billing"),
       icon: <CreditCard size={18} />,
     },
   ];
@@ -108,11 +135,11 @@ export function VisionSidebar({
         <div
           onClick={onCloseDrawer}
           style={{
-            position: 'fixed',
+            position: "fixed",
             inset: 0,
-            background: 'rgba(0, 0, 0, 0.7)',
-            backdropFilter: 'blur(8px)',
-            WebkitBackdropFilter: 'blur(8px)',
+            background: "rgba(0, 0, 0, 0.7)",
+            backdropFilter: "blur(8px)",
+            WebkitBackdropFilter: "blur(8px)",
             zIndex: 99,
           }}
           aria-hidden="true"
@@ -120,8 +147,10 @@ export function VisionSidebar({
       )}
 
       <aside
-        className={`${s.visionSidebar} ${isDrawerOpen ? s.drawerOpen : ''}`}
-        aria-label="Menu Principal"
+        className={`${s.visionSidebar} ${isDrawerOpen ? s.drawerOpen : ""}`}
+        ref={panel}
+        id="saas-navigation"
+        aria-label={copy(locale, "menu")}
       >
         {/* Header with Logo and Brand Name */}
         <div className={s.sidebarHeader}>
@@ -135,7 +164,9 @@ export function VisionSidebar({
           </div>
           <div className={s.sidebarBrandInfo}>
             <span className={s.sidebarBrandName}>{tradeName}</span>
-            <span className={s.sidebarNicheBadge}>{nicheTitle}</span>
+            <span className={s.sidebarNicheBadge}>
+              {localizedNiche(locale, businessType)}
+            </span>
           </div>
 
           {/* Close drawer button on mobile */}
@@ -143,14 +174,14 @@ export function VisionSidebar({
             <button
               onClick={onCloseDrawer}
               style={{
-                marginLeft: 'auto',
-                background: 'transparent',
-                border: 'none',
-                color: '#FFFFFF',
-                cursor: 'pointer',
+                marginLeft: "auto",
+                background: "transparent",
+                border: "none",
+                color: "#FFFFFF",
+                cursor: "pointer",
                 padding: 4,
               }}
-              aria-label="Fechar menu"
+              aria-label={copy(locale, "close")}
             >
               <X size={20} />
             </button>
@@ -159,13 +190,14 @@ export function VisionSidebar({
 
         {/* Navigation list */}
         <nav className={s.sidebarNav}>
-          {navItems.map(item => {
+          {navItems.map((item) => {
             const isActive = activeTab === item.id;
             return (
               <button
                 key={item.id}
                 type="button"
-                className={`${s.navItem} ${isActive ? s.navItemActive : ''}`}
+                className={`${s.navItem} ${isActive ? s.navItemActive : ""}`}
+                aria-current={isActive ? "page" : undefined}
                 onClick={() => {
                   onTabChange(item.id);
                   if (isDrawerOpen) onCloseDrawer();
@@ -183,27 +215,29 @@ export function VisionSidebar({
           <div className={s.helpIconBox}>
             <HelpCircle size={16} />
           </div>
-          <h4 className={s.helpTitle}>{t.vision?.needHelp || 'Precisa de ajuda?'}</h4>
-          <p className={s.helpSubtitle}>
-            {t.vision?.helpSubtitle || 'Consulte a documentação ou acione o suporte 24h'}
-          </p>
-          <a
-            href="https://wa.me/5511999999999"
-            target="_blank"
-            rel="noopener noreferrer"
+          <h4 className={s.helpTitle}>{copy(locale, "help")}</h4>
+          <p className={s.helpSubtitle}>{copy(locale, "helpHint")}</p>
+          <Link
+            href="/cliente/suporte"
+
             className={s.helpBtn}
           >
-            {t.vision?.helpCta || 'Falar com suporte'}
-          </a>
+            {copy(locale, "support")}
+          </Link>
         </div>
 
         {/* Sidebar Footer with discrete links */}
         <div className={s.sidebarFooter}>
           <Link href="/cliente" className={s.footerLink}>
-            <span>← {t.vision?.backToHub || 'Central OpenPage'}</span>
+            <span>← {copy(locale, "central")}</span>
           </Link>
-          <Link href="/" target="_blank" rel="noopener noreferrer" className={s.footerLink}>
-            <span>{t.vision?.openPageSite || 'Site da OpenPage ↗'}</span>
+          <Link
+            href="/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className={s.footerLink}
+          >
+            <span>OpenPage</span>
             <ArrowUpRight size={13} />
           </Link>
         </div>

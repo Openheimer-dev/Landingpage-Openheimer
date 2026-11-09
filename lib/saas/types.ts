@@ -241,6 +241,7 @@ export interface SaasOperationalData {
   appointments: AppointmentRecord[];
   services: ServiceRecord[];
   professionals: ProfessionalRecord[];
+  variants?: VariantRecord[];
   products: ProductRecord[];
   orders: OrderRecord[];
   kpis: SaasKPIs;
