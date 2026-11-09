@@ -208,6 +208,7 @@ export interface SaasKPIs {
 }
 
 export interface SaasOperationalData {
+  automation?: import("./automation/types").AutomationData;
   tenant: {
     id: string;
     client_id: string;

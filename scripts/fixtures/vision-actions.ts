@@ -16,3 +16,4 @@ export const saveSaasVariantAction=save;
 export const saveSaasSettingsAction=save;
 
 export const saveSaasPersonAction=save;
+export const saveAutomationSettings=save,saveBusinessHours=save,saveProfessionalShift=save,saveScheduleBlock=save,saveFinancialEntry=save,setFinancialEntryStatus=save,saveMarketingConsent=save,addToWaitlist=save,offerWaitlist=save,confirmWaitlist=save,cancelWaitlist=save,saveOperationalReport=save;

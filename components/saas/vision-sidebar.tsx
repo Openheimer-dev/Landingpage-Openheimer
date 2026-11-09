@@ -1,10 +1,12 @@
 "use client";
 
+import { automationCopy } from "@/lib/saas/automation/copy";
 import React, { useEffect, useRef } from "react";
 import { visionCopy as copy, localizedNiche } from "@/lib/saas/vision-copy";
 import Link from "next/link";
 import {
   LayoutDashboard,
+  Clock as ClockIcon,
   ShoppingBag,
   Calendar,
   Layers,
@@ -30,6 +32,7 @@ import s from "./vision-saas.module.css";
 
 export type VisionTab =
   | "dashboard"
+  | "queue"
   | "operations"
   | "catalog"
   | "team"
@@ -172,6 +175,8 @@ export function VisionSidebar({
 
   const order:VisionTab[]=['dashboard','operations','customers','team','catalog','analytics','diagnosis','rescue','billing','settings','support'];
   navItems.sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id));
+  if (isScheduling) navItems.splice(2, 0, {id:"queue",label:automationCopy(locale,"queue"),icon:<ClockIcon/>});
+
   return (
     <>
       {/* Backdrop overlay for mobile drawer */}

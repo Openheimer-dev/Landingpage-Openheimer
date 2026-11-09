@@ -8,12 +8,12 @@ export function operationalSeries(
     data.tenant.businessType,
   );
   const source = scheduling
-    ? data.appointments.map((a) => ({
+    ? data.automation ? data.automation.bookings.map(a=>({date:a.scheduled_at,status:a.status,value:a.total_price_cents||0})) : data.appointments.map((a) => ({
         date: a.scheduledAt,
         status: a.status,
         value: a.totalPriceCents,
       }))
-    : data.orders.map((o) => ({
+    : data.automation?.orders ? data.automation.orders.map(o=>({date:o.created_at,status:o.status,value:o.total_cents})) : data.orders.map((o) => ({
         date: o.createdAt,
         status: o.status,
         value: o.totalCents,

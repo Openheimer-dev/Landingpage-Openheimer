@@ -75,6 +75,7 @@ export async function verifyTenantAccess(tenantId: string): Promise<{
   if (user.admin) {
     return { tenant, role: "admin" };
   }
+  if (tenant.status !== "active") throw new Error("Empresa SaaS indisponível.");
 
   // Verifica se o usuário autenticado possui vínculo ativo de membership ou é o dono do client_id
   const [membership] = await database
@@ -863,6 +864,7 @@ export async function getTenantOperationalData(tenantId: string) {
     enabledModules: Array.from(enabledModules) as ModuleKey[],
     nicheDef: getNicheDefinition(tenant.business_type as BusinessNiche),
     operatingHours,
+    automation: await (await import("./automation/actions")).getAutomationData(tenantId),
     appointments,
     services,
     professionals,
@@ -886,24 +888,20 @@ export async function updateAppointmentStatusAction({
   appointmentId: string;
   newStatus: AppointmentRecord["status"];
 }) {
-  await verifyTenantAccess(tenantId);
-  if (
-    !["pending", "confirmed", "completed", "cancelled", "no_show"].includes(
-      newStatus,
-    )
-  )
-    throw new Error("Invalid status");
-  const database = db();
-
-  await database
-    .update(saasAppointments)
-    .set({ status: newStatus })
-    .where(
-      and(
-        eq(saasAppointments.id, appointmentId),
-        eq(saasAppointments.tenant_id, tenantId),
-      ),
-    );
+  const { tenant } = await verifyTenantAccess(tenantId);
+  if (!["pending", "confirmed", "completed", "cancelled", "no_show"].includes(newStatus)) throw new Error("Invalid status");
+  await db().transaction(async tx => {
+    await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${tenantId},0))`);
+    const [appointment] = await tx.select().from(saasAppointments).where(and(eq(saasAppointments.id,appointmentId),eq(saasAppointments.tenant_id,tenantId))).for("update");
+    if (!appointment) throw new Error("Appointment not found");
+    if (appointment.hold_expires_at && newStatus !== "cancelled") throw new Error("Confirm this reservation through the waitlist before expiry");
+    if (["cancelled", "no_show"].includes(appointment.status) && !["cancelled", "no_show"].includes(newStatus)) {
+      if (!appointment.professional_id) throw new Error("Assign a professional before reopening");
+      await (await import("./automation/booking")).assertSlot(tx,tenant,appointment.professional_id,Date.parse(appointment.scheduled_at),appointment.duration_minutes+appointment.buffer_minutes,appointment.id);
+    }
+    await tx.update(saasAppointments).set({status:newStatus}).where(and(eq(saasAppointments.id,appointmentId),eq(saasAppointments.tenant_id,tenantId)));
+  });
+  revalidatePath("/cliente/saas");
 
   return { success: true };
 }
@@ -960,52 +958,11 @@ export async function createAppointmentAction({
   scheduledAt: string;
   notes?: string;
 }) {
-  await verifyTenantAccess(tenantId);
-  const database = db();
-
-  const [service] = await database
-    .select()
-    .from(saasServices)
-    .where(
-      and(eq(saasServices.id, serviceId), eq(saasServices.tenant_id, tenantId)),
-    )
-    .limit(1);
-
-  if (!service) throw new Error("Serviço não encontrado.");
-
-  if (
-    !customerName.trim() ||
-    customerName.length > 160 ||
-    customerPhone.length > 30 ||
-    !Number.isFinite(new Date(scheduledAt).getTime())
-  )
+  const { tenant } = await verifyTenantAccess(tenantId);
+  if (!customerName.trim() || customerName.length > 160 || customerPhone.length > 30 || notes.length > 1000)
     throw new Error("Invalid appointment");
-  if (professionalId) {
-    const [professional] = await database
-      .select({ id: saasProfessionals.id })
-      .from(saasProfessionals)
-      .where(
-        and(
-          eq(saasProfessionals.id, professionalId),
-          eq(saasProfessionals.tenant_id, tenantId),
-          eq(saasProfessionals.active, true),
-        ),
-      )
-      .limit(1);
-    if (!professional) throw new Error("Professional not found");
-  }
-  await database.insert(saasAppointments).values({
-    tenant_id: tenantId,
-    customer_name: customerName,
-    customer_phone: customerPhone,
-    service_id: serviceId,
-    professional_id: professionalId || null,
-    scheduled_at: scheduledAt,
-    duration_minutes: service.duration_minutes,
-    total_price_cents: service.price_cents,
-    status: "confirmed",
-    notes,
-  });
+  await (await import("./automation/booking")).reserveAppointment({tenant,customerName,customerPhone,serviceId,professionalId,scheduledAt,notes});
+  revalidatePath("/cliente/saas");
 
   return { success: true };
 }

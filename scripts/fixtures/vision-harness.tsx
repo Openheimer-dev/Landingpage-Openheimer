@@ -1,4 +1,5 @@
 import React from "react";
+import type { AutomationData } from "../../lib/saas/automation/types";
 import {regionalSettings} from '../../lib/saas/regional-settings';
 import { SiteChrome } from "../../components/site-chrome";
 import { ClientePortalShell } from "../../components/project-portal/portal-shell";
@@ -119,6 +120,10 @@ if (new URLSearchParams(location.search).has("populated")) {
       notes: "",
     },
   ];
+}
+if (new URLSearchParams(location.search).has("automation")) {
+  const day=new Date().toISOString().slice(0,10);
+  (data as SaasOperationalData & {automation?:AutomationData}).automation={day,shifts:[],blocks:[],entries:[],consents:[],queue:[],reports:[],bookings:[],hours:Array.from({length:7},(_,day_of_week)=>({day_of_week,open_time:"09:00",close_time:"18:00",is_closed:false})),settings:{dailyGoalCents:50000,lowOccupancyPercent:40,depositPercent:0,cancelHours:24,reportsEnabled:false,briefingTime:"08:00",closingTime:"20:00"}};
 }
 createRoot(document.getElementById("root")!).render(
   <SiteChrome>
