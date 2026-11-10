@@ -1,6 +1,17 @@
 "use client";
+
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import {
+  Wallet,
+  Check,
+  Clock,
+  AlertTriangle,
+  Layers,
+  Calendar,
+  ShoppingBag,
+  Filter,
+} from "lucide-react";
 import type {
   SaasOperationalData,
   OrderRecord,
@@ -20,6 +31,7 @@ import {
   saveSaasCatalogAction,
 } from "@/lib/saas/service";
 import s from "./vision-saas.module.css";
+
 export function VisionRecordsView({
   data,
   locale,
@@ -31,33 +43,39 @@ export function VisionRecordsView({
   searchQuery?: string;
   mode: "operations" | "catalog" | "team" | "billing";
 }) {
-  const router = useRouter(),
-    t = (key: VisionCopyKey) => copy(locale, key),
-    money = (n: number) => formatSaasMoney(n, data.tenant.currency, locale),
-    scheduling = ["barbershop", "dentist", "clinic"].includes(
-      data.tenant.businessType,
-    );
-  const [editing, setEditing] = useState<string | null>(null),
-    [busy, setBusy] = useState(false),
-    [error, setError] = useState("");
+  const router = useRouter();
+  const t = (key: VisionCopyKey) => copy(locale, key);
+  const money = (n: number) => formatSaasMoney(n, data.tenant.currency, locale);
+  const scheduling = ["barbershop", "dentist", "clinic"].includes(
+    data.tenant.businessType,
+  );
+
+  const [editing, setEditing] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [categoryFilter, setCategoryFilter] = useState<string>("all");
+
   const items = scheduling ? data.services : data.products;
   const records = scheduling ? data.appointments : data.orders;
+
   const match = (value: string) =>
     value.toLocaleLowerCase().includes(searchQuery.toLocaleLowerCase());
+
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
     setBusy(true);
     setError("");
     try {
-      if (mode === "catalog")
+      if (mode === "catalog") {
         await saveSaasCatalogAction({
           tenantId: data.tenant.id,
           id: editing === "new" ? undefined : editing || undefined,
           kind: scheduling ? "service" : "product",
           name: String(form.get("name")),
-          description: String(form.get("description")),
-          category: String(form.get("category")),
+          description: String(form.get("description") || ""),
+          category: String(form.get("category") || ""),
           priceCents: Math.round(Number(form.get("price")) * 100),
           durationMinutes: Number(form.get("duration") || 30),
           bufferMinutes: Number(form.get("buffer") || 0),
@@ -67,7 +85,7 @@ export function VisionRecordsView({
             .filter(Boolean),
           sku: String(form.get("sku") || ""),
         });
-      else if (scheduling)
+      } else if (scheduling) {
         await createAppointmentAction({
           tenantId: data.tenant.id,
           customerName: String(form.get("name")),
@@ -77,7 +95,7 @@ export function VisionRecordsView({
           scheduledAt: String(form.get("date")),
           notes: String(form.get("notes") || ""),
         });
-      else {
+      } else {
         const product = data.products.find((p) => p.id === form.get("item"));
         if (!product) throw Error();
         await createOrderAction({
@@ -105,22 +123,24 @@ export function VisionRecordsView({
       setBusy(false);
     }
   }
+
   async function status(id: string, value: string) {
     setBusy(true);
     setError("");
     try {
-      if (scheduling)
+      if (scheduling) {
         await updateAppointmentStatusAction({
           tenantId: data.tenant.id,
           appointmentId: id,
           newStatus: value as AppointmentRecord["status"],
         });
-      else
+      } else {
         await updateOrderStatusAction({
           tenantId: data.tenant.id,
           orderId: id,
           newStatus: value as OrderRecord["status"],
         });
+      }
       router.refresh();
     } catch {
       setError(t("error"));
@@ -128,8 +148,11 @@ export function VisionRecordsView({
       setBusy(false);
     }
   }
+
   const current = items.find((i) => i.id === editing);
-  const title = t(
+
+  // Niche-aware title
+  let title: string = t(
     mode === "operations"
       ? scheduling
         ? "agenda"
@@ -140,16 +163,72 @@ export function VisionRecordsView({
           : "catalog"
         : mode,
   );
+
+  if (mode === "team") {
+    const nicheTitles: Record<string, string> = {
+      coffee_shop: "Equipe & Baristas",
+      barbershop: "Barbeiros & Profissionais",
+      dentist: "Dentistas & Auxiliares",
+      clinic: "Corpo Clínico & Terapeutas",
+      restaurant: "Equipe & Salão/Cozinha",
+      clothing_store: "Consultores & Vendedores",
+    };
+    title = nicheTitles[data.tenant.businessType] || t("team");
+  }
+
   const statusOptions = scheduling
     ? ["pending", "confirmed", "completed", "cancelled", "no_show"]
     : ["received", "preparing", "ready", "completed", "cancelled"];
+
+  // Unique categories for catalog filtering
+  const uniqueCategories = Array.from(
+    new Set(items.map((i) => i.category).filter(Boolean)),
+  );
+
+  // Status badge style helper
+  const getStatusBadgeClass = (st: string) => {
+    if (st === "completed") return s.badgeSuccess;
+    if (st === "cancelled" || st === "no_show") return s.badgeDanger;
+    return s.badgeInfo;
+  };
+
+  // Filter records
+  const filteredRecords = records.filter((r) => {
+    const textMatch = match(
+      r.customerName +
+        ("orderNumber" in r ? " " + r.orderNumber : " " + r.serviceName),
+    );
+    const filterMatch = statusFilter === "all" || r.status === statusFilter;
+    return textMatch && filterMatch;
+  });
+
+  // Filter catalog items
+  const filteredItems = items.filter((i) => {
+    const textMatch = match(i.name + " " + i.category);
+    const filterMatch = categoryFilter === "all" || i.category === categoryFilter;
+    return textMatch && filterMatch;
+  });
+
+  // Operations stats
+  const totalOps = records.length;
+  const completedOps = records.filter((r) => r.status === "completed");
+  const pendingOps = records.filter((r) =>
+    scheduling ? r.status === "pending" || r.status === "confirmed" : r.status === "received" || r.status === "preparing",
+  );
+  const realizedRevenue = completedOps.reduce(
+    (sum, r) => sum + ("totalCents" in r ? r.totalCents : r.totalPriceCents),
+    0,
+  );
+
   return (
     <div className={s.recordsView}>
-      <div className={s.recordsHeading}>
+      {/* Header Row */}
+      <div className={s.recordsHeading} style={{ flexWrap: "wrap", gap: 12 }}>
         <div>
           <h2>{title}</h2>
           <p className={s.cardHeaderSubtitle}>{data.tenant.trade_name}</p>
         </div>
+
         {(mode === "operations" || mode === "catalog") && (
           <button
             className={s.primaryButton}
@@ -162,7 +241,10 @@ export function VisionRecordsView({
           </button>
         )}
       </div>
-      {error && !editing && <p role="alert">{error}</p>}
+
+      {error && !editing && <p role="alert" style={{ color: "#ff5252" }}>{error}</p>}
+
+      {/* Editing Form Modal */}
       {editing && (
         <form className={s.recordForm} onSubmit={submit}>
           <h3>
@@ -316,13 +398,14 @@ export function VisionRecordsView({
                   <label>
                     {t("orderType")}
                     <select name="orderType">
-                      {(data.tenant.businessType==='clothing_store'?["takeout","delivery","whatsapp"]:["takeout", "dine_in", "delivery", "whatsapp"]).map(
-                        (type) => (
-                          <option key={type} value={type}>
-                            {t(type as VisionCopyKey)}
-                          </option>
-                        ),
-                      )}
+                      {(data.tenant.businessType === "clothing_store"
+                        ? ["takeout", "delivery", "whatsapp"]
+                        : ["takeout", "dine_in", "delivery", "whatsapp"]
+                      ).map((type) => (
+                        <option key={type} value={type}>
+                          {t(type as VisionCopyKey)}
+                        </option>
+                      ))}
                     </select>
                   </label>
                   {data.tenant.businessType === "restaurant" && (
@@ -354,6 +437,8 @@ export function VisionRecordsView({
           </div>
         </form>
       )}
+
+      {/* Mode = Team */}
       {mode === "team" ? (
         <>
           <div className={s.recordCards}>
@@ -365,9 +450,15 @@ export function VisionRecordsView({
                 <article className={s.cardGlass} key={p.id}>
                   <span className={s.recordAvatar}>{p.name.charAt(0)}</span>
                   <h3>{p.name}</h3>
-                  <p>{p.roleTitle}</p>
-                  <p>{p.specialties}</p>
-                  <span className={s.badgePill}>
+                  <p style={{ fontWeight: 600, color: "var(--vision-brand-accent, #0075ff)" }}>
+                    {p.roleTitle}
+                  </p>
+                  <p style={{ fontSize: 12, opacity: 0.8 }}>{p.specialties}</p>
+                  <span
+                    className={`${s.badgePill} ${
+                      p.active ? s.badgeSuccess : s.badgeDanger
+                    }`}
+                  >
                     {t(p.active ? "active" : "unavailable")}
                   </span>
                 </article>
@@ -376,6 +467,7 @@ export function VisionRecordsView({
           {!data.professionals.length && (
             <p className={s.emptyState}>{t("empty")}</p>
           )}
+
           <article className={s.cardGlass}>
             <h2>{t("hours")}</h2>
             <div className={s.hoursGrid}>
@@ -403,7 +495,44 @@ export function VisionRecordsView({
           </article>
         </>
       ) : mode === "catalog" ? (
+        /* Mode = Catalog */
         <article className={s.cardGlass}>
+          {/* Category Filter Pills */}
+          {uniqueCategories.length > 0 && (
+            <div
+              style={{
+                display: "flex",
+                gap: 8,
+                flexWrap: "wrap",
+                marginBottom: 16,
+              }}
+            >
+              <button
+                type="button"
+                className={`${s.localeBtn} ${
+                  categoryFilter === "all" ? s.localeBtnActive : ""
+                }`}
+                onClick={() => setCategoryFilter("all")}
+                style={{ fontSize: 11, padding: "4px 12px" }}
+              >
+                {t("filterAll")}
+              </button>
+              {uniqueCategories.map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  className={`${s.localeBtn} ${
+                    categoryFilter === cat ? s.localeBtnActive : ""
+                  }`}
+                  onClick={() => setCategoryFilter(cat)}
+                  style={{ fontSize: 11, padding: "4px 12px" }}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+          )}
+
           <div className={s.tableScroll}>
             <table className={s.visionTable}>
               <thead>
@@ -416,61 +545,184 @@ export function VisionRecordsView({
                 </tr>
               </thead>
               <tbody>
-                {items
-                  .filter((i) => match(i.name + " " + i.category))
-                  .map((i) => (
-                    <tr key={i.id}>
-                      <td>
-                        <strong>{i.name}</strong>
-                        <small>{i.description}</small>
-                        {"options" in i && (
-                          <small>{i.options.join(" · ")}</small>
+                {filteredItems.map((i) => (
+                  <tr key={i.id}>
+                    <td>
+                      <strong>{i.name}</strong>
+                      <small>{i.description}</small>
+                      {"options" in i && i.options && (
+                        <small>{i.options.join(" · ")}</small>
+                      )}
+                    </td>
+                    <td>
+                      <span className={s.badgePill}>{i.category}</span>
+                    </td>
+                    <td>
+                      <strong>{money(i.priceCents)}</strong>
+                    </td>
+                    <td>
+                      {"durationMinutes" in i
+                        ? `${i.durationMinutes} + ${i.bufferMinutes} min`
+                        : (
+                          <span
+                            className={`${s.badgePill} ${
+                              i.isAvailable ? s.badgeSuccess : s.badgeDanger
+                            }`}
+                          >
+                            {t(i.isAvailable ? "active" : "unavailable")}
+                          </span>
                         )}
-                      </td>
-                      <td>{i.category}</td>
-                      <td>{money(i.priceCents)}</td>
-                      <td>
-                        {"durationMinutes" in i
-                          ? `${i.durationMinutes} + ${i.bufferMinutes} min`
-                          : t(i.isAvailable ? "active" : "unavailable")}
-                      </td>
-                      <td>
-                        <button onClick={() => setEditing(i.id)}>
-                          {t("edit")}
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
+                    </td>
+                    <td>
+                      <button
+                        onClick={() => setEditing(i.id)}
+                        style={{
+                          fontSize: 11,
+                          padding: "4px 10px",
+                          borderRadius: 8,
+                        }}
+                      >
+                        {t("edit")}
+                      </button>
+                    </td>
+                  </tr>
+                ))}
               </tbody>
             </table>
-            {!items.length && <p className={s.emptyState}>{t("empty")}</p>}
+            {!filteredItems.length && (
+              <p className={s.emptyState}>{t("empty")}</p>
+            )}
           </div>
         </article>
       ) : (
-        <article className={s.cardGlass}>
-          {mode === "billing" && (
-            <p className={s.cardHeaderSubtitle}>{t("noPayments")}</p>
+        /* Mode = Operations or Billing */
+        <>
+          {mode === "operations" && (
+            <>
+              {/* Operations Quick Summary KPI Cards */}
+              <div className={s.recordCards} style={{ marginBottom: 16 }}>
+                <article className={s.statCard}>
+                  <div className={s.statInfo}>
+                    <p className={s.statSubtitle}>{t("revenue")}</p>
+                    <div className={s.statValueRow}>
+                      <strong className={s.statValue}>
+                        {money(realizedRevenue)}
+                      </strong>
+                    </div>
+                    <p className={s.cardHeaderSubtitle}>{t("completed")}</p>
+                  </div>
+                  <div className={s.statIconBox}>
+                    <Wallet size={18} />
+                  </div>
+                </article>
+
+                <article className={s.statCard}>
+                  <div className={s.statInfo}>
+                    <p className={s.statSubtitle}>
+                      {t(scheduling ? "agenda" : "orders")}
+                    </p>
+                    <div className={s.statValueRow}>
+                      <strong className={s.statValue}>{totalOps}</strong>
+                    </div>
+                    <p className={s.cardHeaderSubtitle}>{t("records")}</p>
+                  </div>
+                  <div className={s.statIconBox}>
+                    {scheduling ? <Calendar size={18} /> : <ShoppingBag size={18} />}
+                  </div>
+                </article>
+
+                <article className={s.statCard}>
+                  <div className={s.statInfo}>
+                    <p className={s.statSubtitle}>{t("completed")}</p>
+                    <div className={s.statValueRow}>
+                      <strong className={s.statValue}>
+                        {completedOps.length}
+                      </strong>
+                    </div>
+                    <p className={s.cardHeaderSubtitle}>
+                      {totalOps > 0
+                        ? `${Math.round((completedOps.length / totalOps) * 100)}%`
+                        : "—"}
+                    </p>
+                  </div>
+                  <div className={s.statIconBox}>
+                    <Check size={18} />
+                  </div>
+                </article>
+
+                <article className={s.statCard}>
+                  <div className={s.statInfo}>
+                    <p className={s.statSubtitle}>{t("pending")}</p>
+                    <div className={s.statValueRow}>
+                      <strong className={s.statValue}>
+                        {pendingOps.length}
+                      </strong>
+                    </div>
+                    <p className={s.cardHeaderSubtitle}>{t("records")}</p>
+                  </div>
+                  <div className={s.statIconBox}>
+                    <Clock size={18} />
+                  </div>
+                </article>
+              </div>
+
+              {/* Status Filter Bar */}
+              <div
+                style={{
+                  display: "flex",
+                  gap: 8,
+                  flexWrap: "wrap",
+                  marginBottom: 16,
+                  alignItems: "center",
+                }}
+              >
+                <button
+                  type="button"
+                  className={`${s.localeBtn} ${
+                    statusFilter === "all" ? s.localeBtnActive : ""
+                  }`}
+                  onClick={() => setStatusFilter("all")}
+                  style={{ fontSize: 11, padding: "4px 12px" }}
+                >
+                  {t("filterAll")} ({totalOps})
+                </button>
+                {statusOptions.map((opt) => {
+                  const count = records.filter((r) => r.status === opt).length;
+                  return (
+                    <button
+                      key={opt}
+                      type="button"
+                      className={`${s.localeBtn} ${
+                        statusFilter === opt ? s.localeBtnActive : ""
+                      }`}
+                      onClick={() => setStatusFilter(opt)}
+                      style={{ fontSize: 11, padding: "4px 12px" }}
+                    >
+                      {t(opt as VisionCopyKey)} ({count})
+                    </button>
+                  );
+                })}
+              </div>
+            </>
           )}
-          <div className={s.tableScroll}>
-            <table className={s.visionTable}>
-              <thead>
-                <tr>
-                  <th>{t("customer")}</th>
-                  <th>{t("date")}</th>
-                  <th>{t("value")}</th>
-                  <th>{t("status")}</th>
-                  {mode === "operations" && <th>{t("actions")}</th>}
-                </tr>
-              </thead>
-              <tbody>
-                {records
-                  .filter((r) =>
-                    match(
-                      r.customerName +
-                        ("orderNumber" in r ? r.orderNumber : r.serviceName),
-                    ),
-                  )
-                  .map((r) => (
+
+          <article className={s.cardGlass}>
+            {mode === "billing" && (
+              <p className={s.cardHeaderSubtitle}>{t("noPayments")}</p>
+            )}
+            <div className={s.tableScroll}>
+              <table className={s.visionTable}>
+                <thead>
+                  <tr>
+                    <th>{t("customer")}</th>
+                    <th>{t("date")}</th>
+                    <th>{t("value")}</th>
+                    <th>{t("status")}</th>
+                    {mode === "operations" && <th>{t("actions")}</th>}
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredRecords.map((r) => (
                     <tr key={r.id}>
                       <td>
                         <strong>{r.customerName}</strong>
@@ -479,6 +731,7 @@ export function VisionRecordsView({
                             ? "#" + r.orderNumber
                             : r.serviceName}
                         </small>
+                        {r.customerPhone && <small>{r.customerPhone}</small>}
                       </td>
                       <td>
                         {formatSaasDateTime(
@@ -488,12 +741,20 @@ export function VisionRecordsView({
                         )}
                       </td>
                       <td>
-                        {money(
-                          "totalCents" in r ? r.totalCents : r.totalPriceCents,
-                        )}
+                        <strong>
+                          {money(
+                            "totalCents" in r ? r.totalCents : r.totalPriceCents,
+                          )}
+                        </strong>
                       </td>
                       <td>
-                        <span className={s.badgePill}>{t(r.status)}</span>
+                        <span
+                          className={`${s.badgePill} ${getStatusBadgeClass(
+                            r.status,
+                          )}`}
+                        >
+                          {t(r.status as VisionCopyKey)}
+                        </span>
                       </td>
                       {mode === "operations" && (
                         <td>
@@ -502,6 +763,11 @@ export function VisionRecordsView({
                             value={r.status}
                             disabled={busy}
                             onChange={(e) => status(r.id, e.target.value)}
+                            style={{
+                              fontSize: 11,
+                              padding: "4px 8px",
+                              borderRadius: 8,
+                            }}
                           >
                             {statusOptions.map((value) => (
                               <option key={value} value={value}>
@@ -513,11 +779,14 @@ export function VisionRecordsView({
                       )}
                     </tr>
                   ))}
-              </tbody>
-            </table>
-            {!records.length && <p className={s.emptyState}>{t("empty")}</p>}
-          </div>
-        </article>
+                </tbody>
+              </table>
+              {!filteredRecords.length && (
+                <p className={s.emptyState}>{t("empty")}</p>
+              )}
+            </div>
+          </article>
+        </>
       )}
     </div>
   );

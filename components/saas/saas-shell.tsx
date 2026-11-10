@@ -8,6 +8,7 @@ import { getVisionTokens } from "./vision-theme";
 import { VisionSidebar, VisionTab } from "./vision-sidebar";
 import { VisionTopbar } from "./vision-topbar";
 import { VisionDashboardView } from "./vision-dashboard-view";
+import { VisionAnalyticsView } from "./vision-analytics-view";
 import { VisionOperationsView } from "./vision-operations-view";
 import { VisionCatalogView } from "./vision-catalog-view";
 import { VisionTeamView } from "./vision-team-view";
@@ -105,12 +106,20 @@ export function SaasShell({ data, userTenants = [] }: SaasShellProps) {
               />
             ) : null,
           )}
-          {(activeTab === "dashboard" || activeTab === "analytics") && (
+          {activeTab === "dashboard" && (
             <VisionDashboardView
               data={data}
               locale={locale}
               onOpenOperations={() => setActiveTab("operations")}
               onOpenCatalog={() => setActiveTab("catalog")}
+            />
+          )}
+
+          {activeTab === "analytics" && (
+            <VisionAnalyticsView
+              data={data}
+              locale={locale}
+              searchQuery={searchQuery}
             />
           )}
 
