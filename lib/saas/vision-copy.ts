@@ -364,6 +364,12 @@ const rows = {
     "Desglose por artículo y servicio",
     "Détail par article et service",
   ],
+  chartMetricRevenue: ["Receita", "Revenue", "Ingresos", "Revenus"],
+  chartMetricOperations: ["Operações", "Operations", "Operaciones", "Opérations"],
+  chartMetricCombined: ["Visão Combinada", "Combined View", "Vista Combinada", "Vue Combinée"],
+  chartYAxisRevenue: ["Receita efetiva", "Effective revenue", "Ingresos efectivos", "Revenus effectifs"],
+  chartYAxisOperations: ["Qtd. operações", "Op. count", "Cant. operaciones", "Qté opérations"],
+  chartTooltipDetails: ["Detalhes do período", "Period details", "Detalles del período", "Détails de la période"],
 } as const;
 export type VisionCopyKey = keyof typeof rows;
 export function visionCopy(locale: SaasSupportedLocale, key: VisionCopyKey) {

@@ -34,10 +34,11 @@
    ========================================================================== */
 .visionSidebar {
   position: fixed;
-  top: 16px;
-  left: 16px;
-  bottom: 16px;
-  width: 260px;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  height: 100vh;
+  width: 264px;
   z-index: 100;
   display: flex;
   flex-direction: column;
@@ -46,12 +47,13 @@
     rgba(6, 11, 40, 0.94) 19.41%,
     rgba(10, 14, 35, 0.69) 76.65%
   );
-  border: 1px solid rgba(226, 232, 240, 0.12);
-  border-radius: 20px;
+  border: 0;
+  border-right: 1px solid rgba(226, 232, 240, 0.12);
+  border-radius: 0;
   backdrop-filter: blur(120px);
   -webkit-backdrop-filter: blur(120px);
   padding: 24px 16px;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+  box-shadow: 4px 0 24px rgba(0, 0, 0, 0.25);
   transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -116,8 +118,8 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  margin-top: 20px;
+  gap: 8px;
+  margin-top: 24px;
   overflow-y: auto;
   scrollbar-width: none;
 }
@@ -130,7 +132,8 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 12px 14px;
+  padding: 8px 16px;
+  min-height: 44px;
   border-radius: 14px;
   background: transparent;
   color: var(--vision-muted, #a0aec0);
@@ -295,8 +298,8 @@
    ========================================================================== */
 .visionMain {
   flex: 1;
-  margin-left: 292px; /* 260px sidebar + 32px spacing */
-  padding: 16px 24px 48px 0;
+  margin-left: 288px;
+  padding: 24px 24px 48px 0;
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -978,7 +981,15 @@
 
 @media (max-width: 1024px) {
   .visionSidebar {
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 280px;
+    max-width: calc(100vw - 32px);
+    height: 100vh;
     transform: translateX(-110%);
+    border-radius: 0 16px 16px 0;
+    border-right: 1px solid rgba(226, 232, 240, 0.16);
     box-shadow: 0 0 50px rgba(0, 0, 0, 0.7);
   }
   .visionSidebar.drawerOpen {
@@ -1055,19 +1066,24 @@
 }
 .visionSidebar {
   position: fixed;
-  inset: 10px auto 10px 10px;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  height: 100vh;
   width: 264px;
-  padding: 24px 22px;
-  backdrop-filter: blur(12px);
+  padding: 24px 16px;
+  backdrop-filter: blur(120px);
   border: 0;
-  box-shadow: none;
+  border-right: 1px solid rgba(226, 232, 240, 0.12);
+  border-radius: 0;
+  box-shadow: 4px 0 24px rgba(0, 0, 0, 0.25);
   background: linear-gradient(160deg, #060b28ee, #080d25d9);
-  max-height: 1135px;
+  max-height: 100vh;
   visibility: visible;
 }
 .visionMain {
-  margin-left: 298px;
-  padding: 22px 22px 40px 0;
+  margin-left: 288px;
+  padding: 24px 24px 40px 0;
 }
 .visionTopbar {
   min-height: 57px;
@@ -1101,15 +1117,17 @@
   animation: none;
 }
 .sidebarNav {
-  margin-top: 22px;
-  gap: 4px;
-  flex: initial;
+  margin-top: 24px;
+  gap: 8px;
+  flex: 1;
+  overflow-y: auto;
+  scrollbar-width: thin;
 }
 .navItem {
-  font-size: 12px;
-  min-height: 54px;
-  padding: 10px 14px;
-  gap: 14px;
+  font-size: 13px;
+  min-height: 48px;
+  padding: 8px 16px;
+  gap: 16px;
   font-weight: 600;
 }
 .navItemActive {
@@ -1489,7 +1507,7 @@
   font-size: 12px;
   color: #a0aec0;
   display: grid;
-  gap: 6px;
+  gap: 8px;
 }
 .recordForm {
   display: grid;
@@ -1507,7 +1525,8 @@
 }
 .formActions {
   display: flex;
-  gap: 12px;
+  gap: 16px;
+  align-items: center;
 }
 .recordForm [role="alert"] {
   color: #ffb7b7;
@@ -1516,7 +1535,7 @@
 .hoursGrid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 12px;
+  gap: 16px;
 }
 .hoursGrid > div {
   padding: 16px;
@@ -2020,10 +2039,11 @@
 .periodControls {
   display: flex;
   justify-content: flex-end;
-  gap: 4px;
+  gap: 8px;
 }
 .periodControls button {
-  padding: 9px 16px;
+  padding: 8px 16px;
+  min-height: 40px;
   border-radius: 12px;
   border: var(--vision-card-border);
   background: var(--vision-card-bg);
