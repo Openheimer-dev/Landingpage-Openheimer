@@ -137,8 +137,8 @@ const { chromium } = require("playwright"),
     );
   }
   for (const [color, tone] of [
-    ["%236f4e37", "light"],
-    ["%2314263d", "light"],
+    ["%236f4e37", "dark"],
+    ["%2314263d", "dark"],
     ["%23e8d8be", "dark"],
   ]) {
     await open("niche=coffee_shop&primary=" + color);

@@ -46,8 +46,9 @@ export function SaasShell({ data, userTenants = [] }: SaasShellProps) {
     "--vision-brand-accent": visionTokens.brandAccent,
     "--vision-brand-gradient": visionTokens.brandGradient,
     "--vision-brand-glow": visionTokens.brandGlow,
+    "--brand-rgb": visionTokens.brandRgb,
     "--saas-canvas": visionTokens.canvasBg,
-    "--saas-surface": visionTokens.canvasBg,
+    "--saas-surface": visionTokens.cardBg,
     "--saas-text-base": visionTokens.textPrimary,
     "--saas-text-muted": visionTokens.textMuted,
     "--saas-primary": visionTokens.brandPrimary,
@@ -91,8 +92,8 @@ export function SaasShell({ data, userTenants = [] }: SaasShellProps) {
           onToggleMobileMenu={() => setIsDrawerOpen(!isDrawerOpen)}
         />
 
-        {/* View da Aba Ativa */}
-        <div data-saas-view>
+        {/* View da Aba Ativa com animação suave de transição */}
+        <div className={s.saasViewWrapper} data-saas-view>
           {(
             ["customers", "diagnosis", "rescue", "settings", "support"] as const
           ).map((mode) =>

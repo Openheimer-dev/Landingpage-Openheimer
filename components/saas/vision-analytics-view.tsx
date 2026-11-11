@@ -264,7 +264,7 @@ export function VisionAnalyticsView({
           {/* Export CSV Button (8px gap & 40px min-height) */}
           <button
             type="button"
-            className={s.primaryButton}
+            className={s.secondaryButton}
             onClick={handleExportCsv}
             style={{
               display: "inline-flex",
@@ -274,6 +274,11 @@ export function VisionAnalyticsView({
               minHeight: 40,
               fontSize: 12,
               borderRadius: 8,
+              background: "#161D2E",
+              border: "1px solid #252F44",
+              color: "#ffffff",
+              fontWeight: 600,
+              cursor: "pointer",
             }}
           >
             <Download size={15} />
@@ -283,7 +288,7 @@ export function VisionAnalyticsView({
       </div>
 
       {/* 2. Top Metric Cards (Calculated strictly from Tenant Data, 24px grid gap) */}
-      <div className={s.recordCards} style={{ gap: 24, marginBottom: 8 }}>
+      <div className={s.miniStatsGrid}>
         <article className={s.statCard}>
           <div className={s.statInfo}>
             <p className={s.statSubtitle}>{t("effectiveRevenue")}</p>
@@ -379,35 +384,64 @@ export function VisionAnalyticsView({
 
             {/* Metric Mode Switcher (8px spacing & aria-pressed) */}
             <div
-              className={s.localeSelector}
               role="group"
               aria-label="Alternar métrica do gráfico"
-              style={{ gap: 8, padding: 4 }}
+              style={{ display: "flex", gap: 8, alignItems: "center" }}
             >
               <button
                 type="button"
                 aria-pressed={metricMode === "revenue"}
-                className={`${s.localeBtn} ${metricMode === "revenue" ? s.localeBtnActive : ""}`}
                 onClick={() => setMetricMode("revenue")}
-                style={{ padding: "6px 12px", minHeight: 32, fontSize: 11 }}
+                style={{
+                  padding: "6px 14px",
+                  minHeight: 32,
+                  fontSize: 12,
+                  fontWeight: 600,
+                  borderRadius: 8,
+                  cursor: "pointer",
+                  transition: "all 0.18s ease",
+                  background: metricMode === "revenue" ? "var(--vision-brand-primary, #cb3cff)" : "#161D2E",
+                  color: metricMode === "revenue" ? "#ffffff" : "#94A3B8",
+                  border: metricMode === "revenue" ? "1px solid var(--vision-brand-primary, #cb3cff)" : "1px solid #252F44",
+                }}
               >
                 {t("chartMetricRevenue")}
               </button>
               <button
                 type="button"
                 aria-pressed={metricMode === "operations"}
-                className={`${s.localeBtn} ${metricMode === "operations" ? s.localeBtnActive : ""}`}
                 onClick={() => setMetricMode("operations")}
-                style={{ padding: "6px 12px", minHeight: 32, fontSize: 11 }}
+                style={{
+                  padding: "6px 14px",
+                  minHeight: 32,
+                  fontSize: 12,
+                  fontWeight: 600,
+                  borderRadius: 8,
+                  cursor: "pointer",
+                  transition: "all 0.18s ease",
+                  background: metricMode === "operations" ? "var(--vision-brand-primary, #cb3cff)" : "#161D2E",
+                  color: metricMode === "operations" ? "#ffffff" : "#94A3B8",
+                  border: metricMode === "operations" ? "1px solid var(--vision-brand-primary, #cb3cff)" : "1px solid #252F44",
+                }}
               >
                 {t("chartMetricOperations")}
               </button>
               <button
                 type="button"
                 aria-pressed={metricMode === "both"}
-                className={`${s.localeBtn} ${metricMode === "both" ? s.localeBtnActive : ""}`}
                 onClick={() => setMetricMode("both")}
-                style={{ padding: "6px 12px", minHeight: 32, fontSize: 11 }}
+                style={{
+                  padding: "6px 14px",
+                  minHeight: 32,
+                  fontSize: 12,
+                  fontWeight: 600,
+                  borderRadius: 8,
+                  cursor: "pointer",
+                  transition: "all 0.18s ease",
+                  background: metricMode === "both" ? "var(--vision-brand-primary, #cb3cff)" : "#161D2E",
+                  color: metricMode === "both" ? "#ffffff" : "#94A3B8",
+                  border: metricMode === "both" ? "1px solid var(--vision-brand-primary, #cb3cff)" : "1px solid #252F44",
+                }}
               >
                 {t("chartMetricCombined")}
               </button>
