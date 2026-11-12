@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { SaasOperationalData } from "@/lib/saas/types";
@@ -34,6 +34,17 @@ export function SaasShell({ data, userTenants = [], localeOverride }: SaasShellP
   const reduceMotion = useReducedMotion();
   const locale = normalizeSaasLocale(localeOverride || tenant.locale);
   const visionTokens = getVisionTokens(tenant.brandTheme);
+
+  useEffect(() => {
+    if (!["dashboard", "operations", "queue"].includes(activeTab)) return;
+    const refresh = () => { if (document.visibilityState === "visible") router.refresh(); };
+    const timer = window.setInterval(refresh, 30000);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [activeTab, router]);
 
   const styleVariables = {
     "--vision-bg": visionTokens.canvasBg,

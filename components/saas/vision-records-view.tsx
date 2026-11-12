@@ -31,6 +31,7 @@ import {
   saveSaasCatalogAction,
 } from "@/lib/saas/service";
 import s from "./vision-saas.module.css";
+import { VisionPeopleEditor } from "./vision-people-editor";
 
 export function VisionRecordsView({
   data,
@@ -242,6 +243,8 @@ export function VisionRecordsView({
         )}
       </div>
 
+      {mode === "team" && <VisionPeopleEditor data={data} locale={locale} kind="professional" />}
+
       {error && !editing && <p role="alert" style={{ color: "#ff5252" }}>{error}</p>}
 
       {/* Editing Form Modal */}
@@ -429,6 +432,7 @@ export function VisionRecordsView({
             </button>
             <button
               type="button"
+              className={s.secondaryButton}
               disabled={busy}
               onClick={() => setEditing(null)}
             >
@@ -465,7 +469,7 @@ export function VisionRecordsView({
               ))}
           </div>
           {!data.professionals.length && (
-            <p className={s.emptyState}>{t("empty")}</p>
+            <p className={`${s.emptyState} ${s.emptyPanel}`}>{t("empty")}</p>
           )}
 
           <article className={s.cardGlass}>

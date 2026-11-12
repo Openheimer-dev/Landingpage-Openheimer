@@ -48,8 +48,10 @@ export function VisionPeopleEditor({
   }
   return (
     <div className={s.recordsView}>
-      <div className={s.formActions}>
+      <div className={s.editorToolbar}>
         <button
+          type="button"
+          className={s.primaryButton}
           onClick={() => {
             setSelected("");
             setOpen(true);
@@ -57,7 +59,7 @@ export function VisionPeopleEditor({
         >
           {copy(locale, "new")} +
         </button>
-        <label>
+        <label className={s.editorSelect}>
           {copy(locale, "edit")}
           <select
             value={selected}
@@ -77,6 +79,7 @@ export function VisionPeopleEditor({
       </div>
       {open && (
         <form key={selected} className={s.recordForm} onSubmit={save}>
+          <h3>{copy(locale, selected ? "edit" : "new")} · {copy(locale, kind === "customer" ? "customers" : "team")}</h3>
           <label>
             {copy(locale, "name")}
             <input
@@ -132,7 +135,7 @@ export function VisionPeopleEditor({
           </label>
           {error && <p role="alert">{error}</p>}
           <div className={s.formActions}>
-            <button disabled={busy}>{copy(locale, "save")}</button>
+            <button className={s.primaryButton} disabled={busy}>{copy(locale, "save")}</button>
             <button type="button" onClick={() => setOpen(false)}>
               {copy(locale, "cancel")}
             </button>

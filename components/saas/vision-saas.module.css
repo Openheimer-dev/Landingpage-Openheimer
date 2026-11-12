@@ -106,8 +106,9 @@
 }
 .navItem:hover { background: var(--vision-surface-raised); color: var(--vision-text); }
 .navItemActive, .navItemActive:hover {
-  background: color-mix(in srgb, var(--vision-brand-accent) 16%, var(--vision-surface));
-  border-color: color-mix(in srgb, var(--vision-brand-accent) 45%, var(--vision-line));
+  background: var(--vision-surface-raised);
+  border-color: transparent;
+  box-shadow: inset 3px 0 var(--vision-brand-accent);
   color: var(--vision-text);
 }
 .navIconBox {
@@ -185,6 +186,9 @@
 .dashboard, .recordsView, .analyticsView { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
 .recordsHeading { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); }
 .recordsHeading h2 { font-size: 24px; }
+.recordsView > h2 { font-size: clamp(22px, 2vw, 28px); font-weight: 700; line-height: 1.25; }
+.recordsView > div:first-child > h2 { font-size: clamp(22px, 2vw, 28px); font-weight: 700; line-height: 1.25; }
+.recordsView > div:first-child > p { margin-top: 4px; }
 .periodControls, .localeSelector, .filterChips { display: inline-flex; align-items: center; flex-wrap: wrap; gap: var(--space-1); }
 .periodControls { justify-content: flex-end; order: 0; }
 .periodControls button, .localeBtn, .filterChips button, .secondaryButton {
@@ -227,7 +231,8 @@
 .dashboard > .featuredGrid { order: 3; }
 .dashboard > .bottomGrid { order: 4; }
 .bottomGrid { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
-.recordCards, .hoursGrid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
+.recordCards { grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 360px)); }
+.hoursGrid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
 .cardGlass, .statCard, .chartCard, .recordForm {
   min-width: 0;
   padding: var(--space-2);
@@ -236,6 +241,8 @@
   background: var(--vision-surface);
   color: var(--vision-text);
 }
+.recordCards > .cardGlass, .hoursGrid > div { transition: border-color .2s ease, transform .2s ease; }
+.recordCards > .cardGlass:hover { border-color: var(--vision-brand-accent); transform: translateY(-2px); }
 .statCard { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-2); min-height: 96px; }
 .statInfo { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
 .statSubtitle { color: var(--vision-muted); font-size: 11px; font-weight: 700; letter-spacing: .055em; text-transform: uppercase; }
@@ -274,7 +281,9 @@
 .chartLegend span:nth-child(2) i { background: var(--vision-chart-secondary); }
 .chartCanvasWrapper { width: 100%; min-height: 220px; overflow-x: auto; }
 .areaChart { display: block; width: 100%; height: auto; min-height: 220px; max-height: 270px; margin-top: var(--space-2); }
-.chartEmpty, .emptyState { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-1); min-height: 160px; padding: var(--space-3); text-align: center; color: var(--vision-muted); }
+.chartEmpty, .emptyState { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-1); min-height: 88px; padding: var(--space-2); text-align: center; color: var(--vision-muted); }
+.chartEmpty { min-height: 160px; }
+.emptyPanel { min-height: 112px; border: 1px dashed var(--vision-line); border-radius: var(--radius-card); background: var(--vision-surface); }
 .barChart { display: flex; align-items: flex-end; justify-content: space-around; gap: var(--space-1); min-height: 200px; margin-top: var(--space-2); padding: var(--space-2); border: 0; border-radius: var(--radius-control); background: var(--vision-input); }
 .barChart > div { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; height: 170px; min-width: 0; font-size: 11px; }
 .barChart i { display: block; width: min(100%, 24px); min-height: 3px; border-radius: 4px 4px 0 0; background: var(--vision-brand-accent); }
@@ -309,12 +318,23 @@
 .timelineTitle { font-weight: 600; }
 .timelineTime { color: var(--vision-muted); font-size: 11px; }
 
-.recordForm { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+.recordForm { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); width: min(100%, 880px); }
 .recordForm h3, .recordForm > p, .formActions { grid-column: 1 / -1; }
+.recordForm h3 { padding-bottom: var(--space-1); border-bottom: 1px solid var(--vision-line); font-size: 18px; }
+.recordForm { animation: panelEnter .24s cubic-bezier(.2,.7,.2,1) both; }
+.editorToolbar { display: flex; align-items: flex-end; justify-content: flex-end; flex-wrap: wrap; gap: var(--space-2); padding: var(--space-1) 0; }
+.editorSelect { width: min(100%, 240px); font-size: 12px; }
+.editorSelect select { min-height: 40px; }
 .recordForm label, .recordsView label { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; color: var(--vision-muted); font-weight: 600; }
 .recordForm :is(input, select, textarea), .recordsView :is(input, select, textarea) { width: 100%; min-height: 40px; padding: var(--space-1) var(--space-2); border: 1px solid var(--vision-line); border-radius: var(--radius-control); background: var(--vision-input); color: var(--vision-text); }
 .recordForm textarea { min-height: 96px; resize: vertical; }
 .formActions { display: flex; justify-content: flex-end; gap: var(--space-1); }
+.formActions > button:not(.primaryButton) { min-height: 40px; padding: 0 var(--space-2); border: 1px solid var(--vision-line); border-radius: var(--radius-control); background: var(--vision-surface-raised); color: var(--vision-text); font-weight: 600; }
+.formActions > button:not(.primaryButton):hover { border-color: var(--vision-brand-accent); }
+.hoursGrid > div { min-width: 0; padding: var(--space-2); border: 1px solid var(--vision-line); border-radius: var(--radius-control); background: var(--vision-surface-raised); }
+.hoursGrid > div p { color: var(--vision-muted); }
+.recordCards > .cardGlass { animation: panelEnter .24s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes panelEnter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 .recordCards > .cardGlass { min-height: 160px; }
 .recordAvatar { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; background: var(--vision-surface-raised); color: var(--vision-brand-accent); }
 .creditCardWidget { display: flex; flex-direction: column; justify-content: space-between; min-height: 176px; padding: var(--space-3); border: 1px solid var(--vision-line); border-radius: var(--radius-card); background: var(--vision-surface-raised); }
@@ -362,6 +382,8 @@
   .referralBody { grid-template-columns: 1fr; }
   .score { width: 100%; min-height: 64px; border-width: 1px; border-radius: var(--radius-control); }
   .microStatsRow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .editorToolbar { justify-content: stretch; }
+  .editorToolbar > button, .editorSelect { width: 100%; }
 }
 @media (max-width: 380px) {
   .miniStatsGrid { grid-template-columns: 1fr; }

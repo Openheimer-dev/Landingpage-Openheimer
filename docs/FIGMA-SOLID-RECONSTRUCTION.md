@@ -16,8 +16,12 @@ Capturas de componentes com dados fictícios:
 - [Depois — cafeteria, 1440 px](screenshots/solid-reconstruction/after-cafeteria-dashboard-1440.png)
 - [Depois — Análises, 1440 px](screenshots/solid-reconstruction/after-cafeteria-analytics-1440.png)
 - [Depois — barbearia, 390 px](screenshots/solid-reconstruction/after-barbearia-dashboard-390.png)
+- [Depois — formulário de equipe, 1440 px](screenshots/solid-reconstruction/after-equipe-adicionar-1440.png)
+- [Depois — formulário de clientes, 390 px](screenshots/solid-reconstruction/after-clientes-adicionar-390.png)
 
 Os testes de componentes em Playwright cobrem os seis nichos em 360, 390, 768, 1024, 1440 e 1920 px, as abas operacionais e formulários simulados, quatro idiomas, ausência de gradientes calculados, sidebar x=0 no desktop e overflow horizontal. Eles não validam login nem persistência real. A confirmação de isolamento entre duas contas no preview protegido permanece obrigatória antes do merge ou publicação.
+
+Os editores de clientes, equipe e operações agora usam barras de ação e formulários compactos, com entrada animada e foco visível. A navegação ativa usa uma marca lateral discreta. O teste `scripts/test_vision_editing.cjs` verifica os formulários no desktop e no celular. A integração futura de agendamentos e fila está registrada em [SAAS-SITE-BOOKINGS.md](SAAS-SITE-BOOKINGS.md); o endpoint permanece desligado por padrão até um site externo ser validado.
 
 A mudança de idioma em URL explícita grava `NEXT_LOCALE` somente numa navegação efetiva. O login, a recuperação e a redefinição recebem esse idioma, e o SaaS o usa apenas como preferência da sessão, preservando a configuração do tenant quando não há cookie. A página 404 devolve status 404 e tem quatro traduções, layout responsivo e movimento reduzido.
 
