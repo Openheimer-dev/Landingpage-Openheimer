@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { ChevronDown, PencilLine, Plus } from "lucide-react";
 import type { SaasOperationalData } from "@/lib/saas/types";
 import type { SaasSupportedLocale } from "@/lib/saas/i18n";
 import { visionCopy as copy } from "@/lib/saas/vision-copy";
@@ -39,6 +40,7 @@ export function VisionPeopleEditor({
         roleTitle: String(form.get("role") || ""),
       });
       setOpen(false);
+      setSelected("");
       router.refresh();
     } catch {
       setError(copy(locale, "error"));
@@ -51,33 +53,47 @@ export function VisionPeopleEditor({
       <div className={s.editorToolbar}>
         <button
           type="button"
-          className={s.primaryButton}
+          className={`${s.primaryButton} ${s.editorAddButton}`}
+          aria-expanded={open && !selected}
+          aria-controls={`person-editor-${kind}`}
           onClick={() => {
             setSelected("");
-            setOpen(true);
+            setOpen(!(open && !selected));
+            setError("");
           }}
         >
-          {copy(locale, "new")} +
+          <Plus size={17} strokeWidth={2.3} aria-hidden="true" />
+          {copy(locale, "new")}
         </button>
-        <label className={s.editorSelect}>
-          {copy(locale, "edit")}
+        <div className={s.editorSelectWrap}>
+          <PencilLine size={16} aria-hidden="true" />
           <select
+            aria-label={`${copy(locale, "edit")} · ${copy(locale, kind === "customer" ? "customers" : "team")}`}
             value={selected}
+            disabled={rows.length === 0}
             onChange={(e) => {
               setSelected(e.target.value);
               setOpen(Boolean(e.target.value));
+              setError("");
             }}
           >
-            <option value="">—</option>
+            <option value="">{copy(locale, "edit")}</option>
             {rows.map((r) => (
               <option value={r.id} key={r.id}>
                 {r.name}
               </option>
             ))}
           </select>
-        </label>
+          <ChevronDown size={15} aria-hidden="true" />
+        </div>
       </div>
-      {open && (
+      <div
+        id={`person-editor-${kind}`}
+        className={`${s.editorPanel} ${open ? s.editorPanelOpen : ""}`}
+        aria-hidden={!open}
+        inert={!open}
+      >
+        <div className={s.editorPanelInner}>
         <form key={selected} className={s.recordForm} onSubmit={save}>
           <h3>{copy(locale, selected ? "edit" : "new")} · {copy(locale, kind === "customer" ? "customers" : "team")}</h3>
           <label>
@@ -136,12 +152,13 @@ export function VisionPeopleEditor({
           {error && <p role="alert">{error}</p>}
           <div className={s.formActions}>
             <button className={s.primaryButton} disabled={busy}>{copy(locale, "save")}</button>
-            <button type="button" onClick={() => setOpen(false)}>
+            <button type="button" onClick={() => { setOpen(false); setSelected(""); }}>
               {copy(locale, "cancel")}
             </button>
           </div>
         </form>
-      )}
+        </div>
+      </div>
     </div>
   );
 }
