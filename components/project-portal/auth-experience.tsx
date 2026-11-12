@@ -8,6 +8,8 @@ import { Logo } from '@/components/ui';
 import { Notice } from '@/components/ui/notice';
 import { PasswordChecklist } from '@/components/ui/password-checklist';
 import { evaluatePassword } from '@/lib/auth/password';
+import { authCopy } from '@/lib/i18n/auth-copy';
+import { localeLabels, type Locale } from '@/lib/i18n/config';
 import s from './auth.module.css';
 
 export type AuthMode = 'login' | 'recover' | 'verify' | 'reset';
@@ -25,13 +27,21 @@ export function AuthExperience({
   resetError = '',
   resetLinkPresent = true,
   initialEmail = '',
+  locale = 'pt-br',
+  activated = false,
 }: {
   mode: AuthMode;
   resetToken?: string;
   resetError?: string;
   resetLinkPresent?: boolean;
   initialEmail?: string;
+  locale?: Locale;
+  activated?: boolean;
 }) {
+  const t = (text: string) => authCopy(locale, text);
+  useEffect(() => {
+    document.documentElement.lang = localeLabels[locale].langCode;
+  }, [locale]);
   const router = useRouter();
   const [email, setEmail] = useState(initialEmail);
   const [password, setPassword] = useState('');
@@ -39,28 +49,18 @@ export function AuthExperience({
   const [code, setCode] = useState('');
   const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState(() => {
-    if (typeof window !== 'undefined' && mode === 'login') {
-      const params = new URLSearchParams(window.location.search);
-      if (params.get('activated') === '1') {
-        return 'Sua conta foi ativada com sucesso! Você já pode entrar com seu e-mail e a senha criada.';
-      }
-    }
-    return '';
-  });
-  const [success, setSuccess] = useState(() => {
-    if (typeof window !== 'undefined' && mode === 'login') {
-      const params = new URLSearchParams(window.location.search);
-      return params.get('activated') === '1';
-    }
-    return false;
-  });
+  const [notice, setNotice] = useState(
+    activated && mode === 'login'
+      ? 'Sua conta foi ativada com sucesso! Você já pode entrar com seu e-mail e a senha criada.'
+      : '',
+  );
+  const [success, setSuccess] = useState(activated && mode === 'login');
   const [codeSent, setCodeSent] = useState(false);
   const [fieldError, setFieldError] = useState('');
   const [invalidLink, setInvalidLink] = useState(!resetLinkPresent);
   const [verified, setVerified] = useState(false);
   const [needsVerification, setNeedsVerification] = useState(false);
-  const [title, description, action] = copy[mode];
+  const [title, description, action] = copy[mode].map(t);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -195,49 +195,49 @@ export function AuthExperience({
   }
 
   return (
-    <section className={s.scene} aria-label="Acesso ao portal">
+    <section className={s.scene} aria-label={t("Acesso ao portal")} lang={locale}>
       <div className={s.shell}>
         <div className={s.formArea}>
-          <Link href="/" className={s.brand} aria-label="Openheimer, voltar ao site">
+          <Link href="/" className={s.brand} aria-label={t("Openheimer, voltar ao site")}>
             <Logo />
           </Link>
           <div className={s.content} key={mode}>
             <span className={s.eyebrow}>
-              <span /> SEU ESPAÇO, MAIS PERTO
+              <span /> {t('SEU ESPAÇO, MAIS PERTO')}
             </span>
             <h1>
               {mode === 'verify' && verified
-                ? 'E-mail confirmado!'
+                ? t('E-mail confirmado!')
                 : mode === 'reset' && success
-                  ? 'Senha atualizada!'
+                  ? t('Senha atualizada!')
                   : mode === 'reset' && invalidLink
-                    ? 'Este link não está mais disponível.'
+                    ? t('Este link não está mais disponível.')
                     : title}
             </h1>
             <p className={s.description}>
               {mode === 'verify' && verified
-                ? notice
+                ? t(notice)
                 : mode === 'reset' && success
-                  ? notice
+                  ? t(notice)
                   : mode === 'reset' && invalidLink
-                    ? 'Solicite um novo link para redefinir sua senha.'
+                    ? t('Solicite um novo link para redefinir sua senha.')
                     : description}
             </p>
             {mode === 'verify' && verified ? (
               <Link className={s.primary} style={{ marginTop: 28 }} href="/cliente/entrar">
-                Entrar na minha conta
+                {t('Entrar na minha conta')}
                 <ArrowRight size={18} />
               </Link>
             ) : mode === 'reset' && (success || invalidLink) ? (
               <Link className={s.primary} style={{ marginTop: 28 }} href={success ? '/cliente/entrar' : '/cliente/recuperar'}>
-                {success ? 'Ir para o login' : 'Solicitar novo link'}
+                {t(success ? 'Ir para o login' : 'Solicitar novo link')}
                 <ArrowRight size={18} />
               </Link>
             ) : (
               <form onSubmit={submit} className={s.form} aria-busy={busy}>
                 {mode !== 'reset' && (
                   <label>
-                    E-mail
+                    {t('E-mail')}
                     <input
                       name="email"
                       type="email"
@@ -258,12 +258,12 @@ export function AuthExperience({
                 )}
                 {(mode === 'login' || mode === 'reset') && (
                   <label>
-                    {mode === 'reset' ? 'Nova senha' : 'Senha'}
+                    {t(mode === 'reset' ? 'Nova senha' : 'Senha')}
                     <span className={s.password}>
                       <input
                         name="password"
                         type={show ? 'text' : 'password'}
-                        placeholder={mode === 'reset' ? 'Pelo menos 12 caracteres' : 'Sua senha'}
+                        placeholder={t(mode === 'reset' ? 'Pelo menos 12 caracteres' : 'Sua senha')}
                         autoComplete={mode === 'reset' ? 'new-password' : 'current-password'}
                         required
                         minLength={mode === 'reset' ? 12 : 1}
@@ -275,7 +275,7 @@ export function AuthExperience({
                       <button
                         type="button"
                         onClick={() => setShow(!show)}
-                        aria-label={show ? 'Ocultar senha' : 'Mostrar senha'}
+                        aria-label={t(show ? 'Ocultar senha' : 'Mostrar senha')}
                         aria-pressed={show}
                         disabled={busy}
                       >
@@ -286,17 +286,17 @@ export function AuthExperience({
                 )}
                 {mode === 'reset' && (
                   <div style={{ marginTop: -4, marginBottom: 8 }}>
-                    <PasswordChecklist password={password} />
+                    <PasswordChecklist password={password} locale={locale} />
                   </div>
                 )}
                 {mode === 'reset' && (
                   <label>
-                    Confirmar nova senha
+                    {t('Confirmar nova senha')}
                     <input
                       name="confirmation"
                       type={show ? 'text' : 'password'}
                       autoComplete="new-password"
-                      placeholder="Digite a nova senha novamente"
+                      placeholder={t('Digite a nova senha novamente')}
                       value={confirmation}
                       onChange={(e) => setConfirmation(e.target.value)}
                       required
@@ -308,15 +308,15 @@ export function AuthExperience({
                     />
                     {fieldError && (
                       <span id="password-error" role="alert" className={s.error}>
-                        {fieldError}
+                        {t(fieldError)}
                       </span>
                     )}
                   </label>
                 )}
-                {mode === 'reset' && <p className={s.description}>Use de 12 a 128 caracteres. Prefira uma senha longa e exclusiva.</p>}
+                {mode === 'reset' && <p className={s.description}>{t('Use de 12 a 128 caracteres. Prefira uma senha longa e exclusiva.')}</p>}
                 {mode === 'verify' && (codeSent || code.length > 0) && (
                   <label>
-                    Código de confirmação
+                    {t('Código de confirmação')}
                     <input
                       name="code"
                       inputMode="numeric"
@@ -333,28 +333,28 @@ export function AuthExperience({
                 )}
                 {mode === 'login' && (
                   <Link className={s.forgot} href="/cliente/recuperar">
-                    Esqueci minha senha
+                    {t('Esqueci minha senha')}
                   </Link>
                 )}
                 {notice && (
                   <Notice
                     variant={success ? 'success' : 'error'}
-                    title={success ? 'Tudo certo' : 'Atenção'}
+                    title={t(success ? 'Tudo certo' : 'Atenção')}
                   >
                     <div>
-                      <p style={{ margin: 0 }}>{notice}</p>
+                      <p style={{ margin: 0 }}>{t(notice)}</p>
                       {needsVerification && (
                         <Link
                           className={s.primary}
                           style={{ marginTop: 8, minHeight: 40, padding: '8px 14px', fontSize: 11 }}
                           href={`/cliente/confirmar?email=${encodeURIComponent(email)}`}
                         >
-                          Confirmar meu e-mail <ArrowRight size={15} />
+                          {t('Confirmar meu e-mail')} <ArrowRight size={15} />
                         </Link>
                       )}
                       {!success && mode === 'reset' && (
                         <Link href="/cliente/recuperar" style={{ display: 'inline-block', marginTop: 8, fontSize: 12 }}>
-                          Solicitar outro link
+                          {t('Solicitar outro link')}
                         </Link>
                       )}
                     </div>
@@ -363,14 +363,14 @@ export function AuthExperience({
                 <button className={s.primary} disabled={busy || (success && mode === 'reset')} type="submit">
                   {busy ? (
                     <>
-                      <span className={s.spinner} /> Aguarde…
+                      <span className={s.spinner} /> {t('Aguarde…')}
                     </>
                   ) : (
                     <>
                       {mode === 'verify' && (codeSent || code.length > 0)
-                        ? 'Confirmar meu e-mail'
+                        ? t('Confirmar meu e-mail')
                         : mode === 'verify' && codeSent
-                          ? 'Reenviar confirmação'
+                          ? t('Reenviar confirmação')
                           : action}
                       <ArrowRight size={18} />
                     </>
@@ -387,7 +387,7 @@ export function AuthExperience({
                       setNotice('');
                     }}
                   >
-                    Solicitar outro código
+                    {t('Solicitar outro código')}
                   </button>
                 )}
                 {mode === 'verify' && !codeSent && (
@@ -400,7 +400,7 @@ export function AuthExperience({
                       setNotice('Digite o código de 6 dígitos recebido.');
                     }}
                   >
-                    Já tenho um código
+                    {t('Já tenho um código')}
                   </button>
                 )}
               </form>
@@ -408,19 +408,19 @@ export function AuthExperience({
             {mode === 'login' ? (
               <>
                 <div className={s.support}>
-                  <span>Primeiro acesso ou precisa ativar sua conta?</span>
+                  <span>{t('Primeiro acesso ou precisa ativar sua conta?')}</span>
                   <Link href="/cliente/confirmar">
-                    Confirmar meu e-mail <ArrowRight size={14} />
+                    {t('Confirmar meu e-mail')} <ArrowRight size={14} />
                   </Link>
                 </div>
 
                 <div className={s.nonClientCard}>
                   <div className={s.nonClientHeader}>
                     <Sparkles size={15} style={{ color: '#14263D' }} />
-                    <span>Ainda não tem acesso à sua área exclusiva?</span>
+                    <span>{t('Ainda não tem acesso à sua área exclusiva?')}</span>
                   </div>
                   <p className={s.nonClientText}>
-                    Este portal é restrito aos projetos ativos que desenvolvo. Quer tirar sua ideia do papel com um site de alto padrão?
+                    {t('Este portal é restrito aos projetos ativos que desenvolvo. Quer tirar sua ideia do papel com um site de alto padrão?')}
                   </p>
                   <a
                     href="https://wa.me/5514998218151?text=Ol%C3%A1%20Miguel!%20Gostaria%20de%20solicitar%20um%20or%C3%A7amento%20para%20o%20meu%20projeto."
@@ -428,23 +428,23 @@ export function AuthExperience({
                     rel="noopener noreferrer"
                     className={s.nonClientCta}
                   >
-                    Vamos começar seu projeto <ArrowRight size={14} />
+                    {t('Vamos começar seu projeto')} <ArrowRight size={14} />
                   </a>
                 </div>
               </>
             ) : (
               <Link href="/cliente/entrar" className={s.back}>
-                <ArrowLeft size={15} /> Voltar para entrar
+                <ArrowLeft size={15} /> {t('Voltar para entrar')}
               </Link>
             )}
           </div>
           <p className={s.footnote}>
-            <LockKeyhole size={13} /> Acesso exclusivo para meus clientes. <Link href="/contato">Precisa de ajuda?</Link>
+            <LockKeyhole size={13} /> {t('Acesso exclusivo para meus clientes.')} <Link href="/contato">{t('Precisa de ajuda?')}</Link>
           </p>
         </div>
-        <aside className={s.visual} aria-label="Do primeiro esboço à sua próxima conquista">
+        <aside className={s.visual} aria-label={t("Do primeiro esboço à sua próxima conquista")}>
           <div className={s.visualTop}>
-            <span>DO ESBOÇO À ENTREGA</span>
+            <span>{t('DO ESBOÇO À ENTREGA')}</span>
             <Layers3 size={20} />
           </div>
           <div className={s.sculpture} aria-hidden="true">
@@ -452,7 +452,7 @@ export function AuthExperience({
             <div className={s.sheetBack} />
             <div className={s.sheetMid} />
             <div className={s.sheetFront}>
-              <span className={s.miniLabel}>SEU PRÓXIMO CAPÍTULO</span>
+              <span className={s.miniLabel}>{t('SEU PRÓXIMO CAPÍTULO')}</span>
               <div className={s.arch} />
               <span className={s.cardLine} />
               <span className={s.cardLineShort} />
@@ -462,24 +462,24 @@ export function AuthExperience({
               <span>
                 <Check size={12} />
               </span>{' '}
-              Uma ideia ganhando forma.
+              {t('Uma ideia ganhando forma.')}
             </div>
             <span className={s.star}>✧</span>
           </div>
           <div className={s.visualCopy}>
-            <span>CRIAR. ACOMPANHAR. CONQUISTAR.</span>
+            <span>{t('CRIAR. ACOMPANHAR. CONQUISTAR.')}</span>
             <h2>
-              Cada detalhe,
+              {t('Cada detalhe,')}
               <br />
-              um passo mais perto.
+              {t('um passo mais perto.')}
             </h2>
             <p>
-              Um lugar tranquilo para acompanhar
-              <br />o que estou criando para você.
+              {t('Um lugar tranquilo para acompanhar')}
+              <br />{t('o que estou criando para você.')}
             </p>
           </div>
           <div className={s.visualBottom}>
-            <span>FEITO COM INTENÇÃO.</span>
+            <span>{t('FEITO COM INTENÇÃO.')}</span>
             <span>01 — ∞</span>
           </div>
         </aside>

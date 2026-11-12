@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { SaasOperationalData } from "@/lib/saas/types";
 import { normalizeSaasLocale, toIntlLocale } from "@/lib/saas/i18n";
 import { getVisionTokens } from "./vision-theme";
@@ -19,33 +20,35 @@ import s from "./vision-saas.module.css";
 
 interface SaasShellProps {
   data: SaasOperationalData;
+  localeOverride?: string;
   userTenants?: { id: string; trade_name: string; business_type: string }[];
 }
 
-export function SaasShell({ data, userTenants = [] }: SaasShellProps) {
+export function SaasShell({ data, userTenants = [], localeOverride }: SaasShellProps) {
   const router = useRouter();
   const { tenant, nicheDef } = data;
 
   const [activeTab, setActiveTab] = useState<VisionTab>("dashboard");
   const [searchQuery, setSearchQuery] = useState("");
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
-  const locale = normalizeSaasLocale(tenant.locale);
-  // Deriva tokens oficiais Vision UI baseados na identidade do tenant
+  const reduceMotion = useReducedMotion();
+  const locale = normalizeSaasLocale(localeOverride || tenant.locale);
   const visionTokens = getVisionTokens(tenant.brandTheme);
 
   const styleVariables = {
-    "--vision-art-tint": visionTokens.artTint,
     "--vision-bg": visionTokens.canvasBg,
     "--vision-card-bg": visionTokens.cardBg,
     "--vision-card-border": visionTokens.cardBorder,
+    "--vision-surface": visionTokens.cardBg,
+    "--vision-surface-raised": visionTokens.cardBgElevated,
+    "--vision-input": visionTokens.inputBg,
+    "--vision-line": visionTokens.tone === "light" ? "#D8D0C3" : "#252D3C",
     "--vision-text": visionTokens.textPrimary,
     "--vision-muted": visionTokens.textMuted,
     "--vision-on-brand": visionTokens.onBrand,
     "--vision-brand-primary": visionTokens.brandPrimary,
     "--vision-brand-secondary": visionTokens.brandSecondary,
     "--vision-brand-accent": visionTokens.brandAccent,
-    "--vision-brand-gradient": visionTokens.brandGradient,
-    "--vision-brand-glow": visionTokens.brandGlow,
     "--brand-rgb": visionTokens.brandRgb,
     "--saas-canvas": visionTokens.canvasBg,
     "--saas-surface": visionTokens.cardBg,
@@ -93,7 +96,16 @@ export function SaasShell({ data, userTenants = [] }: SaasShellProps) {
         />
 
         {/* View da Aba Ativa com animação suave de transição */}
-        <div className={s.saasViewWrapper} data-saas-view>
+        <AnimatePresence initial={false}>
+        <motion.div
+          key={activeTab}
+          className={s.saasViewWrapper}
+          data-saas-view
+          initial={reduceMotion ? false : { opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={reduceMotion ? undefined : { opacity: 0, transition: { duration: 0 } }}
+          transition={{ duration: reduceMotion ? 0 : 0.18, ease: "easeOut" }}
+        >
           {(
             ["customers", "diagnosis", "rescue", "settings", "support"] as const
           ).map((mode) =>
@@ -152,7 +164,8 @@ export function SaasShell({ data, userTenants = [] }: SaasShellProps) {
           {activeTab === "billing" && (
             <VisionBillingView data={data} locale={locale} />
           )}
-        </div>
+        </motion.div>
+        </AnimatePresence>
       </div>
     </div>
   );

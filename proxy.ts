@@ -31,8 +31,23 @@ export default function proxy(request: NextRequest) {
   const firstSegment = segments[0]?.toLowerCase();
 
   if (firstSegment && isSupportedLocale(firstSegment)) {
-    const response = NextResponse.next();
+    const requestHeaders = new Headers(request.headers);
+    requestHeaders.set("x-openpage-locale", firstSegment);
+    const response = NextResponse.next({ request: { headers: requestHeaders } });
     response.headers.set("x-locale", firstSegment);
+    // Prefetched RSC responses must never replace the user's chosen language.
+    if (
+      !request.headers.has("rsc") &&
+      request.headers.get("next-router-prefetch") !== "1" &&
+      request.headers.get("purpose") !== "prefetch"
+    ) {
+      response.cookies.set("NEXT_LOCALE", firstSegment, {
+        path: "/",
+        maxAge: 60 * 60 * 24 * 365,
+        sameSite: "lax",
+        secure: request.nextUrl.protocol === "https:",
+      });
+    }
     return response;
   }
 

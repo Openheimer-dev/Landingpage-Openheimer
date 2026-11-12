@@ -1,2 +1,3 @@
 import { AuthExperience } from '@/components/project-portal/auth-experience';
-export default function Page() { return <AuthExperience mode="recover"/>; }
+import { getRequestLocale } from '@/lib/i18n/request-locale';
+export default async function Page() { return <AuthExperience mode="recover" locale={await getRequestLocale()}/>; }

@@ -59,7 +59,8 @@ const path = require("path");
       const tabBtn = page.locator(`aside button[data-tab="${tab}"]`);
       if (await tabBtn.count() > 0) {
         await tabBtn.click();
-        await page.waitForTimeout(200);
+        await page.waitForTimeout(350);
+        await page.evaluate(() => window.scrollTo(0, 0));
         await page.screenshot({
           path: `${afterDir}/after-${niche}-${tab}-1440.png`,
           fullPage: true,
@@ -74,7 +75,8 @@ const path = require("path");
       if (await tabBtn.count() > 0) {
         await page.getByRole("button", { name: "Abrir navegação" }).click();
         await tabBtn.click();
-        await page.waitForTimeout(200);
+        await page.waitForTimeout(350);
+        await page.evaluate(() => window.scrollTo(0, 0));
         await page.screenshot({
           path: `${afterDir}/after-${niche}-${tab}-390.png`,
           fullPage: true,

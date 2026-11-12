@@ -6,6 +6,7 @@ import {
 } from '@/lib/saas/service';
 import { SaasShell } from '@/components/saas/saas-shell';
 import { SaasLockedView } from '@/components/saas/saas-locked-view';
+import { getStoredLocale } from '@/lib/i18n/request-locale';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,6 +18,7 @@ interface SaasPageProps {
 
 export default async function SaasPage({ searchParams }: SaasPageProps) {
   const user = await requireUser();
+  const requestedLocale = await getStoredLocale();
   const params = await searchParams;
   const requestedTenantId = params?.tenant;
 
@@ -32,6 +34,7 @@ export default async function SaasPage({ searchParams }: SaasPageProps) {
     return (
       <SaasShell
         data={adminOperationalData}
+        localeOverride={requestedLocale || undefined}
         userTenants={[
           {
             id: adminOperationalData.tenant.id,
@@ -71,6 +74,7 @@ export default async function SaasPage({ searchParams }: SaasPageProps) {
   return (
     <SaasShell
       data={operationalData}
+      localeOverride={requestedLocale || undefined}
       userTenants={userTenants.map(t => ({
         id: t.id,
         trade_name: t.tradeName,

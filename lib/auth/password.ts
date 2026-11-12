@@ -18,7 +18,7 @@ export type PasswordStrength = {
 
 export function evaluatePassword(password: string): PasswordStrength {
   const clean = password || '';
-  const hasMinLength = clean.length >= 8;
+  const hasMinLength = clean.length >= 12;
   const hasUppercase = /[A-Z]/.test(clean);
   const hasLowercase = /[a-z]/.test(clean);
   const hasNumber = /[0-9]/.test(clean);

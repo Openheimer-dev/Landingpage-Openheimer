@@ -3,8 +3,10 @@
 import React from 'react';
 import { evaluatePassword } from '@/lib/auth/password';
 import { Check, X } from 'lucide-react';
+import { authCopy } from '@/lib/i18n/auth-copy';
+import type { Locale } from '@/lib/i18n/config';
 
-export function PasswordChecklist({ password }: { password: string }) {
+export function PasswordChecklist({ password, locale = 'pt-br' }: { password: string; locale?: Locale }) {
   if (!password) {
     return null;
   }
@@ -34,7 +36,7 @@ export function PasswordChecklist({ password }: { password: string }) {
   };
 
   const items = [
-    { label: 'Mínimo de 8 caracteres', ok: hasMinLength },
+    { label: 'Mínimo de 12 caracteres', ok: hasMinLength },
     { label: 'Letra maiúscula e minúscula', ok: hasUppercase && hasLowercase },
     { label: 'Pelo menos um número', ok: hasNumber },
     { label: 'Caractere especial (!@#$... )', ok: hasSpecial },
@@ -44,8 +46,8 @@ export function PasswordChecklist({ password }: { password: string }) {
   return (
     <div className="password-checklist" style={{ marginTop: 10, marginBottom: 8, display: 'grid', gap: 8 }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 12, color: '#14263D' }}>
-        <span style={{ fontWeight: 500 }}>Força da senha:</span>
-        <span style={{ fontWeight: 600, color: getMeterColor() }}>{strengthLabel}</span>
+        <span style={{ fontWeight: 500 }}>{authCopy(locale, 'Força da senha:')}</span>
+        <span style={{ fontWeight: 600, color: getMeterColor() }}>{authCopy(locale, strengthLabel)}</span>
       </div>
 
       <div style={{ width: '100%', height: 4, background: 'rgba(20, 38, 61, 0.08)', borderRadius: 4, overflow: 'hidden' }}>
@@ -77,7 +79,7 @@ export function PasswordChecklist({ password }: { password: string }) {
             ) : (
               <X size={13} strokeWidth={2} style={{ flexShrink: 0, opacity: 0.5 }} />
             )}
-            <span>{item.label}</span>
+            <span>{authCopy(locale, item.label)}</span>
           </div>
         ))}
       </div>

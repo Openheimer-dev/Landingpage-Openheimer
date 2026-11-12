@@ -33,30 +33,13 @@ interface VisionAnalyticsViewProps {
 
 type MetricMode = "revenue" | "operations" | "both";
 
-// Helper for generating smooth cubic Bézier curves
-function getCubicBezierPath(points: { x: number; y: number }[]): string {
-  if (points.length === 0) return "";
-  if (points.length === 1) {
-    return `M ${points[0].x.toFixed(1)} ${points[0].y.toFixed(1)}`;
-  }
-  if (points.length === 2) {
-    return `M ${points[0].x.toFixed(1)} ${points[0].y.toFixed(1)} L ${points[1].x.toFixed(1)} ${points[1].y.toFixed(1)}`;
-  }
-  let d = `M ${points[0].x.toFixed(1)} ${points[0].y.toFixed(1)}`;
-  for (let i = 0; i < points.length - 1; i++) {
-    const p0 = i > 0 ? points[i - 1] : points[i];
-    const p1 = points[i];
-    const p2 = points[i + 1];
-    const p3 = i < points.length - 2 ? points[i + 2] : p2;
-
-    const cp1x = p1.x + (p2.x - p0.x) / 6;
-    const cp1y = p1.y + (p2.y - p0.y) / 6;
-    const cp2x = p2.x - (p3.x - p1.x) / 6;
-    const cp2y = p2.y - (p3.y - p1.y) / 6;
-
-    d += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
-  }
-  return d;
+// Straight segments never imply values outside the recorded series.
+function getLinePath(points: { x: number; y: number }[]): string {
+  return points
+    .map((point, index) =>
+      `${index === 0 ? "M" : "L"} ${point.x.toFixed(1)} ${point.y.toFixed(1)}`,
+    )
+    .join(" ");
 }
 
 export function VisionAnalyticsView({
@@ -173,12 +156,12 @@ export function VisionAnalyticsView({
   }, [report.series, padLeft, pointSpacing, padTop, usableHeight, maxCount]);
 
   const revenuePath = useMemo(
-    () => getCubicBezierPath(revenueCoordinates),
+    () => getLinePath(revenueCoordinates),
     [revenueCoordinates],
   );
 
   const countPath = useMemo(
-    () => getCubicBezierPath(countCoordinates),
+    () => getLinePath(countCoordinates),
     [countCoordinates],
   );
 
@@ -674,11 +657,9 @@ export function VisionAnalyticsView({
                     ),
                     padding: "8px 12px",
                     borderRadius: 10,
-                    background: "rgba(10, 15, 36, 0.96)",
-                    border: "1px solid rgba(226, 232, 240, 0.22)",
-                    boxShadow: "0 12px 32px rgba(0, 0, 0, 0.6)",
-                    color: "#ffffff",
-                    backdropFilter: "blur(12px)",
+                    background: "var(--vision-surface-raised)",
+                    border: "1px solid var(--vision-line)",
+                    color: "var(--vision-text)",
                     pointerEvents: "none",
                     zIndex: 10,
                     display: "flex",
@@ -687,7 +668,7 @@ export function VisionAnalyticsView({
                     minWidth: 140,
                   }}
                 >
-                  <strong style={{ fontSize: 11, color: "#ffffff", borderBottom: "1px solid rgba(255,255,255,0.1)", paddingBottom: 4 }}>
+                  <strong style={{ fontSize: 11, color: "var(--vision-text)", borderBottom: "1px solid var(--vision-line)", paddingBottom: 4 }}>
                     {activeRevPoint.label}
                   </strong>
                   {(metricMode === "revenue" || metricMode === "both") && (
@@ -836,7 +817,7 @@ export function VisionAnalyticsView({
                         style={{
                           width: `${Math.min(100, Math.max(0, c.percentage))}%`,
                           height: "100%",
-                          background: "var(--vision-brand-gradient, linear-gradient(135deg, #868CFF 0%, #4318FF 100%))",
+                          background: "var(--vision-brand-primary)",
                           borderRadius: 4,
                           transition: "width 0.3s ease",
                         }}

@@ -14,6 +14,17 @@ export function hexToRgb(hex: string) {
   return { r: (value >> 16) & 255, g: (value >> 8) & 255, b: value & 255 };
 }
 
+function luminance(color: string) {
+  const { r, g, b } = hexToRgb(color);
+  const channels = [r, g, b].map((value) => {
+    const normalized = value / 255;
+    return normalized <= 0.04045
+      ? normalized / 12.92
+      : ((normalized + 0.055) / 1.055) ** 2.4;
+  });
+  return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
+}
+
 /**
  * Deriva tokens oficiais Dashdark X (Figma Community node 5401:1157)
  * Fundo escuro deep dark navy-charcoal (#080B11), cards em midnight slate (#111625),
@@ -21,37 +32,31 @@ export function hexToRgb(hex: string) {
  */
 export function getVisionTokens(brand?: Partial<BrandPalette>) {
   // O acento vibrante substitui o roxo (#CB3CFF) original do template
-  const primary = brand?.accent || brand?.primary || "#CB3CFF";
-  const secondary = brand?.secondary || "#00F2FE";
+  const primary = brand?.primary || "#CB3CFF";
+  const secondary = brand?.secondary || primary;
   const accent = brand?.accent || primary;
   const { r, g, b } = hexToRgb(primary);
+  const light = luminance(primary) < 0.18;
 
   return {
-    tone: "dark" as const,
-    onBrand: "#FFFFFF",
-    // Superfícies Dashdark X
-    canvasBg: "#080B11",
-    canvasDeep: "#06090E",
-    cardBg: "#111625",
-    cardBgElevated: "#161D2E",
-    cardBorder: "1px solid #222938",
-    cardBorderSubtle: "1px solid rgba(255, 255, 255, 0.08)",
-    inputBg: "#161D2E",
-    inputBorder: "1px solid #252F44",
-    // Tipografia Dashdark X
-    textPrimary: "#FFFFFF",
-    textMuted: "#94A3B8",
-    textDim: "#64748B",
-    // Acentos e gradientes
+    tone: light ? "light" as const : "dark" as const,
+    onBrand: luminance(primary) > 0.18 ? "#14263D" : "#FFFFFF",
+    canvasBg: light ? "#EEE8DF" : "#080B11",
+    canvasDeep: light ? "#E8E0D5" : "#06090E",
+    cardBg: light ? "#FAF7F0" : "#111625",
+    cardBgElevated: light ? "#F2EDE5" : "#161D2E",
+    cardBorder: light ? "1px solid #D8D0C3" : "1px solid #252D3C",
+    inputBg: light ? "#FFFFFF" : "#0D121D",
+    inputBorder: light ? "1px solid #D8D0C3" : "1px solid #252D3C",
+    textPrimary: light ? "#1E2430" : "#F4F6FA",
+    textMuted: light ? "#525C69" : "#94A3B8",
+    textDim: light ? "#65717C" : "#64748B",
     brandPrimary: primary,
     brandSecondary: secondary,
-    brandAccent: accent,
+    brandAccent: light ? primary : accent,
     brandRgb: `${r}, ${g}, ${b}`,
-    brandGradient: `linear-gradient(135deg, ${primary}, ${secondary})`,
-    brandGlow: `0 8px 24px rgba(${r}, ${g}, ${b}, 0.25)`,
     artTint: primary,
     activePillBg: `rgba(${r}, ${g}, ${b}, 0.16)`,
-    iconBoxGradient: `linear-gradient(135deg, ${primary}, ${secondary})`,
     // Indicadores semânticos Dashdark X
     successColor: "#05CD99",
     successBg: "rgba(5, 205, 153, 0.12)",
