@@ -81,7 +81,13 @@ export function VisionDashboardView({
   const points = a.series
     .map(
       (r, i) =>
-        `${40 + (i * 540) / Math.max(1, a.series.length - 1)},${220 - (r.revenue / maxRevenue) * 170}`,
+        `${90 + (i * 490) / Math.max(1, a.series.length - 1)},${220 - (r.revenue / maxRevenue) * 170}`,
+    )
+    .join(" ");
+  const countPoints = a.series
+    .map(
+      (r, i) =>
+        `${90 + (i * 490) / Math.max(1, a.series.length - 1)},${220 - (r.count / maxCount) * 170}`,
     )
     .join(" ");
   const cards = [
@@ -212,29 +218,35 @@ export function VisionDashboardView({
       </div>
       <div className={s.chartsGrid}>
         <article className={`${s.cardGlass} ${s.chartCard}`}>
-          <h2>{t("overview")}</h2>
-          <p className={s.cardHeaderSubtitle}>{t("period")}</p>
-          {a.series.some((r) => r.revenue > 0) ? (
+          <div className={s.cardHeaderRow}>
+            <div>
+              <h2>{t("overview")}</h2>
+              <p className={s.cardHeaderSubtitle}>{t("period")}</p>
+            </div>
+            <div className={s.chartLegend} aria-hidden="true">
+              <span><i />{t("revenue")}</span>
+              <span><i />{t(scheduling ? "agenda" : "orders")}</span>
+            </div>
+          </div>
+          {a.series.some((r) => r.revenue > 0 || r.count > 0) ? (
             <svg
               className={s.areaChart}
               viewBox="0 0 620 260"
               role="img"
               aria-label={t("overview")}
             >
-              {[50, 100, 150, 200].map((y) => (
-                <line
-                  key={y}
-                  x1="40"
-                  x2="580"
-                  y1={y}
-                  y2={y}
-                  stroke="var(--vision-muted)"
-                  strokeOpacity=".2"
-                  strokeDasharray="4 4"
-                />
-              ))}
+              {[0, 1 / 3, 2 / 3, 1].map((fraction) => {
+                const y = 220 - fraction * 170;
+                return (
+                  <g key={fraction}>
+                    <line x1="90" x2="580" y1={y} y2={y} stroke="var(--vision-muted)" strokeOpacity=".28" strokeDasharray="4 4" />
+                    <text x="82" y={y + 4} textAnchor="end" fill="var(--vision-muted)" fontSize="10">{money(maxRevenue * fraction)}</text>
+                    <text x="588" y={y + 4} textAnchor="start" fill="var(--vision-chart-secondary)" fontSize="10">{Math.round(maxCount * fraction)}</text>
+                  </g>
+                );
+              })}
               <polygon
-                points={`40,220 ${points} 580,220`}
+                points={`90,220 ${points} 580,220`}
                 fill="var(--vision-brand-primary)"
                 opacity=".25"
               />
@@ -244,10 +256,16 @@ export function VisionDashboardView({
                 stroke="var(--vision-brand-accent)"
                 strokeWidth="3"
               />
+              <polyline
+                points={countPoints}
+                fill="none"
+                stroke="var(--vision-chart-secondary)"
+                strokeWidth="2.5"
+              />
               {a.series.map((r, i) => (
                 <text
                   key={r.date}
-                  x={40 + (i * 540) / Math.max(1, a.series.length - 1)}
+                  x={90 + (i * 490) / Math.max(1, a.series.length - 1)}
                   y="250"
                   textAnchor="middle"
                   fill="var(--vision-muted)"
@@ -269,24 +287,32 @@ export function VisionDashboardView({
           )}
         </article>
         <article className={`${s.cardGlass} ${s.chartCard}`}>
-          <div className={s.barChart} role="img" aria-label={t("weekly")}>
-            {a.series.map((r) => (
-              <div key={r.date}>
-                <span>{r.count}</span>
-                <i
-                  style={{ height: Math.max(3, (r.count / maxCount) * 150) }}
-                />
-                <small>
-                  {new Intl.DateTimeFormat(toIntlLocale(locale), {
-                    weekday: "short",
-                    timeZone: data.tenant.timezone,
-                  }).format(new Date(r.date))}
-                </small>
-              </div>
-            ))}
-          </div>
           <h2>{t("weekly")}</h2>
           <p className={s.cardHeaderSubtitle}>{t("period")}</p>
+          {a.series.some((r) => r.count > 0) ? (
+            <div className={s.barChart} role="img" aria-label={t("weekly")}>
+              {a.series.map((r) => (
+                <div key={r.date}>
+                  <span>{r.count}</span>
+                  <i
+                    style={{ height: Math.max(3, (r.count / maxCount) * 150) }}
+                  />
+                  <small>
+                    {new Intl.DateTimeFormat(toIntlLocale(locale), {
+                      weekday: "short",
+                      timeZone: data.tenant.timezone,
+                    }).format(new Date(r.date))}
+                  </small>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className={s.chartEmpty}>
+              <ShoppingBag size={30} />
+              <p>{t("empty")}</p>
+              <small>{t("emptyHint")}</small>
+            </div>
+          )}
           <div className={s.microStatsRow}>
             {[
               [t("completed"), a.done],

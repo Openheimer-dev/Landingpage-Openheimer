@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useId, useMemo } from "react";
+import React, { useState, useMemo } from "react";
 import {
   Wallet,
   Activity,
@@ -33,30 +33,13 @@ interface VisionAnalyticsViewProps {
 
 type MetricMode = "revenue" | "operations" | "both";
 
-// Helper for generating smooth cubic Bézier curves
-function getCubicBezierPath(points: { x: number; y: number }[]): string {
-  if (points.length === 0) return "";
-  if (points.length === 1) {
-    return `M ${points[0].x.toFixed(1)} ${points[0].y.toFixed(1)}`;
-  }
-  if (points.length === 2) {
-    return `M ${points[0].x.toFixed(1)} ${points[0].y.toFixed(1)} L ${points[1].x.toFixed(1)} ${points[1].y.toFixed(1)}`;
-  }
-  let d = `M ${points[0].x.toFixed(1)} ${points[0].y.toFixed(1)}`;
-  for (let i = 0; i < points.length - 1; i++) {
-    const p0 = i > 0 ? points[i - 1] : points[i];
-    const p1 = points[i];
-    const p2 = points[i + 1];
-    const p3 = i < points.length - 2 ? points[i + 2] : p2;
-
-    const cp1x = p1.x + (p2.x - p0.x) / 6;
-    const cp1y = p1.y + (p2.y - p0.y) / 6;
-    const cp2x = p2.x - (p3.x - p1.x) / 6;
-    const cp2y = p2.y - (p3.y - p1.y) / 6;
-
-    d += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
-  }
-  return d;
+// Straight segments never imply values outside the recorded series.
+function getLinePath(points: { x: number; y: number }[]): string {
+  return points
+    .map((point, index) =>
+      `${index === 0 ? "M" : "L"} ${point.x.toFixed(1)} ${point.y.toFixed(1)}`,
+    )
+    .join(" ");
 }
 
 export function VisionAnalyticsView({
@@ -64,7 +47,6 @@ export function VisionAnalyticsView({
   locale,
   searchQuery = "",
 }: VisionAnalyticsViewProps) {
-  const chartId = useId();
   const [period, setPeriod] = useState<AnalyticsPeriod>("7d");
   const [metricMode, setMetricMode] = useState<MetricMode>("both");
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
@@ -173,12 +155,12 @@ export function VisionAnalyticsView({
   }, [report.series, padLeft, pointSpacing, padTop, usableHeight, maxCount]);
 
   const revenuePath = useMemo(
-    () => getCubicBezierPath(revenueCoordinates),
+    () => getLinePath(revenueCoordinates),
     [revenueCoordinates],
   );
 
   const countPath = useMemo(
-    () => getCubicBezierPath(countCoordinates),
+    () => getLinePath(countCoordinates),
     [countCoordinates],
   );
 
@@ -400,9 +382,9 @@ export function VisionAnalyticsView({
                   borderRadius: 8,
                   cursor: "pointer",
                   transition: "all 0.18s ease",
-                  background: metricMode === "revenue" ? "var(--vision-brand-primary, #cb3cff)" : "#161D2E",
-                  color: metricMode === "revenue" ? "#ffffff" : "#94A3B8",
-                  border: metricMode === "revenue" ? "1px solid var(--vision-brand-primary, #cb3cff)" : "1px solid #252F44",
+                  background: metricMode === "revenue" ? "var(--vision-brand-accent, #cb3cff)" : "#161D2E",
+                  color: metricMode === "revenue" ? "#071024" : "#94A3B8",
+                  border: metricMode === "revenue" ? "1px solid var(--vision-brand-accent, #cb3cff)" : "1px solid #252F44",
                 }}
               >
                 {t("chartMetricRevenue")}
@@ -419,9 +401,9 @@ export function VisionAnalyticsView({
                   borderRadius: 8,
                   cursor: "pointer",
                   transition: "all 0.18s ease",
-                  background: metricMode === "operations" ? "var(--vision-brand-primary, #cb3cff)" : "#161D2E",
-                  color: metricMode === "operations" ? "#ffffff" : "#94A3B8",
-                  border: metricMode === "operations" ? "1px solid var(--vision-brand-primary, #cb3cff)" : "1px solid #252F44",
+                  background: metricMode === "operations" ? "var(--vision-brand-accent, #cb3cff)" : "#161D2E",
+                  color: metricMode === "operations" ? "#071024" : "#94A3B8",
+                  border: metricMode === "operations" ? "1px solid var(--vision-brand-accent, #cb3cff)" : "1px solid #252F44",
                 }}
               >
                 {t("chartMetricOperations")}
@@ -438,9 +420,9 @@ export function VisionAnalyticsView({
                   borderRadius: 8,
                   cursor: "pointer",
                   transition: "all 0.18s ease",
-                  background: metricMode === "both" ? "var(--vision-brand-primary, #cb3cff)" : "#161D2E",
-                  color: metricMode === "both" ? "#ffffff" : "#94A3B8",
-                  border: metricMode === "both" ? "1px solid var(--vision-brand-primary, #cb3cff)" : "1px solid #252F44",
+                  background: metricMode === "both" ? "var(--vision-brand-accent, #cb3cff)" : "#161D2E",
+                  color: metricMode === "both" ? "#071024" : "#94A3B8",
+                  border: metricMode === "both" ? "1px solid var(--vision-brand-accent, #cb3cff)" : "1px solid #252F44",
                 }}
               >
                 {t("chartMetricCombined")}
@@ -461,7 +443,7 @@ export function VisionAnalyticsView({
                 gap: 16,
               }}
             >
-              <AlertCircle size={32} style={{ color: "var(--vision-brand-primary, #0075ff)", opacity: 0.8 }} />
+              <AlertCircle size={32} style={{ color: "var(--vision-brand-accent, #0075ff)", opacity: 0.8 }} />
               <strong style={{ fontSize: 15 }}>{t("insufficientData")}</strong>
               <small style={{ color: "var(--vision-muted, #a0aec0)", maxWidth: 380, lineHeight: 1.6 }}>
                 {t("insufficientSampleHint")}
@@ -483,22 +465,6 @@ export function VisionAnalyticsView({
                   }
                 }}
               >
-                <defs>
-                  {/* Revenue Curve Gradient */}
-                  <linearGradient id={`${chartId}-revGrad`} x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="var(--vision-brand-primary, #0075ff)" stopOpacity="0.45" />
-                    <stop offset="60%" stopColor="var(--vision-brand-primary, #0075ff)" stopOpacity="0.08" />
-                    <stop offset="100%" stopColor="var(--vision-brand-primary, #0075ff)" stopOpacity="0.0" />
-                  </linearGradient>
-
-                  {/* Operations Curve Gradient */}
-                  <linearGradient id={`${chartId}-opsGrad`} x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="var(--vision-brand-secondary, #2cd9ff)" stopOpacity="0.35" />
-                    <stop offset="60%" stopColor="var(--vision-brand-secondary, #2cd9ff)" stopOpacity="0.06" />
-                    <stop offset="100%" stopColor="var(--vision-brand-secondary, #2cd9ff)" stopOpacity="0.0" />
-                  </linearGradient>
-                </defs>
-
                 {/* Horizontal Gridlines & Left/Right Unit Labels */}
                 {[0, 0.25, 0.5, 0.75, 1].map((pct) => {
                   const y = padTop + usableHeight - pct * usableHeight;
@@ -546,7 +512,7 @@ export function VisionAnalyticsView({
                           y={y + 4}
                           textAnchor="start"
                           fontSize="9.5"
-                          fill="var(--vision-brand-secondary, #2cd9ff)"
+                          fill="var(--vision-chart-secondary, #2cd9ff)"
                           fontFamily="monospace"
                         >
                           {countVal}
@@ -559,11 +525,11 @@ export function VisionAnalyticsView({
                 {/* Revenue Bézier Area & Curve */}
                 {(metricMode === "revenue" || metricMode === "both") && revenueCoordinates.length > 1 && (
                   <>
-                    <path d={revenueAreaPath} fill={`url(#${chartId}-revGrad)`} />
+                    <path d={revenueAreaPath} fill="var(--vision-brand-accent)" fillOpacity="0.1" />
                     <path
                       d={revenuePath}
                       fill="none"
-                      stroke="var(--vision-brand-primary, #0075ff)"
+                      stroke="var(--vision-brand-accent, #0075ff)"
                       strokeWidth="3"
                       strokeLinecap="round"
                       strokeLinejoin="round"
@@ -575,12 +541,12 @@ export function VisionAnalyticsView({
                 {(metricMode === "operations" || metricMode === "both") && countCoordinates.length > 1 && (
                   <>
                     {metricMode === "operations" && (
-                      <path d={countAreaPath} fill={`url(#${chartId}-opsGrad)`} />
+                      <path d={countAreaPath} fill="var(--vision-chart-secondary)" fillOpacity="0.1" />
                     )}
                     <path
                       d={countPath}
                       fill="none"
-                      stroke="var(--vision-brand-secondary, #2cd9ff)"
+                      stroke="var(--vision-chart-secondary, #2cd9ff)"
                       strokeWidth={metricMode === "both" ? "2.5" : "3"}
                       strokeDasharray={metricMode === "both" ? "4 3" : undefined}
                       strokeLinecap="round"
@@ -607,7 +573,7 @@ export function VisionAnalyticsView({
                         cy={activeRevPoint.y}
                         r="6"
                         fill="#ffffff"
-                        stroke="var(--vision-brand-primary, #0075ff)"
+                        stroke="var(--vision-brand-accent, #0075ff)"
                         strokeWidth="3"
                       />
                     )}
@@ -616,7 +582,7 @@ export function VisionAnalyticsView({
                         cx={activeCountPoint.x}
                         cy={activeCountPoint.y}
                         r="5"
-                        fill="var(--vision-brand-secondary, #2cd9ff)"
+                        fill="var(--vision-chart-secondary, #2cd9ff)"
                         stroke="#060b28"
                         strokeWidth="2"
                       />
@@ -674,11 +640,9 @@ export function VisionAnalyticsView({
                     ),
                     padding: "8px 12px",
                     borderRadius: 10,
-                    background: "rgba(10, 15, 36, 0.96)",
-                    border: "1px solid rgba(226, 232, 240, 0.22)",
-                    boxShadow: "0 12px 32px rgba(0, 0, 0, 0.6)",
-                    color: "#ffffff",
-                    backdropFilter: "blur(12px)",
+                    background: "var(--vision-surface-raised)",
+                    border: "1px solid var(--vision-line)",
+                    color: "var(--vision-text)",
                     pointerEvents: "none",
                     zIndex: 10,
                     display: "flex",
@@ -687,7 +651,7 @@ export function VisionAnalyticsView({
                     minWidth: 140,
                   }}
                 >
-                  <strong style={{ fontSize: 11, color: "#ffffff", borderBottom: "1px solid rgba(255,255,255,0.1)", paddingBottom: 4 }}>
+                  <strong style={{ fontSize: 11, color: "var(--vision-text)", borderBottom: "1px solid var(--vision-line)", paddingBottom: 4 }}>
                     {activeRevPoint.label}
                   </strong>
                   {(metricMode === "revenue" || metricMode === "both") && (
@@ -724,7 +688,7 @@ export function VisionAnalyticsView({
                       style={{
                         width: 14,
                         height: 4,
-                        background: "var(--vision-brand-primary, #0075ff)",
+                        background: "var(--vision-brand-accent, #0075ff)",
                         borderRadius: 2,
                       }}
                     />
@@ -737,7 +701,7 @@ export function VisionAnalyticsView({
                       style={{
                         width: 14,
                         height: 2,
-                        borderTop: "2px dashed var(--vision-brand-secondary, #2cd9ff)",
+                        borderTop: "2px dashed var(--vision-chart-secondary, #2cd9ff)",
                       }}
                     />
                     <span>{t("chartYAxisOperations")} (unidades)</span>
@@ -774,7 +738,7 @@ export function VisionAnalyticsView({
                 gap: 16,
               }}
             >
-              <AlertCircle size={32} style={{ color: "var(--vision-brand-primary, #0075ff)", opacity: 0.8 }} />
+              <AlertCircle size={32} style={{ color: "var(--vision-brand-accent, #0075ff)", opacity: 0.8 }} />
               <strong style={{ fontSize: 15 }}>{t("insufficientData")}</strong>
               <small style={{ color: "var(--vision-muted, #a0aec0)", maxWidth: 360, lineHeight: 1.6 }}>
                 {t("insufficientSampleHint")}
@@ -836,7 +800,7 @@ export function VisionAnalyticsView({
                         style={{
                           width: `${Math.min(100, Math.max(0, c.percentage))}%`,
                           height: "100%",
-                          background: "var(--vision-brand-gradient, linear-gradient(135deg, #868CFF 0%, #4318FF 100%))",
+                          background: "var(--vision-brand-accent)",
                           borderRadius: 4,
                           transition: "width 0.3s ease",
                         }}
@@ -958,7 +922,7 @@ export function VisionAnalyticsView({
       <article
         className={s.cardGlass}
         style={{
-          borderLeft: "4px solid var(--vision-brand-primary, #0075ff)",
+          borderLeft: "4px solid var(--vision-brand-accent, #0075ff)",
           padding: "16px 24px",
         }}
       >

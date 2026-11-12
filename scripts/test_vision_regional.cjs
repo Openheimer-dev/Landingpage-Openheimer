@@ -39,10 +39,20 @@ const { chromium } = require("playwright"),
     });
     await page.getByTestId("dashboard").waitFor();
     await page.waitForTimeout(300);
+    await page.evaluate(() => window.scrollTo(0, 0));
     assert(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
+    );
+    assert.equal(
+      await page.evaluate(() =>
+        [...document.querySelectorAll('[data-tone], [data-tone] *')].some((element) =>
+          /(?:linear|radial|conic)-gradient\(/.test(getComputedStyle(element).backgroundImage)
+        )
+      ),
+      false,
+      "SaaS surfaces must have no computed CSS gradients",
     );
     assert.equal(
       await page.getByRole("button", { name: /^(PT|EN|ES|FR)$/ }).count(),
@@ -60,6 +70,11 @@ const { chromium } = require("playwright"),
   ])
     for (const width of [360, 390, 768, 1024, 1440, 1920]) {
       await open("niche=" + niche, width);
+      if (width > 1024) {
+        const sidebar = await page.locator("aside").first().boundingBox();
+        assert.equal(Math.round(sidebar.x), 0, "sidebar must touch the viewport's left edge");
+        assert.equal(Math.round(sidebar.y), 0, "sidebar must touch the viewport's top edge");
+      }
       if (width <= 1024) {
         await page.getByRole("button", { name: "Abrir navegação" }).click();
         await page.keyboard.press("Escape");

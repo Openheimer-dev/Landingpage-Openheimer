@@ -14,44 +14,52 @@ export function hexToRgb(hex: string) {
   return { r: (value >> 16) & 255, g: (value >> 8) & 255, b: value & 255 };
 }
 
+function luminance(color: string) {
+  const { r, g, b } = hexToRgb(color);
+  const channels = [r, g, b].map((value) => {
+    const normalized = value / 255;
+    return normalized <= 0.04045
+      ? normalized / 12.92
+      : ((normalized + 0.055) / 1.055) ** 2.4;
+  });
+  return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
+}
+
 /**
- * Deriva tokens oficiais Dashdark X (Figma Community node 5401:1157)
- * Fundo escuro deep dark navy-charcoal (#080B11), cards em midnight slate (#111625),
- * bordas finas (#222938) e acento substituído pela marca do tenant.
+ * Paleta sólida inspirada na hierarquia azul-marinho da captura Dashdark X.
+ * Preserva a marca do tenant nos acentos e clareia marcas escuras para manter
+ * a legibilidade sobre as superfícies escuras.
  */
 export function getVisionTokens(brand?: Partial<BrandPalette>) {
   // O acento vibrante substitui o roxo (#CB3CFF) original do template
-  const primary = brand?.accent || brand?.primary || "#CB3CFF";
-  const secondary = brand?.secondary || "#00F2FE";
+  const primary = brand?.primary || "#CB3CFF";
+  const secondary = brand?.secondary || primary;
   const accent = brand?.accent || primary;
   const { r, g, b } = hexToRgb(primary);
+  const darkBrand = luminance(primary) < 0.18;
+  const readableAccent = darkBrand
+    ? `color-mix(in srgb, ${accent} 50%, #ffffff)`
+    : accent;
 
   return {
     tone: "dark" as const,
-    onBrand: "#FFFFFF",
-    // Superfícies Dashdark X
-    canvasBg: "#080B11",
-    canvasDeep: "#06090E",
-    cardBg: "#111625",
-    cardBgElevated: "#161D2E",
-    cardBorder: "1px solid #222938",
-    cardBorderSubtle: "1px solid rgba(255, 255, 255, 0.08)",
-    inputBg: "#161D2E",
-    inputBorder: "1px solid #252F44",
-    // Tipografia Dashdark X
-    textPrimary: "#FFFFFF",
-    textMuted: "#94A3B8",
-    textDim: "#64748B",
-    // Acentos e gradientes
+    onBrand: luminance(primary) > 0.18 ? "#14263D" : "#FFFFFF",
+    canvasBg: "#070D22",
+    canvasDeep: "#070D22",
+    cardBg: "#0E1935",
+    cardBgElevated: "#122143",
+    cardBorder: "1px solid #203055",
+    inputBg: "#0B1730",
+    inputBorder: "1px solid #203055",
+    textPrimary: "#F4F7FF",
+    textMuted: "#A4B3D2",
+    textDim: "#8293B6",
     brandPrimary: primary,
     brandSecondary: secondary,
-    brandAccent: accent,
+    brandAccent: readableAccent,
     brandRgb: `${r}, ${g}, ${b}`,
-    brandGradient: `linear-gradient(135deg, ${primary}, ${secondary})`,
-    brandGlow: `0 8px 24px rgba(${r}, ${g}, ${b}, 0.25)`,
     artTint: primary,
     activePillBg: `rgba(${r}, ${g}, ${b}, 0.16)`,
-    iconBoxGradient: `linear-gradient(135deg, ${primary}, ${secondary})`,
     // Indicadores semânticos Dashdark X
     successColor: "#05CD99",
     successBg: "rgba(5, 205, 153, 0.12)",

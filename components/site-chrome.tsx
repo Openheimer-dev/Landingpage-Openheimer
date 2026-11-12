@@ -10,25 +10,18 @@ import { normalizeLocale, localeLabels } from "@/lib/i18n/config";
 
 export function SiteChrome({ children }: { children: React.ReactNode }) {
   const path = usePathname() || "/";
-  const auth = [
-    "/cliente/entrar",
-    "/cliente/confirmar",
-    "/cliente/recuperar",
-    "/cliente/redefinir",
-  ];
-  const portal =
-    (path.startsWith("/cliente") && !auth.includes(path)) ||
-    path.startsWith("/admin");
+  const portal = path.startsWith("/cliente") || path.startsWith("/admin");
 
   const match = path.match(/^\/(pt-br|en|es|fr-ca)(\/|$)/i);
+  const explicitLocale = Boolean(match);
   const locale = normalizeLocale(match ? match[1] : null);
 
   useEffect(() => {
     const meta = localeLabels[locale];
-    if (meta && typeof document !== "undefined") {
+    if (explicitLocale && meta && typeof document !== "undefined") {
       document.documentElement.lang = meta.langCode;
     }
-  }, [locale]);
+  }, [locale, explicitLocale]);
 
   return (
     <I18nProvider locale={locale}>

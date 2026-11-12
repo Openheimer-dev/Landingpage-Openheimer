@@ -1,4 +1,5 @@
 import { AuthExperience } from '@/components/project-portal/auth-experience';
+import { getRequestLocale } from '@/lib/i18n/request-locale';
 
 export default async function Page({
   searchParams,
@@ -18,6 +19,7 @@ export default async function Page({
   return (
     <AuthExperience
       mode="reset"
+      locale={await getRequestLocale()}
       resetToken={token}
       resetError={error}
       resetLinkPresent={Boolean(token && !error)}

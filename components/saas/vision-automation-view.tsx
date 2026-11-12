@@ -783,7 +783,7 @@ export function VisionAutomationView({
       )}
       {mode === "queue" && (
         <>
-          <p>{t("queueHint")}</p>
+          <p className={s.cardHeaderSubtitle}>{t("queueHint")}</p>
           <form
             className={s.recordForm}
             onSubmit={form((f) =>
@@ -802,6 +802,7 @@ export function VisionAutomationView({
             {field("day", input("day", "date", a.day))}
             {submit}
           </form>
+          {!a.queue.length && <p className={`${s.emptyState} ${s.emptyPanel}`}>{t("empty")}</p>}
           {a.queue.map((q) => {
             const expired =
               q.status === "offered" &&

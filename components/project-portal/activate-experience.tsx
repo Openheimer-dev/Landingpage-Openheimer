@@ -186,9 +186,10 @@ export function ActivateExperience({
                       <input
                         name="password"
                         type={showPassword ? 'text' : 'password'}
-                        placeholder="Mínimo 8 caracteres"
+                        placeholder="Mínimo 12 caracteres"
                         autoComplete="new-password"
                         required
+                        minLength={12}
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         disabled={isPending}
@@ -219,6 +220,7 @@ export function ActivateExperience({
                         placeholder="Repita a senha criada"
                         autoComplete="new-password"
                         required
+                        minLength={12}
                         value={confirmPassword}
                         onChange={(e) => setConfirmPassword(e.target.value)}
                         disabled={isPending}

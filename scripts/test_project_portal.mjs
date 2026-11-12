@@ -44,7 +44,7 @@ assert.equal(weakPass.isValid, false);
 assert.equal(weakPass.score, 1);
 
 const mediumPass = evaluatePassword('Abc12345');
-assert.equal(mediumPass.hasMinLength, true);
+assert.equal(mediumPass.hasMinLength, false);
 assert.equal(mediumPass.hasUppercase, true);
 assert.equal(mediumPass.hasLowercase, true);
 assert.equal(mediumPass.hasNumber, true);

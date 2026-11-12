@@ -187,8 +187,6 @@ export function VisionSidebar({
             position: "fixed",
             inset: 0,
             background: "rgba(0, 0, 0, 0.7)",
-            backdropFilter: "blur(8px)",
-            WebkitBackdropFilter: "blur(8px)",
             zIndex: 99,
           }}
           aria-hidden="true"

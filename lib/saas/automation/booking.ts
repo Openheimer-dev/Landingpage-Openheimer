@@ -1,4 +1,5 @@
 import "server-only";
+import { randomUUID } from "node:crypto";
 import { and, eq, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import {
@@ -98,6 +99,7 @@ export async function reserveAppointment(input: {
   professionalId?: string;
   scheduledAt: string;
   notes: string;
+  idempotencyId?: string;
 }) {
   const { tenant } = input;
   return db().transaction(async (tx) => {
@@ -105,6 +107,19 @@ export async function reserveAppointment(input: {
     await tx.execute(
       sql`select pg_advisory_xact_lock(hashtextextended(${tenant.id},0))`,
     );
+    const bookingId = input.idempotencyId || randomUUID();
+    if (input.idempotencyId) {
+      const [existing] = await tx.select().from(saasAppointments).where(and(
+        eq(saasAppointments.id, bookingId), eq(saasAppointments.tenant_id, tenant.id),
+      )).limit(1);
+      if (existing) {
+        if (existing.customer_phone !== input.customerPhone.trim() ||
+            existing.service_id !== input.serviceId ||
+            Date.parse(existing.scheduled_at) !== appointmentInstant(input.scheduledAt, tenant.timezone))
+          throw new Error("Idempotency key reused with different booking");
+        return { id: existing.id, status: existing.status };
+      }
+    }
     const [service] = await tx
       .select()
       .from(saasServices)
@@ -151,6 +166,7 @@ export async function reserveAppointment(input: {
     if (!professionalId)
       throw new Error("No professional available at this time");
     await tx.insert(saasAppointments).values({
+      id: bookingId,
       tenant_id: tenant.id,
       customer_name: input.customerName.trim(),
       customer_phone: input.customerPhone.trim(),
@@ -163,5 +179,6 @@ export async function reserveAppointment(input: {
       status: "confirmed",
       notes: input.notes,
     });
+    return { id: bookingId, status: "confirmed" as const };
   });
 }
