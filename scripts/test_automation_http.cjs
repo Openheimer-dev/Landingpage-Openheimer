@@ -17,6 +17,10 @@ const fs = require("node:fs"),
       body.includes("/cliente/entrar"),
     "Unauthenticated admin request redirects to login, including streamed redirects",
   );
+  assert(
+    !body.includes('id="admin-content-area"'),
+    "Admin navigation must not stream before the authorization check",
+  );
   const manifest = JSON.parse(
     fs.readFileSync(".next/server/server-reference-manifest.json", "utf8"),
   );
