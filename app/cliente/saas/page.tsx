@@ -1,4 +1,4 @@
-import { redirect } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { requireUser } from '@/lib/auth/server';
 import {
   getClientSaaSTenants,
@@ -57,8 +57,9 @@ export default async function SaasPage({ searchParams }: SaasPageProps) {
 
   // Localiza o tenant selecionado pelo query param ou usa o primeiro disponível
   const selectedTenant = requestedTenantId
-    ? userTenants.find(t => t.id === requestedTenantId) || userTenants[0]
+    ? userTenants.find(t => t.id === requestedTenantId)
     : userTenants[0];
+  if (!selectedTenant) notFound();
 
   // Se o tenant estiver em produção (draft / building / testing / paused), bloqueia server-side
   if (selectedTenant.status !== 'active') {
