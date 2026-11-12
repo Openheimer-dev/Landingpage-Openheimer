@@ -12,12 +12,14 @@ export function LogoutButton() {
     setBusy(true);
     setError('');
     try {
-      await authClient.signOut();
-    } catch {
-      // Mesmo com erro de rede ou timeout, prossegue para desautenticar localmente
-    } finally {
+      const { error } = await authClient.signOut();
+      if (error) throw new Error('Não foi possível encerrar a sessão. Tente novamente.');
       router.replace('/cliente/entrar');
       router.refresh();
+    } catch {
+      setError('Não foi possível encerrar a sessão. Tente novamente.');
+    } finally {
+      setBusy(false);
     }
   }
 
