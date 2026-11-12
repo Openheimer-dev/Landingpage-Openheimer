@@ -15,6 +15,7 @@ esbuild.buildSync({
     '@/lib/saas/service': './scripts/fixtures/vision-actions.ts',
     '@/lib/saas/automation/actions': './scripts/fixtures/vision-actions.ts',
     '@/lib/saas/automation/push-actions': './scripts/fixtures/vision-actions.ts',
+    '@/lib/saas/notifications': './scripts/fixtures/vision-actions.ts',
   },
   external: ['/saas/*'],
   outfile: 'work/vision/after.js',

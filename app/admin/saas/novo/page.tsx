@@ -20,6 +20,8 @@ export default async function AdminNovoSaasPage() {
         id: clients.id,
         name: clients.name,
         email: clients.email,
+        country_code: clients.country_code,
+        preferred_locale: clients.preferred_locale,
       })
       .from(clients)
       .where(eq(clients.enabled, true))

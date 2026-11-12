@@ -17,6 +17,7 @@ import {
 import { eq, desc } from 'drizzle-orm';
 import { Frame, s } from '@/components/project-portal/ui';
 import { SaasManageActions } from '@/components/admin/saas-manage-actions';
+import { SaasIdentityEditor } from '@/components/admin/saas-identity-editor';
 import {
   ArrowLeft,
   Building2,
@@ -74,6 +75,8 @@ export default async function AdminSaasDetailPage({
       tagline: saasTenants.tagline,
       logoUrl: saasTenants.logo_url,
       brandTheme: saasTenants.brand_theme,
+      countryCode: saasTenants.country_code,
+      locale: saasTenants.locale,
       timezone: saasTenants.timezone,
       currency: saasTenants.currency,
       status: saasTenants.status,
@@ -129,6 +132,10 @@ export default async function AdminSaasDetailPage({
         </div>
 
         {/* Header Principal do Tenant com Ações de Ativação */}
+        <article className={s.card}>
+          <SaasIdentityEditor tenantId={tenant.id} countryCode={tenant.countryCode} locale={tenant.locale} currency={tenant.currency} timezone={tenant.timezone} palette={brandPalette} />
+        </article>
+
         <article className={s.card}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 16 }}>
             <div>

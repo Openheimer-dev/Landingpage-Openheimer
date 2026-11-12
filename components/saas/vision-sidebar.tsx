@@ -71,6 +71,8 @@ export function VisionSidebar({
   useEffect(() => {
     if (!isDrawerOpen) return;
     const previous = document.activeElement as HTMLElement;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     panel.current?.querySelector<HTMLButtonElement>("button")?.focus();
     const key = (e: KeyboardEvent) => {
       if (e.key === "Escape") onCloseDrawer();
@@ -90,6 +92,7 @@ export function VisionSidebar({
     document.addEventListener("keydown", key);
     return () => {
       document.removeEventListener("keydown", key);
+      document.body.style.overflow = previousOverflow;
       previous?.focus();
     };
   }, [isDrawerOpen, onCloseDrawer]);
@@ -246,6 +249,7 @@ export function VisionSidebar({
                 type="button"
                 className={`${s.navItem} ${isActive ? s.navItemActive : ""}`}
                 aria-current={isActive ? "page" : undefined}
+                title={item.label}
                 onClick={() => {
                   onTabChange(item.id);
                   if (isDrawerOpen) onCloseDrawer();

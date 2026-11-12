@@ -2,7 +2,7 @@ import "server-only";
 import { and, eq, lte, sql } from "drizzle-orm";
 import { dispatchReportNotifications } from "./push";
 import { db } from "@/lib/db";
-import { saasTenants, saasModules, saasAppointments } from "@/lib/db/schema";
+import { saasTenants, saasModules, saasAppointments, saasNotificationStates } from "@/lib/db/schema";
 import { waitlist } from "@/lib/db/automation-schema";
 import { dayInZone, minuteOf } from "./engine";
 import { generateOperationalReport } from "./reports";
@@ -77,5 +77,6 @@ export async function runOperationalScheduler(now = new Date()) {
     }
   }
   const notifications = await dispatchReportNotifications(now);
+  await db().delete(saasNotificationStates).where(lte(saasNotificationStates.read_at, new Date(now.getTime() - 90 * 86400000).toISOString()));
   return { tenants: tenants.length, snapshots, expired, notifications };
 }

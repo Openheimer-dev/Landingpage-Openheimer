@@ -33,13 +33,14 @@ interface VisionAnalyticsViewProps {
 
 type MetricMode = "revenue" | "operations" | "both";
 
-// Straight segments never imply values outside the recorded series.
+// Horizontal control points keep each curve inside its two recorded values.
 function getLinePath(points: { x: number; y: number }[]): string {
-  return points
-    .map((point, index) =>
-      `${index === 0 ? "M" : "L"} ${point.x.toFixed(1)} ${point.y.toFixed(1)}`,
-    )
-    .join(" ");
+  if (points.length === 0) return "";
+  return points.slice(1).reduce((path, point, index) => {
+    const previous = points[index];
+    const third = (point.x - previous.x) / 3;
+    return `${path} C ${(previous.x + third).toFixed(1)} ${previous.y.toFixed(1)} ${(point.x - third).toFixed(1)} ${point.y.toFixed(1)} ${point.x.toFixed(1)} ${point.y.toFixed(1)}`;
+  }, `M ${points[0].x.toFixed(1)} ${points[0].y.toFixed(1)}`);
 }
 
 export function VisionAnalyticsView({
@@ -54,7 +55,7 @@ export function VisionAnalyticsView({
 
   const t = (key: VisionCopyKey) => copy(locale, key);
   const money = (cents: number) =>
-    formatSaasMoney(cents, data.tenant.currency, locale);
+    formatSaasMoney(cents, data.tenant.currency, locale, data.tenant.country_code);
 
   const report = calculateVisionAnalytics(data, period);
   const scheduling = ["barbershop", "dentist", "clinic"].includes(
@@ -130,7 +131,8 @@ export function VisionAnalyticsView({
   const usableWidth = chartWidth - padLeft - padRight;
   const usableHeight = chartHeight - padTop - padBottom;
 
-  const maxRevenue = Math.max(1, ...report.series.map((p) => p.revenue));
+  const maxRevenue = Math.max(0, ...report.series.map((p) => p.revenue));
+  const hasRevenue = maxRevenue > 0;
   const maxCount = Math.max(1, ...report.series.map((p) => p.total));
 
   const pointSpacing =
@@ -141,10 +143,10 @@ export function VisionAnalyticsView({
   const revenueCoordinates = useMemo(() => {
     return report.series.map((p, i) => ({
       x: padLeft + i * pointSpacing,
-      y: padTop + usableHeight - (p.revenue / maxRevenue) * usableHeight,
+      y: padTop + usableHeight - (hasRevenue ? (p.revenue / maxRevenue) * usableHeight : 0),
       ...p,
     }));
-  }, [report.series, padLeft, pointSpacing, padTop, usableHeight, maxRevenue]);
+  }, [report.series, padLeft, pointSpacing, padTop, usableHeight, maxRevenue, hasRevenue]);
 
   const countCoordinates = useMemo(() => {
     return report.series.map((p, i) => ({
@@ -451,7 +453,7 @@ export function VisionAnalyticsView({
             </div>
           ) : (
             <div className={s.chartCanvasWrapper} style={{ position: "relative" }}>
-              {/* Responsive SVG Chart with Bézier smoothing */}
+              {/* Responsive chart with bounded Bézier curves */}
               <svg
                 viewBox={`0 0 ${chartWidth} ${chartHeight}`}
                 style={{ width: "100%", height: "auto", overflow: "visible", display: "block" }}
@@ -481,7 +483,7 @@ export function VisionAnalyticsView({
                         strokeDasharray="4 4"
                       />
                       {/* Left Y-axis label: Revenue or Operations */}
-                      {metricMode !== "operations" && (
+                      {metricMode !== "operations" && hasRevenue && (
                         <text
                           x={padLeft - 10}
                           y={y + 4}
@@ -493,7 +495,7 @@ export function VisionAnalyticsView({
                           {money(revVal)}
                         </text>
                       )}
-                      {metricMode === "operations" && (
+                      {(metricMode === "operations" || (metricMode === "both" && !hasRevenue)) && (
                         <text
                           x={padLeft - 10}
                           y={y + 4}
@@ -506,7 +508,7 @@ export function VisionAnalyticsView({
                         </text>
                       )}
                       {/* Right Y-axis label: Operations in combined mode */}
-                      {metricMode === "both" && (
+                      {metricMode === "both" && hasRevenue && (
                         <text
                           x={chartWidth - padRight + 10}
                           y={y + 4}
@@ -523,10 +525,13 @@ export function VisionAnalyticsView({
                 })}
 
                 {/* Revenue Bézier Area & Curve */}
-                {(metricMode === "revenue" || metricMode === "both") && revenueCoordinates.length > 1 && (
+                {(metricMode === "revenue" || metricMode === "both") && hasRevenue && revenueCoordinates.length > 1 && (
                   <>
                     <path d={revenueAreaPath} fill="var(--vision-brand-accent)" fillOpacity="0.1" />
                     <path
+                      key={`revenue-${period}-${metricMode}`}
+                      className={s.chartLine}
+                      pathLength="100"
                       d={revenuePath}
                       fill="none"
                       stroke="var(--vision-brand-accent, #0075ff)"
@@ -544,6 +549,9 @@ export function VisionAnalyticsView({
                       <path d={countAreaPath} fill="var(--vision-chart-secondary)" fillOpacity="0.1" />
                     )}
                     <path
+                      key={`count-${period}-${metricMode}`}
+                      className={s.chartLine}
+                      pathLength="100"
                       d={countPath}
                       fill="none"
                       stroke="var(--vision-chart-secondary, #2cd9ff)"

@@ -1,10 +1,11 @@
-import { regionalSettings } from "./regional-settings";
+import { toIntlLocale } from "./i18n";
 
 /** Explicit allow-list: never serialize a tenant/client database row. */
 export function publicRegionalProfile(input: {
   slug: string;
   name: string;
   locale: string;
+  countryCode: string;
   currency: string;
   timezone: string;
   brand: string;
@@ -46,7 +47,8 @@ export function publicRegionalProfile(input: {
     version: 1,
     slug: input.slug,
     name: input.name,
-    locale: regionalSettings(input.locale).locale,
+    countryCode: input.countryCode,
+    locale: toIntlLocale(input.locale, input.countryCode),
     currency: input.currency,
     timezone: input.timezone,
     palette,

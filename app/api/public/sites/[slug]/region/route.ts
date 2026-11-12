@@ -14,7 +14,8 @@ export async function GET(
     .select({
       slug: saasTenants.slug,
       name: saasTenants.trade_name,
-      locale: clients.preferred_locale,
+      locale: saasTenants.locale,
+      countryCode: saasTenants.country_code,
       currency: saasTenants.currency,
       timezone: saasTenants.timezone,
       brand: saasTenants.brand_theme,

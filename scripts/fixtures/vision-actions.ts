@@ -20,3 +20,4 @@ export const saveAutomationSettings=save,saveBusinessHours=save,saveProfessional
 
 export const getPushPreferences=async()=>({enabled:false,publicKey:"",morning:false,evening:false});
 export const savePushPreferences=save,disablePushPreferences=save;
+export const markSaasNotificationReadAction=save,setSaasNotificationPreferenceAction=save;

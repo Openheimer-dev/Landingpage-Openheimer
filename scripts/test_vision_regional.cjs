@@ -104,7 +104,7 @@ const { chromium } = require("playwright"),
         let actionCount=0;
         for(const tab of ['customers','team','catalog']){
           await page.locator(`aside button[data-tab="${tab}"]`).click();
-          await page.getByRole('button',{name:'Adicionar +',exact:true}).first().click();
+          await page.getByRole('button',{name:tab==='catalog'?'Adicionar +':'Adicionar',exact:true}).first().click();
           await page.getByLabel('Nome',{exact:true}).fill('Registro de teste');
           await page.getByRole('button',{name:'Salvar',exact:true}).click();
           await page.waitForFunction(n=>window.fixtureActions?.length===n,++actionCount);
@@ -133,19 +133,21 @@ const { chromium } = require("playwright"),
       });
       console.log("PASS regional layout", niche, width);
     }
-  for (const [locale, heading, currency] of [
-    ["pt-br", "Receita registrada", "R$"],
-    ["en", "Recorded revenue", "$"],
-    ["es", "Ingresos registrados", "€"],
-    ["fr-ca", "Revenus enregistrés", "$"],
+  for (const [locale, country, intlLocale, currency, heading] of [
+    ["pt-br", "BR", "pt-BR", "BRL", "Receita registrada"],
+    ["en", "US", "en-US", "USD", "Recorded revenue"],
+    ["en", "CA", "en-CA", "CAD", "Recorded revenue"],
+    ["fr-ca", "CA", "fr-CA", "CAD", "Revenus enregistrés"],
+    ["es", "MX", "es-MX", "MXN", "Ingresos registrados"],
+    ["es", "AR", "es-AR", "ARS", "Ingresos registrados"],
+    ["es", "ES", "es-ES", "EUR", "Ingresos registrados"],
+    ["en", "GB", "en-GB", "GBP", "Recorded revenue"],
   ]) {
-    await open("locale=" + locale + "&niche=coffee_shop");
+    await open("locale=" + locale + "&country=" + country + "&niche=coffee_shop");
     await page.getByText(heading, { exact: true }).first().waitFor();
-    assert(
-      (await page.locator("[class*=statCard]").first().innerText()).includes(
-        currency,
-      ),
-    );
+    const display = new Intl.NumberFormat(intlLocale,{style:'currency',currency,currencyDisplay:['CAD','MXN','ARS','AUD'].includes(currency)?'code':'symbol'}).format(25);
+    const statText=(await page.locator("[class*=statCard]").first().innerText()).replace(/\s/g,'');
+    assert(statText.includes(display.replace(/\s/g,'')), `${country}: ${statText} expected ${display}`);
     assert.equal(
       await page.locator('aside button[data-tab="customers"]').count(),
       1,

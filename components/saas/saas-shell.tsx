@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { SaasOperationalData } from "@/lib/saas/types";
+import type { NotificationCenterData } from "@/lib/saas/notification-events";
 import { normalizeSaasLocale, toIntlLocale } from "@/lib/saas/i18n";
 import { getVisionTokens } from "./vision-theme";
 import { VisionSidebar, VisionTab } from "./vision-sidebar";
@@ -20,11 +21,12 @@ import s from "./vision-saas.module.css";
 
 interface SaasShellProps {
   data: SaasOperationalData;
+  notifications?: NotificationCenterData;
   localeOverride?: string;
   userTenants?: { id: string; trade_name: string; business_type: string }[];
 }
 
-export function SaasShell({ data, userTenants = [], localeOverride }: SaasShellProps) {
+export function SaasShell({ data, notifications, userTenants = [], localeOverride }: SaasShellProps) {
   const router = useRouter();
   const { tenant, nicheDef } = data;
 
@@ -36,9 +38,8 @@ export function SaasShell({ data, userTenants = [], localeOverride }: SaasShellP
   const visionTokens = getVisionTokens(tenant.brandTheme);
 
   useEffect(() => {
-    if (!["dashboard", "operations", "queue"].includes(activeTab)) return;
     const refresh = () => { if (document.visibilityState === "visible") router.refresh(); };
-    const timer = window.setInterval(refresh, 30000);
+    const timer = window.setInterval(refresh, ["dashboard", "operations", "queue"].includes(activeTab) ? 30000 : 60000);
     document.addEventListener("visibilitychange", refresh);
     return () => {
       window.clearInterval(timer);
@@ -73,7 +74,7 @@ export function SaasShell({ data, userTenants = [], localeOverride }: SaasShellP
   return (
     <div
       className={s.visionRoot}
-      style={styleVariables} lang={toIntlLocale(locale)}
+      style={styleVariables} lang={toIntlLocale(locale, tenant.country_code)}
       data-tone={visionTokens.tone}
     >
       {/* 1. Sidebar Vertical Oficial (Figma Vision UI) */}
@@ -100,6 +101,10 @@ export function SaasShell({ data, userTenants = [], localeOverride }: SaasShellP
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
           locale={locale}
+          notifications={notifications}
+          countryCode={tenant.country_code}
+          timezone={tenant.timezone}
+          onNotificationNavigate={setActiveTab}
           userTenants={userTenants}
           currentTenantId={tenant.id}
           onTenantChange={(tId) => router.push(`/cliente/saas?tenant=${tId}`)}
