@@ -42,7 +42,7 @@ export function SaasShell({ data, userTenants = [], localeOverride }: SaasShellP
     "--vision-surface": visionTokens.cardBg,
     "--vision-surface-raised": visionTokens.cardBgElevated,
     "--vision-input": visionTokens.inputBg,
-    "--vision-line": visionTokens.tone === "light" ? "#D8D0C3" : "#252D3C",
+    "--vision-line": "#203055",
     "--vision-text": visionTokens.textPrimary,
     "--vision-muted": visionTokens.textMuted,
     "--vision-on-brand": visionTokens.onBrand,

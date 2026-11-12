@@ -26,9 +26,9 @@ function luminance(color: string) {
 }
 
 /**
- * Deriva tokens oficiais Dashdark X (Figma Community node 5401:1157)
- * Fundo escuro deep dark navy-charcoal (#080B11), cards em midnight slate (#111625),
- * bordas finas (#222938) e acento substituído pela marca do tenant.
+ * Paleta sólida inspirada na hierarquia azul-marinho da captura Dashdark X.
+ * Preserva a marca do tenant nos acentos e clareia marcas escuras para manter
+ * a legibilidade sobre as superfícies escuras.
  */
 export function getVisionTokens(brand?: Partial<BrandPalette>) {
   // O acento vibrante substitui o roxo (#CB3CFF) original do template
@@ -36,24 +36,27 @@ export function getVisionTokens(brand?: Partial<BrandPalette>) {
   const secondary = brand?.secondary || primary;
   const accent = brand?.accent || primary;
   const { r, g, b } = hexToRgb(primary);
-  const light = luminance(primary) < 0.18;
+  const darkBrand = luminance(primary) < 0.18;
+  const readableAccent = darkBrand
+    ? `color-mix(in srgb, ${accent} 50%, #ffffff)`
+    : accent;
 
   return {
-    tone: light ? "light" as const : "dark" as const,
+    tone: "dark" as const,
     onBrand: luminance(primary) > 0.18 ? "#14263D" : "#FFFFFF",
-    canvasBg: light ? "#EEE8DF" : "#080B11",
-    canvasDeep: light ? "#E8E0D5" : "#06090E",
-    cardBg: light ? "#FAF7F0" : "#111625",
-    cardBgElevated: light ? "#F2EDE5" : "#161D2E",
-    cardBorder: light ? "1px solid #D8D0C3" : "1px solid #252D3C",
-    inputBg: light ? "#FFFFFF" : "#0D121D",
-    inputBorder: light ? "1px solid #D8D0C3" : "1px solid #252D3C",
-    textPrimary: light ? "#1E2430" : "#F4F6FA",
-    textMuted: light ? "#525C69" : "#94A3B8",
-    textDim: light ? "#65717C" : "#64748B",
+    canvasBg: "#070D22",
+    canvasDeep: "#070D22",
+    cardBg: "#0E1935",
+    cardBgElevated: "#122143",
+    cardBorder: "1px solid #203055",
+    inputBg: "#0B1730",
+    inputBorder: "1px solid #203055",
+    textPrimary: "#F4F7FF",
+    textMuted: "#A4B3D2",
+    textDim: "#8293B6",
     brandPrimary: primary,
     brandSecondary: secondary,
-    brandAccent: light ? primary : accent,
+    brandAccent: readableAccent,
     brandRgb: `${r}, ${g}, ${b}`,
     artTint: primary,
     activePillBg: `rgba(${r}, ${g}, ${b}, 0.16)`,

@@ -84,6 +84,12 @@ export function VisionDashboardView({
         `${90 + (i * 490) / Math.max(1, a.series.length - 1)},${220 - (r.revenue / maxRevenue) * 170}`,
     )
     .join(" ");
+  const countPoints = a.series
+    .map(
+      (r, i) =>
+        `${90 + (i * 490) / Math.max(1, a.series.length - 1)},${220 - (r.count / maxCount) * 170}`,
+    )
+    .join(" ");
   const cards = [
     { label: t("revenue"), value: money(a.revenue), Icon: Wallet },
     {
@@ -212,9 +218,17 @@ export function VisionDashboardView({
       </div>
       <div className={s.chartsGrid}>
         <article className={`${s.cardGlass} ${s.chartCard}`}>
-          <h2>{t("overview")}</h2>
-          <p className={s.cardHeaderSubtitle}>{t("period")}</p>
-          {a.series.some((r) => r.revenue > 0) ? (
+          <div className={s.cardHeaderRow}>
+            <div>
+              <h2>{t("overview")}</h2>
+              <p className={s.cardHeaderSubtitle}>{t("period")}</p>
+            </div>
+            <div className={s.chartLegend} aria-hidden="true">
+              <span><i />{t("revenue")}</span>
+              <span><i />{t(scheduling ? "agenda" : "orders")}</span>
+            </div>
+          </div>
+          {a.series.some((r) => r.revenue > 0 || r.count > 0) ? (
             <svg
               className={s.areaChart}
               viewBox="0 0 620 260"
@@ -227,6 +241,7 @@ export function VisionDashboardView({
                   <g key={fraction}>
                     <line x1="90" x2="580" y1={y} y2={y} stroke="var(--vision-muted)" strokeOpacity=".28" strokeDasharray="4 4" />
                     <text x="82" y={y + 4} textAnchor="end" fill="var(--vision-muted)" fontSize="10">{money(maxRevenue * fraction)}</text>
+                    <text x="588" y={y + 4} textAnchor="start" fill="var(--vision-chart-secondary)" fontSize="10">{Math.round(maxCount * fraction)}</text>
                   </g>
                 );
               })}
@@ -240,6 +255,12 @@ export function VisionDashboardView({
                 fill="none"
                 stroke="var(--vision-brand-accent)"
                 strokeWidth="3"
+              />
+              <polyline
+                points={countPoints}
+                fill="none"
+                stroke="var(--vision-chart-secondary)"
+                strokeWidth="2.5"
               />
               {a.series.map((r, i) => (
                 <text
