@@ -46,7 +46,7 @@ export function VisionRecordsView({
 }) {
   const router = useRouter();
   const t = (key: VisionCopyKey) => copy(locale, key);
-  const money = (n: number) => formatSaasMoney(n, data.tenant.currency, locale);
+  const money = (n: number) => formatSaasMoney(n, data.tenant.currency, locale, data.tenant.country_code);
   const scheduling = ["barbershop", "dentist", "clinic"].includes(
     data.tenant.businessType,
   );

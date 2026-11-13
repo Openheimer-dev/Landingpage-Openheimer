@@ -105,6 +105,7 @@
   transition: background-color .18s ease, color .18s ease, transform .18s ease;
 }
 .navItem:hover { background: var(--vision-surface-raised); color: var(--vision-text); }
+.navItem span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .navItemActive, .navItemActive:hover {
   background: var(--vision-surface-raised);
   border-color: transparent;
@@ -137,6 +138,8 @@
   padding: var(--space-3) var(--space-3) var(--space-6);
 }
 .visionTopbar {
+  position: relative;
+  z-index: 20;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -151,6 +154,27 @@
 .breadcrumbText { color: var(--vision-muted); font-size: 12px; }
 .topbarHeading { font-size: 20px; font-weight: 700; }
 .topbarActions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: var(--space-2); }
+.notificationAnchor { position: relative; }
+.notificationToggle { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; border: 1px solid var(--vision-line); border-radius: var(--radius-control); background: var(--vision-surface); color: var(--vision-text); transition: background-color .18s ease, transform .18s ease; }
+.notificationToggle:hover { background: var(--vision-surface-raised); transform: translateY(-2px); }
+.notificationCount { position: absolute; top: -6px; right: -6px; min-width: 19px; height: 19px; padding: 0 4px; border-radius: 10px; background: var(--vision-brand-accent); color: #071024; font-size: 11px; font-weight: 700; line-height: 19px; }
+.notificationPanel { position: absolute; top: calc(100% + 8px); right: 0; width: min(360px, calc(100vw - 32px)); max-height: min(560px, 75vh); overflow: auto; border: 1px solid var(--vision-line); border-radius: var(--radius-card); background: var(--vision-surface); box-shadow: 0 20px 45px rgb(0 0 0 / 35%); color: var(--vision-text); animation: panelEnter .2s ease both; }
+.notificationHeader { display: flex; justify-content: space-between; align-items: center; padding: 16px; border-bottom: 1px solid var(--vision-line); }
+.notificationHeader button { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border: 1px solid var(--vision-line); border-radius: var(--radius-control); background: var(--vision-surface-raised); color: var(--vision-text); }
+.notificationList { max-height: 320px; overflow: auto; }
+.notificationEmpty { padding: 16px; color: var(--vision-muted); }
+.notificationItem { display: flex; width: 100%; align-items: flex-start; gap: 12px; padding: 12px 16px; border: 0; border-bottom: 1px solid var(--vision-line); background: transparent; color: var(--vision-text); text-align: left; }
+.notificationItem:hover { background: var(--vision-surface-raised); }
+.notificationItem > span:nth-child(2) { display: flex; flex: 1; flex-direction: column; gap: 4px; }
+.notificationItem small { color: var(--vision-muted); }
+.notificationRead { opacity: .65; }
+.notificationSeverity { flex: none; width: 8px; height: 8px; margin-top: 7px; border-radius: 50%; background: var(--vision-brand-accent); }
+.notificationSeverity[data-severity="high"] { background: #EE5D50; }
+.notificationSeverity[data-severity="medium"] { background: #F59E0B; }
+.notificationPreferences { display: grid; gap: 8px; padding: 16px; }
+.notificationPreferences > div { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.notificationPreferences label { display: inline-flex; align-items: center; gap: 6px; color: var(--vision-muted); font-size: 12px; }
+.notificationPreferences input { accent-color: var(--vision-brand-accent); }
 .searchBox, .tenantSelect, .mobileToggleBtn {
   min-height: 40px;
   border: 1px solid var(--vision-line);
@@ -288,7 +312,11 @@
 .emptyPanel { min-height: 112px; border: 1px dashed var(--vision-line); border-radius: var(--radius-card); background: var(--vision-surface); }
 .barChart { display: flex; align-items: flex-end; justify-content: space-around; gap: var(--space-1); min-height: 200px; margin-top: var(--space-2); padding: var(--space-2); border: 0; border-radius: var(--radius-control); background: var(--vision-input); }
 .barChart > div { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; height: 170px; min-width: 0; font-size: 11px; }
-.barChart i { display: block; width: min(100%, 24px); min-height: 3px; border-radius: 4px 4px 0 0; background: var(--vision-brand-accent); }
+.barChart i { display: block; width: min(100%, 24px); min-height: 0; border-radius: 4px 4px 0 0; background: var(--vision-brand-accent); }
+.barChart i { transform-origin: bottom; animation: barGrow .55s cubic-bezier(.22,1,.36,1) both; }
+.chartLine { stroke-dasharray: 100; animation: lineDraw .75s cubic-bezier(.22,1,.36,1) both; }
+@keyframes barGrow { from { transform: scaleY(0); opacity: .35; } to { transform: scaleY(1); opacity: 1; } }
+@keyframes lineDraw { from { stroke-dashoffset: 100; opacity: .5; } to { stroke-dashoffset: 0; opacity: 1; } }
 .barChart > div:nth-child(even) i { background: var(--vision-chart-secondary); }
 .barChart span, .barChart small { color: var(--vision-muted); }
 .microStatsRow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); margin-top: var(--space-2); padding-top: var(--space-2); border-top: 1px solid var(--vision-line); }
@@ -380,6 +408,7 @@
   .recordForm h3, .recordForm > p, .formActions { grid-column: auto; }
 }
 @media (max-width: 640px) {
+  .notificationPanel { position: fixed; top: 72px; left: 16px; right: 16px; width: auto; max-height: calc(100dvh - 88px); }
   .visionMain { padding: var(--space-2) var(--space-1) var(--space-4); }
   .visionTopbar { padding: var(--space-2); }
   .topbarHeading { font-size: 18px; }

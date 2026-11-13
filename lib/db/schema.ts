@@ -167,6 +167,7 @@ export const saasTenants = pgTable('saas_tenants', {
   tagline: text().notNull().default(''),
   logo_url: text(),
   brand_theme: text().notNull().default('{"primary":"#14263D","secondary":"#2A4365","accent":"#E8D8BE","surface":"#0F1D2E","text":"#FFFFFF"}'),
+  country_code: text().notNull().default('BR'),
   timezone: text().notNull().default('America/Sao_Paulo'),
   locale: text().notNull().default('pt-br'),
   currency: text().notNull().default('BRL'),
@@ -347,4 +348,26 @@ export const saasAudit = pgTable('saas_audit', {
   created_at: timestamp({ withTimezone: true, mode: 'string' }).notNull().defaultNow(),
 }, t => [
   index('saas_audit_tenant').on(t.tenant_id, t.created_at),
+]);
+
+export const saasNotificationStates = pgTable('saas_notification_states', {
+  id: uuid().primaryKey().defaultRandom(),
+  tenant_id: uuid().notNull().references(() => saasTenants.id),
+  user_id: text().notNull(),
+  event_key: text().notNull(),
+  read_at: timestamp({ withTimezone: true, mode: 'string' }).notNull().defaultNow(),
+}, t => [
+  uniqueIndex('saas_notification_read_once').on(t.tenant_id, t.user_id, t.event_key),
+  index('saas_notification_state_user').on(t.tenant_id, t.user_id),
+]);
+
+export const saasNotificationPreferences = pgTable('saas_notification_preferences', {
+  id: uuid().primaryKey().defaultRandom(),
+  tenant_id: uuid().notNull().references(() => saasTenants.id),
+  user_id: text().notNull(),
+  category: text().notNull(),
+  enabled: boolean().notNull().default(true),
+}, t => [
+  uniqueIndex('saas_notification_preference_once').on(t.tenant_id, t.user_id, t.category),
+  check('saas_notification_preference_category', sql`${t.category} in ('operations','insights','reports')`),
 ]);

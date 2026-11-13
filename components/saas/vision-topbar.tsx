@@ -7,12 +7,18 @@ import { Search, Menu } from "lucide-react";
 import { VisionTab } from "./vision-sidebar";
 import { SaasSupportedLocale, getSaasStrings } from "@/lib/saas/i18n";
 import s from "./vision-saas.module.css";
+import type { NotificationCenterData } from "@/lib/saas/notification-events";
+import { VisionNotifications } from "./vision-notifications";
 
 interface VisionTopbarProps {
   activeTab: VisionTab;
   searchQuery: string;
   onSearchChange: (q: string) => void;
   locale: SaasSupportedLocale;
+  notifications?: NotificationCenterData;
+  countryCode: string;
+  timezone: string;
+  onNotificationNavigate?: (tab: VisionTab) => void;
   userTenants?: { id: string; trade_name: string; business_type: string }[];
   currentTenantId: string;
   onTenantChange: (id: string) => void;
@@ -24,6 +30,10 @@ export function VisionTopbar({
   searchQuery,
   onSearchChange,
   locale,
+  notifications,
+  countryCode,
+  timezone,
+  onNotificationNavigate,
   userTenants = [],
   currentTenantId,
   onTenantChange,
@@ -70,6 +80,7 @@ export function VisionTopbar({
 
       {/* Actions */}
       <div className={s.topbarActions}>
+        {notifications && onNotificationNavigate && <VisionNotifications data={notifications} tenantId={currentTenantId} locale={locale} countryCode={countryCode} timezone={timezone} onNavigate={onNotificationNavigate} />}
         {/* Search Bar */}
         <div className={s.searchBox}>
           <Search

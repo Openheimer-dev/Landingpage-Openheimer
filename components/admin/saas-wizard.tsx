@@ -25,12 +25,15 @@ import { NICHES } from '@/lib/saas/niche-config';
 import { createSaaSAction } from '@/lib/saas/service';
 import { BrandColorPicker, getContrastRatio } from './brand-color-picker';
 import { BrandLogoUpload } from './brand-logo-upload';
+import { countryDefaults, regionalLocale, SAAS_COUNTRY_DEFAULTS } from '@/lib/saas/regional-settings';
 import s from '../project-portal/portal.module.css';
 
 interface ClientOption {
   id: string;
   name: string;
   email: string;
+  country_code: string;
+  preferred_locale: string;
 }
 
 interface ProjectOption {
@@ -97,6 +100,12 @@ export function SaasWizard({ clients, projects }: SaasWizardProps) {
   const [tagline, setTagline] = useState('');
   const [logoUrl, setLogoUrl] = useState('');
   const [palette, setPalette] = useState<BrandPalette>(NICHES.barbershop.defaultPalette);
+  const initialRegion = countryDefaults(clients[0]?.country_code);
+  const [regionalLanguage, setRegionalLanguage] = useState(regionalLocale(initialRegion.country, clients[0]?.preferred_locale || initialRegion.locale));
+  const [regionalCurrency, setRegionalCurrency] = useState(initialRegion.currency);
+  const [regionalTimezone, setRegionalTimezone] = useState(initialRegion.timezone);
+  const selectedClient = clients.find(client => client.id === clientId);
+  const selectedCountry = countryDefaults(selectedClient?.country_code);
 
   const availableProjects = projects.filter(p => p.client_id === clientId);
 
@@ -135,6 +144,9 @@ export function SaasWizard({ clients, projects }: SaasWizardProps) {
           tagline,
           logoUrl: logoUrl || undefined,
           brandTheme: palette,
+          locale: regionalLanguage,
+          currency: regionalCurrency,
+          timezone: regionalTimezone,
           selectedModules: NICHES[businessType].defaultModules,
         });
 
@@ -261,6 +273,11 @@ export function SaasWizard({ clients, projects }: SaasWizardProps) {
                 onChange={e => {
                   setClientId(e.target.value);
                   setProjectId('');
+                  const client = clients.find(item => item.id === e.target.value);
+                  const defaults = countryDefaults(client?.country_code);
+                  setRegionalLanguage(regionalLocale(defaults.country, client?.preferred_locale || defaults.locale));
+                  setRegionalCurrency(defaults.currency);
+                  setRegionalTimezone(defaults.timezone);
                 }}
                 style={{
                   width: '100%',
@@ -279,6 +296,26 @@ export function SaasWizard({ clients, projects }: SaasWizardProps) {
                   </option>
                 ))}
               </select>
+            </div>
+
+            <div style={{ border: '1px solid #D7DDE6', borderRadius: 10, padding: 16, display: 'grid', gap: 12 }}>
+              <strong>Configuração regional do SaaS</strong>
+              <span>País do cliente: <strong>{selectedCountry.country || 'não definido'}</strong></span>
+              {!selectedCountry.known && <p role="alert" style={{ color: '#9A3412' }}>País sem padrão cadastrado. Confira manualmente idioma, moeda e fuso antes de criar.</p>}
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 16 }}>
+                <label>Idioma regional
+                  <input value={regionalLanguage} onChange={e => setRegionalLanguage(e.target.value)} placeholder="en-US" required style={{ display: 'block', width: '100%', minHeight: 44, padding: 8, border: '1px solid #CBD5E1', borderRadius: 8 }} />
+                </label>
+                <label>Moeda do negócio
+                  <select value={regionalCurrency} onChange={e => setRegionalCurrency(e.target.value)} style={{ display: 'block', width: '100%', minHeight: 44, padding: 8, border: '1px solid #CBD5E1', borderRadius: 8 }}>
+                    {[...new Set(Object.values(SAAS_COUNTRY_DEFAULTS).map(item => item.currency))].map(code => <option key={code} value={code}>{code}</option>)}
+                  </select>
+                </label>
+                <label>Fuso horário IANA
+                  <input value={regionalTimezone} onChange={e => setRegionalTimezone(e.target.value)} placeholder="America/New_York" required style={{ display: 'block', width: '100%', minHeight: 44, padding: 8, border: '1px solid #CBD5E1', borderRadius: 8 }} />
+                </label>
+              </div>
+              <small>O fuso é uma sugestão editável. Idioma e país não convertem preços ou lançamentos.</small>
             </div>
 
             <div>
@@ -861,6 +898,11 @@ export function SaasWizard({ clients, projects }: SaasWizardProps) {
             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
               <span style={{ color: '#64748B' }}>Segmento:</span>
               <strong style={{ color: '#14263D' }}>{NICHES[businessType].title}</strong>
+            </div>
+
+            <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
+              <span style={{ color: '#64748B' }}>País / idioma / moeda / fuso:</span>
+              <strong style={{ color: '#14263D' }}>{selectedCountry.country} · {regionalLanguage} · {regionalCurrency} · {regionalTimezone}</strong>
             </div>
 
             <div style={{ display: 'flex', justifyContent: 'space-between' }}>

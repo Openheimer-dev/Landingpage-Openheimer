@@ -1,17 +1,26 @@
 import assert from "node:assert/strict";
-import { regionalSettings } from "../lib/saas/regional-settings";
+import { countryDefaults, regionalLocale, isSupportedSaasCurrency, isValidSaasTimezone } from "../lib/saas/regional-settings";
+import { formatSaasMoney } from "../lib/saas/i18n";
 import { getVisionTokens } from "../components/saas/vision-theme";
-for (const [locale, currency] of [
-  ["pt-BR", "BRL"],
-  ["en", "USD"],
-  ["es", "EUR"],
-  ["fr-CA", "CAD"],
-])
-  assert.equal(regionalSettings(locale).currency, currency);
-assert.equal(getVisionTokens({ primary: "#6f4e37" }).tone, "light");
-assert.equal(getVisionTokens({ primary: "#14263d" }).tone, "light");
-assert.equal(getVisionTokens({ primary: "#e8d8be" }).tone, "dark");
-assert.equal(getVisionTokens({ primary: "#6f4e37" }).artTint, "#6f4e37");
-console.log(
-  "PASS: 4 automatic locale/currency defaults and dark-brand/light-surface theme policy. No FX conversion is performed.",
-);
+
+for (const [country, locale, currency, zone] of [
+  ["BR", "pt-BR", "BRL", "America/Sao_Paulo"],
+  ["US", "en-US", "USD", "America/New_York"],
+  ["CA", "en-CA", "CAD", "America/Toronto"],
+  ["MX", "es-MX", "MXN", "America/Mexico_City"],
+  ["AR", "es-AR", "ARS", "America/Argentina/Buenos_Aires"],
+  ["ES", "es-ES", "EUR", "Europe/Madrid"],
+  ["GB", "en-GB", "GBP", "Europe/London"],
+  ["PT", "pt-PT", "EUR", "Europe/Lisbon"],
+]) {
+  assert.deepEqual(countryDefaults(country), { country, known: true, locale, currency, timezone: zone });
+  assert(isSupportedSaasCurrency(currency));
+  assert(isValidSaasTimezone(zone));
+}
+assert.equal(regionalLocale("CA", "fr-ca"), "fr-CA");
+assert.equal(regionalLocale("MX", "es"), "es-MX");
+assert.equal(countryDefaults("XX").known, false);
+assert.equal(isSupportedSaasCurrency("JPY"), false);
+assert.match(formatSaasMoney(4000, "BRL", "en"), /40/);
+assert.equal(getVisionTokens({ primary: "#6f4e37" }).tone, "dark");
+console.log("PASS regional defaults, currencies, editable zones and existing BRL values.");

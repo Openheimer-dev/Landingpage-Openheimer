@@ -1,10 +1,11 @@
-import { redirect } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { requireUser } from '@/lib/auth/server';
 import {
   getClientSaaSTenants,
   getTenantOperationalData,
 } from '@/lib/saas/service';
 import { SaasShell } from '@/components/saas/saas-shell';
+import { getNotificationCenterData } from '@/lib/saas/notifications';
 import { SaasLockedView } from '@/components/saas/saas-locked-view';
 import { getStoredLocale } from '@/lib/i18n/request-locale';
 
@@ -34,6 +35,7 @@ export default async function SaasPage({ searchParams }: SaasPageProps) {
     return (
       <SaasShell
         data={adminOperationalData}
+        notifications={await getNotificationCenterData(requestedTenantId)}
         localeOverride={requestedLocale || undefined}
         userTenants={[
           {
@@ -55,8 +57,9 @@ export default async function SaasPage({ searchParams }: SaasPageProps) {
 
   // Localiza o tenant selecionado pelo query param ou usa o primeiro disponível
   const selectedTenant = requestedTenantId
-    ? userTenants.find(t => t.id === requestedTenantId) || userTenants[0]
+    ? userTenants.find(t => t.id === requestedTenantId)
     : userTenants[0];
+  if (!selectedTenant) notFound();
 
   // Se o tenant estiver em produção (draft / building / testing / paused), bloqueia server-side
   if (selectedTenant.status !== 'active') {
@@ -70,10 +73,12 @@ export default async function SaasPage({ searchParams }: SaasPageProps) {
 
   // Tenant ativo: carrega dados operacionais completos
   const operationalData = await getTenantOperationalData(selectedTenant.id);
+  const notifications = await getNotificationCenterData(selectedTenant.id);
 
   return (
     <SaasShell
       data={operationalData}
+      notifications={notifications}
       localeOverride={requestedLocale || undefined}
       userTenants={userTenants.map(t => ({
         id: t.id,

@@ -18,8 +18,14 @@ export function normalizeSaasLocale(rawLocale?: string | null): SaasSupportedLoc
   return 'pt-br';
 }
 
-export function toIntlLocale(locale: SaasSupportedLocale): string {
-  switch (locale) {
+export function toIntlLocale(locale: string, countryCode?: string): string {
+  if (/^(pt|en|es|fr)-[a-z]{2}$/i.test(locale)) return Intl.getCanonicalLocales(locale)[0];
+  if (countryCode && /^[A-Z]{2}$/.test(countryCode)) {
+    const catalog = normalizeSaasLocale(locale);
+    const language = catalog === 'pt-br' ? 'pt' : catalog === 'fr-ca' ? 'fr' : catalog;
+    return `${language}-${countryCode}`;
+  }
+  switch (normalizeSaasLocale(locale)) {
     case 'en':
       return 'en-US';
     case 'es':
@@ -39,13 +45,15 @@ export function toIntlLocale(locale: SaasSupportedLocale): string {
 export function formatSaasMoney(
   cents: number,
   currency: string = 'BRL',
-  locale: SaasSupportedLocale = 'pt-br'
+  locale: SaasSupportedLocale = 'pt-br',
+  countryCode?: string
 ): string {
-  const intlLocale = toIntlLocale(locale);
+  const intlLocale = toIntlLocale(locale, countryCode);
   try {
     return new Intl.NumberFormat(intlLocale, {
       style: 'currency',
       currency,
+      currencyDisplay: ['CAD', 'MXN', 'ARS', 'AUD'].includes(currency.toUpperCase()) ? 'code' : 'symbol',
     }).format(cents / 100);
   } catch {
     return `${currency} ${(cents / 100).toFixed(2)}`;
@@ -59,9 +67,10 @@ export function formatSaasDateTime(
   isoDate: string,
   locale: SaasSupportedLocale = 'pt-br',
   timezone: string = 'America/Sao_Paulo',
-  includeTime = true
+  includeTime = true,
+  countryCode?: string
 ): string {
-  const intlLocale = toIntlLocale(locale);
+  const intlLocale = toIntlLocale(locale, countryCode);
   try {
     const d = new Date(isoDate);
     return new Intl.DateTimeFormat(intlLocale, {

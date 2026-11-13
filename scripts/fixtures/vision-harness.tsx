@@ -1,6 +1,7 @@
 import React from "react";
 import type { AutomationData } from "../../lib/saas/automation/types";
 import {regionalSettings} from '../../lib/saas/regional-settings';
+import {countryDefaults} from '../../lib/saas/regional-settings';
 import { SiteChrome } from "../../components/site-chrome";
 import { ClientePortalShell } from "../../components/project-portal/portal-shell";
 import { createRoot } from "react-dom/client";
@@ -19,9 +20,11 @@ const data = {
     trade_name: "Empresa de teste",
     tagline: "Ambiente de teste isolado",
     logo_url: null,
+    country_code: new URLSearchParams(location.search).get('country') || 'BR',
     brandTheme: {...def.defaultPalette,primary:new URLSearchParams(location.search).get('primary')||def.defaultPalette.primary},
     timezone: "America/Sao_Paulo",
     ...regionalSettings(new URLSearchParams(location.search).get('locale')),
+    currency: countryDefaults(new URLSearchParams(location.search).get('country') || 'BR').currency,
     phone: null,
     email: null,
     address: null,
@@ -128,7 +131,11 @@ if (new URLSearchParams(location.search).has("automation")) {
 createRoot(document.getElementById("root")!).render(
   <SiteChrome>
     <ClientePortalShell>
-      <SaasShell data={data} />
+      <SaasShell data={data} notifications={{
+        events: new URLSearchParams(location.search).has('populated') ? [{ key: `fixture:${niche}`, category: 'operations', severity: 'high', kind: ['barbershop','dentist','clinic'].includes(niche) ? 'appointment' : 'order', createdAt: '2026-11-12T12:00:00.000Z', tab: 'operations', read: false }] : [],
+        preferences: { operations: true, insights: true, reports: true },
+        availableCategories: ['operations', 'insights', 'reports'],
+      }} />
     </ClientePortalShell>
   </SiteChrome>,
 );

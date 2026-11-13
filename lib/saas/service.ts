@@ -21,7 +21,7 @@ import {
   projects,
 } from "@/lib/db/schema";
 import { requireUser, currentUser } from "@/lib/auth/server";
-import { regionalSettings } from "./regional-settings";
+import { countryDefaults, regionalLocale, isSupportedSaasCurrency, isValidSaasLocale, isValidSaasTimezone } from "./regional-settings";
 import { NICHES, getNicheDefinition } from "./niche-config";
 import {
   BusinessNiche,
@@ -138,6 +138,7 @@ export async function listAdminTenants(): Promise<SaasTenantSummary[]> {
       tagline: saasTenants.tagline,
       logoUrl: saasTenants.logo_url,
       brandTheme: saasTenants.brand_theme,
+      countryCode: saasTenants.country_code,
       timezone: saasTenants.timezone,
       locale: saasTenants.locale,
       currency: saasTenants.currency,
@@ -203,6 +204,7 @@ export async function getClientSaaSTenants(): Promise<SaasTenantSummary[]> {
       tagline: saasTenants.tagline,
       logoUrl: saasTenants.logo_url,
       brandTheme: saasTenants.brand_theme,
+      countryCode: saasTenants.country_code,
       timezone: saasTenants.timezone,
       locale: saasTenants.locale,
       currency: saasTenants.currency,
@@ -240,7 +242,8 @@ export async function createSaaS({
   tagline,
   logoUrl,
   brandTheme,
-  timezone = "America/Sao_Paulo",
+  timezone,
+  locale,
   currency,
   phone,
   email,
@@ -255,6 +258,7 @@ export async function createSaaS({
   logoUrl?: string;
   brandTheme: BrandPalette;
   timezone?: string;
+  locale?: string;
   currency?: string;
   phone?: string;
   email?: string;
@@ -270,14 +274,20 @@ export async function createSaaS({
 
   try {
     const result = await database.transaction(async (tx) => {
-      // 1. Obter dados do cliente para herdar preferred_locale
+      // 1. Country supplies defaults once; a user's display language cannot relabel money.
       const [clientRecord] = await tx
         .select()
         .from(clients)
         .where(eq(clients.id, clientId))
         .limit(1);
 
-      const inheritedLocale = clientRecord?.preferred_locale || "pt-br";
+      if (!clientRecord || !clientRecord.enabled) throw new Error("Cliente indisponível.");
+      const defaults = countryDefaults(clientRecord.country_code);
+      const chosenLocale = locale || regionalLocale(defaults.country, clientRecord.preferred_locale || defaults.locale);
+      const chosenCurrency = (currency || (defaults.known ? defaults.currency : "")).toUpperCase();
+      const chosenTimezone = timezone || (defaults.known ? defaults.timezone : "");
+      if (!isValidSaasLocale(chosenLocale) || !isSupportedSaasCurrency(chosenCurrency) || !isValidSaasTimezone(chosenTimezone))
+        throw new Error("Confira idioma regional, moeda de duas casas e fuso IANA antes de criar o SaaS.");
 
       // Inserir Tenant com o locale herdado do cliente
       const [newTenant] = await tx
@@ -291,9 +301,10 @@ export async function createSaaS({
           tagline: tagline || nicheDef.description,
           logo_url: logoUrl || null,
           brand_theme: JSON.stringify(brandTheme),
-          timezone,
-          locale: inheritedLocale,
-          currency: currency || regionalSettings(inheritedLocale).currency,
+          country_code: defaults.country || "BR",
+          timezone: chosenTimezone,
+          locale: chosenLocale,
+          currency: chosenCurrency,
           phone: phone || null,
           email: email || null,
           address: address || null,
@@ -595,12 +606,6 @@ export async function updateTenantStatus(
 export async function getTenantOperationalData(tenantId: string) {
   const { tenant } = await verifyTenantAccess(tenantId);
   const database = db();
-  const [regionalClient] = await database
-    .select({ locale: clients.preferred_locale })
-    .from(clients)
-    .where(eq(clients.id, tenant.client_id))
-    .limit(1);
-  const effectiveLocale = regionalClient?.locale || tenant.locale;
 
   // 1. Módulos
   const modulesRows = await database
@@ -856,7 +861,6 @@ export async function getTenantOperationalData(tenantId: string) {
   return {
     tenant: {
       ...tenant,
-      locale: effectiveLocale,
       businessType: tenant.business_type as BusinessNiche,
       status: tenant.status as TenantStatus,
       brandTheme: parsedBrandTheme,
@@ -1088,6 +1092,38 @@ export async function createSaaSAction(
   revalidatePath("/admin/saas");
   revalidatePath("/cliente");
   return result;
+}
+
+/** Existing monetary records and catalog prices always keep their original currency. */
+export async function updateSaasIdentityAction(input: {
+  tenantId: string;
+  countryCode: string;
+  locale: string;
+  timezone: string;
+  brandTheme: BrandPalette;
+}) {
+  const actor = await requireUser(true);
+  const countryCode = input.countryCode.trim().toUpperCase();
+  if (!countryDefaults(countryCode).known || !isValidSaasLocale(input.locale) || !isValidSaasTimezone(input.timezone))
+    throw new Error("País, idioma regional ou fuso inválido.");
+  const palette = input.brandTheme;
+  if (![palette.primary, palette.secondary, palette.accent, palette.surface, palette.text].every(value => /^#[\da-f]{6}$/i.test(value)))
+    throw new Error("A paleta precisa conter cores hexadecimais válidas.");
+  await db().transaction(async tx => {
+    const [tenant] = await tx.select({ id: saasTenants.id }).from(saasTenants).where(eq(saasTenants.id, input.tenantId)).limit(1);
+    if (!tenant) throw new Error("SaaS não encontrado.");
+    await tx.update(saasTenants).set({
+      country_code: countryCode,
+      locale: input.locale,
+      timezone: input.timezone,
+      brand_theme: JSON.stringify(palette),
+      updated_at: new Date().toISOString(),
+    }).where(eq(saasTenants.id, input.tenantId));
+    await tx.insert(saasAudit).values({ tenant_id: input.tenantId, actor_id: actor.id, action: "tenant_identity_updated", details: "País, idioma, fuso ou paleta atualizados; moeda preservada." });
+  });
+  revalidatePath(`/admin/saas/${input.tenantId}`);
+  revalidatePath("/cliente/saas");
+  return { success: true };
 }
 
 /** Catalog mutations share the existing tenant authorization boundary. */

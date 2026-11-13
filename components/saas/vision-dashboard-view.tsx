@@ -53,7 +53,7 @@ export function VisionDashboardView({
   };
   const t = (key: VisionCopyKey) => copy(locale, key),
     a = operationalSeries(data, reference, period),
-    money = (n: number) => formatSaasMoney(n, data.tenant.currency, locale),
+    money = (n: number) => formatSaasMoney(n, data.tenant.currency, locale, data.tenant.country_code),
     scheduling = ["barbershop", "dentist", "clinic"].includes(
       data.tenant.businessType,
     );
@@ -77,11 +77,12 @@ export function VisionDashboardView({
         }))
   ).sort((x, y) => y.date.localeCompare(x.date));
   const maxCount = Math.max(1, ...a.series.map((r) => r.count)),
-    maxRevenue = Math.max(1, ...a.series.map((r) => r.revenue));
+    maxRevenue = Math.max(0, ...a.series.map((r) => r.revenue)),
+    hasRevenue = maxRevenue > 0;
   const points = a.series
     .map(
       (r, i) =>
-        `${90 + (i * 490) / Math.max(1, a.series.length - 1)},${220 - (r.revenue / maxRevenue) * 170}`,
+        `${90 + (i * 490) / Math.max(1, a.series.length - 1)},${220 - (hasRevenue ? (r.revenue / maxRevenue) * 170 : 0)}`,
     )
     .join(" ");
   const countPoints = a.series
@@ -230,6 +231,7 @@ export function VisionDashboardView({
           </div>
           {a.series.some((r) => r.revenue > 0 || r.count > 0) ? (
             <svg
+              key={period}
               className={s.areaChart}
               viewBox="0 0 620 260"
               role="img"
@@ -240,23 +242,27 @@ export function VisionDashboardView({
                 return (
                   <g key={fraction}>
                     <line x1="90" x2="580" y1={y} y2={y} stroke="var(--vision-muted)" strokeOpacity=".28" strokeDasharray="4 4" />
-                    <text x="82" y={y + 4} textAnchor="end" fill="var(--vision-muted)" fontSize="10">{money(maxRevenue * fraction)}</text>
-                    <text x="588" y={y + 4} textAnchor="start" fill="var(--vision-chart-secondary)" fontSize="10">{Math.round(maxCount * fraction)}</text>
+                    {hasRevenue && <text x="82" y={y + 4} textAnchor="end" fill="var(--vision-muted)" fontSize="10">{money(maxRevenue * fraction)}</text>}
+                    <text x={hasRevenue ? "588" : "82"} y={y + 4} textAnchor={hasRevenue ? "start" : "end"} fill="var(--vision-chart-secondary)" fontSize="10">{Math.round(maxCount * fraction)}</text>
                   </g>
                 );
               })}
-              <polygon
+              {hasRevenue && <polygon
                 points={`90,220 ${points} 580,220`}
                 fill="var(--vision-brand-primary)"
                 opacity=".25"
-              />
-              <polyline
+              />}
+              {hasRevenue && <polyline
+                className={s.chartLine}
+                pathLength="100"
                 points={points}
                 fill="none"
                 stroke="var(--vision-brand-accent)"
                 strokeWidth="3"
-              />
+              />}
               <polyline
+                className={s.chartLine}
+                pathLength="100"
                 points={countPoints}
                 fill="none"
                 stroke="var(--vision-chart-secondary)"
@@ -271,7 +277,7 @@ export function VisionDashboardView({
                   fill="var(--vision-muted)"
                   fontSize="11"
                 >
-                  {new Intl.DateTimeFormat(toIntlLocale(locale), {
+                  {new Intl.DateTimeFormat(toIntlLocale(locale, data.tenant.country_code), {
                     weekday: "short",
                     timeZone: data.tenant.timezone,
                   }).format(new Date(r.date))}
@@ -290,15 +296,15 @@ export function VisionDashboardView({
           <h2>{t("weekly")}</h2>
           <p className={s.cardHeaderSubtitle}>{t("period")}</p>
           {a.series.some((r) => r.count > 0) ? (
-            <div className={s.barChart} role="img" aria-label={t("weekly")}>
+            <div className={s.barChart} key={period} role="img" aria-label={t("weekly")}>
               {a.series.map((r) => (
                 <div key={r.date}>
                   <span>{r.count}</span>
                   <i
-                    style={{ height: Math.max(3, (r.count / maxCount) * 150) }}
+                    style={{ height: r.count > 0 ? Math.max(3, (r.count / maxCount) * 150) : 0 }}
                   />
                   <small>
-                    {new Intl.DateTimeFormat(toIntlLocale(locale), {
+                    {new Intl.DateTimeFormat(toIntlLocale(locale, data.tenant.country_code), {
                       weekday: "short",
                       timeZone: data.tenant.timezone,
                     }).format(new Date(r.date))}

@@ -86,6 +86,7 @@ export interface SaasTenantSummary {
   tagline: string;
   logoUrl?: string | null;
   brandTheme: BrandPalette;
+  countryCode: string;
   timezone: string;
   locale: string;
   currency: string;
@@ -218,6 +219,7 @@ export interface SaasOperationalData {
     tagline: string;
     logo_url: string | null;
     brandTheme: BrandPalette;
+    country_code: string;
     timezone: string;
     locale: string;
     currency: string;

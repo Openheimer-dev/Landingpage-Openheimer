@@ -4,6 +4,7 @@ const input = {
   slug: "test-store",
   name: "Test",
   locale: "en",
+  countryCode: "US",
   currency: "USD",
   timezone: "America/New_York",
   brand: JSON.stringify({
@@ -21,7 +22,8 @@ assert.deepEqual(publicRegionalProfile(input), {
   version: 1,
   slug: "test-store",
   name: "Test",
-  locale: "en",
+  countryCode: "US",
+  locale: "en-US",
   currency: "USD",
   timezone: "America/New_York",
   palette: { primary: "#49352b", secondary: "#e7c9a5", accent: "#a65b35" },
