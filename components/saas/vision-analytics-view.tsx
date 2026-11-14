@@ -23,6 +23,7 @@ import {
   calculateVisionAnalytics,
   type AnalyticsPeriod,
 } from "@/lib/saas/vision-analytics";
+import { getLinePath } from "@/lib/saas/chart-path";
 import s from "./vision-saas.module.css";
 
 interface VisionAnalyticsViewProps {
@@ -32,16 +33,6 @@ interface VisionAnalyticsViewProps {
 }
 
 type MetricMode = "revenue" | "operations" | "both";
-
-// Horizontal control points keep each curve inside its two recorded values.
-function getLinePath(points: { x: number; y: number }[]): string {
-  if (points.length === 0) return "";
-  return points.slice(1).reduce((path, point, index) => {
-    const previous = points[index];
-    const third = (point.x - previous.x) / 3;
-    return `${path} C ${(previous.x + third).toFixed(1)} ${previous.y.toFixed(1)} ${(point.x - third).toFixed(1)} ${point.y.toFixed(1)} ${point.x.toFixed(1)} ${point.y.toFixed(1)}`;
-  }, `M ${points[0].x.toFixed(1)} ${points[0].y.toFixed(1)}`);
-}
 
 export function VisionAnalyticsView({
   data,

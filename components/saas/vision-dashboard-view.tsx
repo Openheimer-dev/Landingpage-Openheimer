@@ -17,6 +17,7 @@ import {
 } from "@/lib/saas/i18n";
 import { visionCopy as copy, type VisionCopyKey } from "@/lib/saas/vision-copy";
 import { operationalSeries } from "@/lib/saas/vision-analytics";
+import { getLinePath } from "@/lib/saas/chart-path";
 import s from "./vision-saas.module.css";
 export function VisionDashboardView({
   data: incomingData,
@@ -79,18 +80,19 @@ export function VisionDashboardView({
   const maxCount = Math.max(1, ...a.series.map((r) => r.count)),
     maxRevenue = Math.max(0, ...a.series.map((r) => r.revenue)),
     hasRevenue = maxRevenue > 0;
-  const points = a.series
-    .map(
-      (r, i) =>
-        `${90 + (i * 490) / Math.max(1, a.series.length - 1)},${220 - (hasRevenue ? (r.revenue / maxRevenue) * 170 : 0)}`,
-    )
-    .join(" ");
-  const countPoints = a.series
-    .map(
-      (r, i) =>
-        `${90 + (i * 490) / Math.max(1, a.series.length - 1)},${220 - (r.count / maxCount) * 170}`,
-    )
-    .join(" ");
+  const revenueCoordinates = a.series.map((r, i) => ({
+    x: 90 + (i * 490) / Math.max(1, a.series.length - 1),
+    y: 220 - (hasRevenue ? (r.revenue / maxRevenue) * 170 : 0),
+  }));
+  const countCoordinates = a.series.map((r, i) => ({
+    x: 90 + (i * 490) / Math.max(1, a.series.length - 1),
+    y: 220 - (r.count / maxCount) * 170,
+  }));
+  const revenuePath = getLinePath(revenueCoordinates);
+  const countPath = getLinePath(countCoordinates);
+  const revenueAreaPath = revenueCoordinates.length > 1
+    ? `${revenuePath} L ${revenueCoordinates.at(-1)!.x.toFixed(1)} 220 L ${revenueCoordinates[0].x.toFixed(1)} 220 Z`
+    : "";
   const cards = [
     { label: t("revenue"), value: money(a.revenue), Icon: Wallet },
     {
@@ -247,27 +249,33 @@ export function VisionDashboardView({
                   </g>
                 );
               })}
-              {hasRevenue && <polygon
-                points={`90,220 ${points} 580,220`}
+              {hasRevenue && revenueAreaPath && <path
+                d={revenueAreaPath}
                 fill="var(--vision-brand-primary)"
                 opacity=".25"
               />}
-              {hasRevenue && <polyline
+              {hasRevenue && <path
                 className={s.chartLine}
                 pathLength="100"
-                points={points}
+                d={revenuePath}
                 fill="none"
                 stroke="var(--vision-brand-accent)"
                 strokeWidth="3"
+                strokeLinecap="round"
+                strokeLinejoin="round"
               />}
-              <polyline
+              {hasRevenue && revenueCoordinates.length === 1 && <circle cx={revenueCoordinates[0].x} cy={revenueCoordinates[0].y} r="4" fill="var(--vision-brand-accent)" />}
+              <path
                 className={s.chartLine}
                 pathLength="100"
-                points={countPoints}
+                d={countPath}
                 fill="none"
                 stroke="var(--vision-chart-secondary)"
                 strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
               />
+              {countCoordinates.length === 1 && <circle cx={countCoordinates[0].x} cy={countCoordinates[0].y} r="4" fill="var(--vision-chart-secondary)" />}
               {a.series.map((r, i) => (
                 <text
                   key={r.date}
