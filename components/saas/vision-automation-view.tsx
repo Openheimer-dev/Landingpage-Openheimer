@@ -353,6 +353,7 @@ export function VisionAutomationView({
                           </button>
                           <button
                             disabled={busy}
+                            className={s.destructiveButton}
                             onClick={() =>
                               run(() =>
                                 setFinancialEntryStatus({
@@ -548,6 +549,7 @@ export function VisionAutomationView({
               {b.day} · {b.reason}
               <button
                 disabled={busy}
+                className={s.destructiveButton}
                 onClick={() =>
                   run(() =>
                     saveScheduleBlock({

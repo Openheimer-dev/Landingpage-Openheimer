@@ -579,12 +579,8 @@ export function VisionRecordsView({
                     </td>
                     <td>
                       <button
+                        className={s.secondaryButton}
                         onClick={() => setEditing(i.id)}
-                        style={{
-                          fontSize: 11,
-                          padding: "4px 10px",
-                          borderRadius: 8,
-                        }}
                       >
                         {t("edit")}
                       </button>
@@ -767,11 +763,7 @@ export function VisionRecordsView({
                             value={r.status}
                             disabled={busy}
                             onChange={(e) => status(r.id, e.target.value)}
-                            style={{
-                              fontSize: 11,
-                              padding: "4px 8px",
-                              borderRadius: 8,
-                            }}
+                            className={s.tableSelect}
                           >
                             {statusOptions.map((value) => (
                               <option key={value} value={value}>

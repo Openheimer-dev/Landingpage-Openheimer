@@ -46,6 +46,7 @@ export function VisionVariants({
       <div className={s.cardHeaderRow}>
         <h2>{copy(locale, "variants")}</h2>
         <button
+          className={s.primaryButton}
           disabled={!data.products.length}
           onClick={() => setEditing("new")}
         >
@@ -134,7 +135,7 @@ export function VisionVariants({
                   )}
                 </td>
                 <td>
-                  <button onClick={() => setEditing(v)}>
+                  <button className={s.secondaryButton} onClick={() => setEditing(v)}>
                     {copy(locale, "edit")}
                   </button>
                 </td>

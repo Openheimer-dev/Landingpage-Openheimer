@@ -54,7 +54,7 @@ export function SaasShell({ data, notifications, userTenants = [], localeOverrid
     "--vision-surface": visionTokens.cardBg,
     "--vision-surface-raised": visionTokens.cardBgElevated,
     "--vision-input": visionTokens.inputBg,
-    "--vision-line": "#203055",
+    "--vision-line": "#353535",
     "--vision-text": visionTokens.textPrimary,
     "--vision-muted": visionTokens.textMuted,
     "--vision-on-brand": visionTokens.onBrand,
@@ -120,7 +120,7 @@ export function SaasShell({ data, notifications, userTenants = [], localeOverrid
           initial={reduceMotion ? false : { opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
           exit={reduceMotion ? undefined : { opacity: 0, transition: { duration: 0 } }}
-          transition={{ duration: reduceMotion ? 0 : 0.18, ease: "easeOut" }}
+          transition={{ duration: reduceMotion ? 0 : 0.24, ease: [0.22, 1, 0.36, 1] }}
         >
           {(
             ["customers", "diagnosis", "rescue", "settings", "support"] as const

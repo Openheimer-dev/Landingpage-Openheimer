@@ -68,6 +68,7 @@ export function VisionPeopleEditor({
         <div className={s.editorSelectWrap}>
           <PencilLine size={16} aria-hidden="true" />
           <select
+            className={s.editorSelect}
             aria-label={`${copy(locale, "edit")} · ${copy(locale, kind === "customer" ? "customers" : "team")}`}
             value={selected}
             disabled={rows.length === 0}
