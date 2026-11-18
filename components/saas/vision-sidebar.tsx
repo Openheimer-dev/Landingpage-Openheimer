@@ -223,14 +223,7 @@ export function VisionSidebar({
           {isDrawerOpen && (
             <button
               onClick={onCloseDrawer}
-              style={{
-                marginLeft: "auto",
-                background: "transparent",
-                border: "none",
-                color: "#FFFFFF",
-                cursor: "pointer",
-                padding: 4,
-              }}
+              className={s.drawerClose}
               aria-label={copy(locale, "close")}
             >
               <X size={20} />

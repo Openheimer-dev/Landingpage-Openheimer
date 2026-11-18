@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useRef, useEffect } from "react";
 import {
   Wallet,
   Activity,
@@ -52,6 +52,17 @@ export function VisionAnalyticsView({
   const scheduling = ["barbershop", "dentist", "clinic"].includes(
     data.tenant.businessType,
   );
+  const chartContainer = useRef<HTMLDivElement>(null);
+  const [chartWidth, setChartWidth] = useState(720);
+  useEffect(() => {
+    const element = chartContainer.current;
+    if (!element) return;
+    const observer = new ResizeObserver(([entry]) => {
+      setChartWidth(Math.max(260, Math.floor(entry.contentRect.width)));
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [report.hasEnoughData]);
 
   // Filter items based on local search & category
   const filteredItems = useMemo(() => {
@@ -114,7 +125,6 @@ export function VisionAnalyticsView({
 
   // Chart dimensions & scaling (8px grid scale)
   const chartHeight = 220;
-  const chartWidth = 720;
   const padLeft = metricMode === "operations" ? 48 : 72;
   const padRight = metricMode === "both" ? 48 : 24;
   const padTop = 24;
@@ -178,10 +188,9 @@ export function VisionAnalyticsView({
 
   // Smart X-axis label display rule (avoids label collisions)
   const shouldShowLabel = (i: number, total: number) => {
-    if (total <= 7) return true;
-    if (total <= 14) return i % 2 === 0 || i === total - 1;
-    if (total <= 31) return i % 5 === 0 || i === total - 1;
-    return i % Math.ceil(total / 6) === 0 || i === total - 1;
+    const slots = Math.max(2, Math.floor(usableWidth / 56));
+    const step = Math.max(1, Math.ceil((total - 1) / slots));
+    return i === total - 1 || (i % step === 0 && i < total - Math.max(1, step / 2));
   };
 
   return (
@@ -241,20 +250,6 @@ export function VisionAnalyticsView({
             type="button"
             className={s.secondaryButton}
             onClick={handleExportCsv}
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 8,
-              padding: "8px 16px",
-              minHeight: 40,
-              fontSize: 12,
-              borderRadius: 8,
-              background: "#161D2E",
-              border: "1px solid #252F44",
-              color: "#ffffff",
-              fontWeight: 600,
-              cursor: "pointer",
-            }}
           >
             <Download size={15} />
             <span>{t("exportCsv")}</span>
@@ -361,24 +356,12 @@ export function VisionAnalyticsView({
             <div
               role="group"
               aria-label="Alternar métrica do gráfico"
-              style={{ display: "flex", gap: 8, alignItems: "center" }}
+              className={s.metricControls}
             >
               <button
                 type="button"
                 aria-pressed={metricMode === "revenue"}
                 onClick={() => setMetricMode("revenue")}
-                style={{
-                  padding: "6px 14px",
-                  minHeight: 32,
-                  fontSize: 12,
-                  fontWeight: 600,
-                  borderRadius: 8,
-                  cursor: "pointer",
-                  transition: "all 0.18s ease",
-                  background: metricMode === "revenue" ? "var(--vision-brand-accent, #cb3cff)" : "#161D2E",
-                  color: metricMode === "revenue" ? "#071024" : "#94A3B8",
-                  border: metricMode === "revenue" ? "1px solid var(--vision-brand-accent, #cb3cff)" : "1px solid #252F44",
-                }}
               >
                 {t("chartMetricRevenue")}
               </button>
@@ -386,18 +369,6 @@ export function VisionAnalyticsView({
                 type="button"
                 aria-pressed={metricMode === "operations"}
                 onClick={() => setMetricMode("operations")}
-                style={{
-                  padding: "6px 14px",
-                  minHeight: 32,
-                  fontSize: 12,
-                  fontWeight: 600,
-                  borderRadius: 8,
-                  cursor: "pointer",
-                  transition: "all 0.18s ease",
-                  background: metricMode === "operations" ? "var(--vision-brand-accent, #cb3cff)" : "#161D2E",
-                  color: metricMode === "operations" ? "#071024" : "#94A3B8",
-                  border: metricMode === "operations" ? "1px solid var(--vision-brand-accent, #cb3cff)" : "1px solid #252F44",
-                }}
               >
                 {t("chartMetricOperations")}
               </button>
@@ -405,18 +376,6 @@ export function VisionAnalyticsView({
                 type="button"
                 aria-pressed={metricMode === "both"}
                 onClick={() => setMetricMode("both")}
-                style={{
-                  padding: "6px 14px",
-                  minHeight: 32,
-                  fontSize: 12,
-                  fontWeight: 600,
-                  borderRadius: 8,
-                  cursor: "pointer",
-                  transition: "all 0.18s ease",
-                  background: metricMode === "both" ? "var(--vision-brand-accent, #cb3cff)" : "#161D2E",
-                  color: metricMode === "both" ? "#071024" : "#94A3B8",
-                  border: metricMode === "both" ? "1px solid var(--vision-brand-accent, #cb3cff)" : "1px solid #252F44",
-                }}
               >
                 {t("chartMetricCombined")}
               </button>
@@ -443,7 +402,7 @@ export function VisionAnalyticsView({
               </small>
             </div>
           ) : (
-            <div className={s.chartCanvasWrapper} style={{ position: "relative" }}>
+            <div ref={chartContainer} className={s.chartCanvasWrapper} style={{ position: "relative" }}>
               {/* Responsive chart with bounded Bézier curves */}
               <svg
                 viewBox={`0 0 ${chartWidth} ${chartHeight}`}
@@ -470,7 +429,7 @@ export function VisionAnalyticsView({
                         y1={y}
                         x2={chartWidth - padRight}
                         y2={y}
-                        stroke="var(--vision-card-border, rgba(226, 232, 240, 0.16))"
+                        stroke="var(--vision-line)"
                         strokeDasharray="4 4"
                       />
                       {/* Left Y-axis label: Revenue or Operations */}
@@ -582,7 +541,7 @@ export function VisionAnalyticsView({
                         cy={activeCountPoint.y}
                         r="5"
                         fill="var(--vision-chart-secondary, #2cd9ff)"
-                        stroke="#060b28"
+                        stroke="var(--vision-surface)"
                         strokeWidth="2"
                       />
                     )}
@@ -628,15 +587,12 @@ export function VisionAnalyticsView({
               </svg>
 
               {/* Floating Tooltip Card */}
-              {activeRevPoint && (
+              {activeRevPoint && hoveredIndex !== null && (
                 <div
                   style={{
                     position: "absolute",
                     top: Math.max(8, activeRevPoint.y - 70),
-                    left: Math.min(
-                      usableWidth - 80,
-                      Math.max(padLeft, activeRevPoint.x - 70),
-                    ),
+                    left: Math.max(0, Math.min(chartWidth - 240, activeRevPoint.x - 100)),
                     padding: "8px 12px",
                     borderRadius: 10,
                     background: "var(--vision-surface-raised)",
@@ -648,6 +604,7 @@ export function VisionAnalyticsView({
                     flexDirection: "column",
                     gap: 4,
                     minWidth: 140,
+                    maxWidth: "min(240px, 100%)",
                   }}
                 >
                   <strong style={{ fontSize: 11, color: "var(--vision-text)", borderBottom: "1px solid var(--vision-line)", paddingBottom: 4 }}>
@@ -655,14 +612,14 @@ export function VisionAnalyticsView({
                   </strong>
                   {(metricMode === "revenue" || metricMode === "both") && (
                     <div style={{ display: "flex", justifyContent: "space-between", gap: 12, fontSize: 11 }}>
-                      <span style={{ color: "#93c5fd" }}>{t("effectiveRevenue")}:</span>
-                      <strong style={{ color: "#ffffff" }}>{money(activeRevPoint.revenue)}</strong>
+                      <span style={{ color: "var(--vision-muted)" }}>{t("effectiveRevenue")}:</span>
+                      <strong style={{ color: "var(--vision-text)" }}>{money(activeRevPoint.revenue)}</strong>
                     </div>
                   )}
                   {(metricMode === "operations" || metricMode === "both") && (
                     <div style={{ display: "flex", justifyContent: "space-between", gap: 12, fontSize: 11 }}>
-                      <span style={{ color: "#67e8f9" }}>{t("operationsCount")}:</span>
-                      <strong style={{ color: "#ffffff" }}>{activeRevPoint.total} ({activeRevPoint.completed} {t("completed").toLowerCase()})</strong>
+                      <span style={{ color: "var(--vision-muted)" }}>{t("operationsCount")}:</span>
+                      <strong style={{ color: "var(--vision-text)" }}>{activeRevPoint.total} ({activeRevPoint.completed} {t("completed").toLowerCase()})</strong>
                     </div>
                   )}
                 </div>
@@ -818,8 +775,8 @@ export function VisionAnalyticsView({
                     gap: 12,
                     padding: "12px 16px",
                     borderRadius: 12,
-                    background: "rgba(0, 117, 255, 0.1)",
-                    border: "1px solid rgba(0, 117, 255, 0.25)",
+                    background: "var(--vision-input)",
+                    border: "1px solid var(--vision-line)",
                     fontSize: 12,
                   }}
                 >
@@ -917,50 +874,10 @@ export function VisionAnalyticsView({
         </div>
       </article>
 
-      {/* 5. Honest Methodology & Dataset Insights (Multiples of 8px padding) */}
-      <article
-        className={s.cardGlass}
-        style={{
-          borderLeft: "4px solid var(--vision-brand-accent, #0075ff)",
-          padding: "16px 24px",
-        }}
-      >
-        <div style={{ display: "flex", alignItems: "flex-start", gap: 16 }}>
-          <AlertCircle
-            size={22}
-            style={{
-              color: "var(--vision-brand-accent, #0075ff)",
-              flexShrink: 0,
-              marginTop: 2,
-            }}
-          />
-          <div>
-            <strong style={{ display: "block", fontSize: 13.5, marginBottom: 6 }}>
-              Integridade Analítica & Princípio de Realidade
-            </strong>
-            <p
-              style={{
-                fontSize: 12,
-                color: "var(--vision-muted, #a0aec0)",
-                lineHeight: 1.6,
-                margin: 0,
-              }}
-            >
-              Todas as métricas são calculadas estritamente a partir das operações
-              registradas do estabelecimento ({data.tenant.trade_name}) no período{" "}
-              <strong>
-                {period === "7d" && t("period7d")}
-                {period === "30d" && t("period30d")}
-                {period === "90d" && t("period90d")}
-                {period === "all" && t("periodAll")}
-              </strong>
-              , respeitando o fuso horário ({data.tenant.timezone}) e a moeda
-              configurada ({data.tenant.currency}). Receita efetiva considera
-              exclusivamente operações com status concluído.
-            </p>
-          </div>
-        </div>
-      </article>
+      <p className={s.analyticsNote}>
+        <AlertCircle size={16} aria-hidden="true" />
+        {t("revenueBasis")} · {data.tenant.currency}
+      </p>
     </div>
   );
 }

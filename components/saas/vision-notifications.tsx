@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Bell, Check, X } from "lucide-react";
 import { toIntlLocale, type SaasSupportedLocale } from "@/lib/saas/i18n";
@@ -24,12 +24,16 @@ export function VisionNotifications({ data, tenantId, locale, countryCode, timez
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const ref = useRef<HTMLDivElement>(null);
+  const panelId = useId();
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  function closePanel() { setOpen(false); toggleRef.current?.focus(); }
   const copy = labels[locale];
   const unread = data.events.filter(event => !event.read).length;
 
   useEffect(() => {
     if (!open) return;
-    function onKey(event: KeyboardEvent) { if (event.key === "Escape") setOpen(false); }
+    ref.current?.querySelector<HTMLButtonElement>('section button')?.focus();
+    function onKey(event: KeyboardEvent) { if (event.key === "Escape") { setOpen(false); toggleRef.current?.focus(); } }
     function onClick(event: MouseEvent) { if (ref.current && !ref.current.contains(event.target as Node)) setOpen(false); }
     document.addEventListener("keydown", onKey);
     document.addEventListener("pointerdown", onClick);
@@ -53,12 +57,12 @@ export function VisionNotifications({ data, tenantId, locale, countryCode, timez
   }
 
   return <div className={s.notificationAnchor} ref={ref}>
-    <button type="button" className={s.notificationToggle} aria-label={`${copy.title}: ${unread}`} aria-expanded={open} onClick={() => setOpen(value => !value)}>
+    <button ref={toggleRef} type="button" className={s.notificationToggle} aria-label={`${copy.title}: ${unread}`} aria-controls={open ? panelId : undefined} aria-expanded={open} onClick={() => setOpen(value => !value)}>
       <Bell size={19} aria-hidden="true" />
       {unread > 0 && <span className={s.notificationCount}>{Math.min(unread, 99)}</span>}
     </button>
-    {open && <section className={s.notificationPanel} aria-label={copy.title}>
-      <div className={s.notificationHeader}><strong>{copy.title}</strong><button type="button" aria-label={copy.close} onClick={() => setOpen(false)}><X size={17} /></button></div>
+    {open && <section id={panelId} className={s.notificationPanel} aria-label={copy.title}>
+      <div className={s.notificationHeader}><strong>{copy.title}</strong><button type="button" aria-label={copy.close} onClick={closePanel}><X size={17} /></button></div>
       <div className={s.notificationList}>
         {data.events.length === 0 && <p className={s.notificationEmpty}>{copy.empty}</p>}
         {data.events.map(event => <button type="button" key={event.key} className={`${s.notificationItem} ${event.read ? s.notificationRead : ""}`} onClick={() => read(event)} disabled={busy} aria-label={`${copy[event.kind]}. ${copy.read}`}>

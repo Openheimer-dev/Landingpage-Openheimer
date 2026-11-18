@@ -1,5 +1,11 @@
 import type { SaasSupportedLocale } from "./i18n";
 const rows = {
+  revenueBasis: [
+    "Receita referente às operações concluídas no período selecionado.",
+    "Revenue includes completed operations in the selected period.",
+    "Los ingresos incluyen operaciones completadas en el período seleccionado.",
+    "Les revenus comprennent les opérations terminées sur la période sélectionnée.",
+  ],
   week: ["Semana", "Week", "Semana", "Semaine"],
   month: ["Mês", "Month", "Mes", "Mois"],
   customers: ["Clientes", "Customers", "Clientes", "Clients"],

@@ -129,7 +129,7 @@ export function VisionPushControls({
         >
           {t("pushEnable")}
         </button>
-        <button disabled={!config || busy} onClick={disable}>
+        <button className={s.secondaryButton} disabled={!config || busy} onClick={disable}>
           {t("pushDisable")}
         </button>
       </div>
