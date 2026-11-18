@@ -1,6 +1,7 @@
 import { SiteChrome } from "@/components/site-chrome";
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import Script from "next/script";
 import { siteConfig } from "@/lib/site-config";
 import "./globals.css";
 const manrope = localFont({
@@ -36,6 +37,20 @@ export default function RootLayout({
   return (
     <html lang="pt-BR" className={manrope.variable}>
       <body>
+        <Script
+          src="https://www.googletagmanager.com/gtag/js?id=G-DT7JNQ0QJP"
+          strategy="afterInteractive"
+        />
+        <Script id="google-analytics" strategy="afterInteractive">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', 'G-DT7JNQ0QJP', {
+              page_path: window.location.pathname,
+            });
+          `}
+        </Script>
         <a className="skip-link" href="#conteudo">
           Pular para conteúdo
         </a>
