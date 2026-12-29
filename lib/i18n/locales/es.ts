@@ -159,9 +159,9 @@ export const es: Dictionary = {
         name: "Premium SaaS",
         description:
           "Un sitio web completo integrado con un sistema inteligente de gestión para tu negocio.",
-        pricePrefix: "",
-        price: "A medida",
-        priceSuffix: "",
+        pricePrefix: "Desde",
+        price: "R$ 897",
+        priceSuffix: "+ R$ 79,99/mes",
         priceNote:
           "Propuesta personalizada según el alcance y los objetivos de tu empresa.",
         cta: "Solicita un presupuesto",
@@ -479,7 +479,7 @@ export const es: Dictionary = {
       metaTitle:
         "Planes y precios de sitios web | Miguel de Cassio Openheimer",
       metaDesc:
-        "Planes de sitios web para negocios locales: Essencial desde R$ 397 + R$ 19,99/mes y Premium SaaS a medida.",
+        "Planes de sitios web para negocios locales: Essencial desde R$ 397 + R$ 19,99/mes y Premium SaaS desde R$ 897 + R$ 79,99/mes.",
     },
     about: {
       title: "Diseño que impresiona. Tecnología que entrega.",

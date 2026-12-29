@@ -159,9 +159,9 @@ export const ptBr: Dictionary = {
         name: "Premium SaaS",
         description:
           "Um site completo integrado a sistema inteligente de gestão para seu negócio.",
-        pricePrefix: "",
-        price: "Sob consulta",
-        priceSuffix: "",
+        pricePrefix: "A partir de",
+        price: "R$ 897",
+        priceSuffix: "+ R$ 79,99/mês",
         priceNote:
           "Proposta personalizada conforme o escopo e os objetivos da sua empresa.",
         cta: "Faça um orçamento",
@@ -479,7 +479,7 @@ export const ptBr: Dictionary = {
       metaTitle:
         "Planos e preços de sites | Miguel de Cassio Openheimer",
       metaDesc:
-        "Planos para sites de negócios locais: Essencial a partir de R$ 397 + R$ 19,99/mês e Premium SaaS sob consulta, com proposta personalizada.",
+        "Planos para sites de negócios locais: Essencial a partir de R$ 397 + R$ 19,99/mês e Premium SaaS a partir de R$ 897 + R$ 79,99/mês, com proposta personalizada.",
     },
     about: {
       title: "Design que impressiona. Tecnologia que entrega.",

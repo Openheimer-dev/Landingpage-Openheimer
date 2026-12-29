@@ -164,9 +164,9 @@ export const frCa: Dictionary = {
         name: "Premium SaaS",
         description:
           "Un site d'envergure combiné à une application intelligente de gestion autonome pour votre entreprise.",
-        pricePrefix: "",
-        price: "Sur mesure",
-        priceSuffix: "",
+        pricePrefix: "À partir de",
+        price: "R$ 897",
+        priceSuffix: "+ R$ 79,99/mois",
         priceNote:
           "Une proposition personnalisée selon la portée et les objectifs de votre entreprise.",
         cta: "Demander une soumission",
@@ -500,7 +500,7 @@ export const frCa: Dictionary = {
       metaTitle:
         "Forfaits et prix de sites web | Miguel de Cassio Openheimer",
       metaDesc:
-        "Forfaits de sites web pour commerces locaux : Essencial à partir de R$ 397 + R$ 19,99/mois et Premium SaaS sur mesure.",
+        "Forfaits de sites web pour commerces locaux : Essencial à partir de R$ 397 + R$ 19,99/mois et Premium SaaS à partir de R$ 897 + R$ 79,99/mois.",
     },
     about: {
       title: "Un design qui impressionne. Une technologie qui livre.",

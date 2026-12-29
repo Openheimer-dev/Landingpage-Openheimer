@@ -157,9 +157,9 @@ export const en: Dictionary = {
         name: "Premium SaaS",
         description:
           "A complete website integrated with a smart management system for your business.",
-        pricePrefix: "",
-        price: "Custom quote",
-        priceSuffix: "",
+        pricePrefix: "From",
+        price: "R$ 897",
+        priceSuffix: "+ R$ 79.99/month",
         priceNote:
           "A tailored proposal based on the scope and goals of your company.",
         cta: "Request a quote",
@@ -476,7 +476,7 @@ export const en: Dictionary = {
       eyebrow: "Plans & investment",
       metaTitle: "Website plans and pricing | Miguel de Cassio Openheimer",
       metaDesc:
-        "Website plans for local businesses: Essencial from R$ 397 + R$ 19.99/month and Premium SaaS with a custom quote.",
+        "Website plans for local businesses: Essencial from R$ 397 + R$ 19.99/month and Premium SaaS from R$ 897 + R$ 79.99/month.",
     },
     about: {
       title: "Design that inspires. Technology that delivers.",
