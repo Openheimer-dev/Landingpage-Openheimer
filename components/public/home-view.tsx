@@ -7,7 +7,6 @@ import { useI18n } from "@/lib/i18n/context";
 import { whatsappUrl } from "@/lib/site-config";
 import { PublicPage } from "./public-page";
 import { ThreeHero } from "./three-hero";
-import { NicheModelsSection } from "./niche-models";
 
 
 export function HomeView() {
@@ -152,7 +151,6 @@ export function HomeView() {
           </div>
         </section>
 
-        <NicheModelsSection />
       </div>
     </PublicPage>
   );
