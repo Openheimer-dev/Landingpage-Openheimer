@@ -27,15 +27,19 @@ export function PublicPage({
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         const items = rootRef.current?.querySelectorAll("[data-enter]");
         if (!items || !items.length) return;
-        gsap.from(items, {
-          y: 26,
-          opacity: 0,
-          duration: 0.85,
-          stagger: 0.075,
-          delay: 0.08,
-          ease: "power3.out",
-          clearProps: "transform,opacity",
-        });
+        gsap.fromTo(
+          items,
+          { y: 26, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.85,
+            stagger: 0.075,
+            delay: 0.08,
+            ease: "power3.out",
+            clearProps: "transform,opacity",
+          },
+        );
       });
       return () => mm.revert();
     },

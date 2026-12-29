@@ -38,6 +38,7 @@ export function LazyProjectVideo({
             width={1440}
             height={900}
             className="oh-video-poster"
+            loading="lazy"
             sizes="(max-width: 1023px) 100vw, 58vw"
           />
           <button

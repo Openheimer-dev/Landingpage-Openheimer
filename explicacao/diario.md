@@ -97,3 +97,48 @@ Observação: `test:db` não foi executado porque depende de `.env.local` e de b
   - Smoke test com Playwright em produção (1366×768): Início, Serviços, Portfólio (certificados), Contato, FAQ e `/en` sem erros de console, sem overflow horizontal e com cena 3D presente no hero.
 - Observação: o build de produção da Vercel leva alguns minutos após o push; a primeira checagem ainda exibiu o HTML antigo por alguns instantes até a conclusão do deployment.
 - Os arquivos de documentação foram atualizados em commit separado após a verificação, sem alteração de código de aplicação.
+
+## 2026-12-29 — Revisão de 10 pontos do site público
+
+### O que foi ajustado
+
+- **Navegação SPA:** `public-shell.tsx` passou a interceptar links públicos internos mesmo com `prefers-reduced-motion` (antes retornava cedo), usando `router.push` sem recarregar a página, rolagem ao topo por rota e wrapper `.oh-route-view` com fade curto (desligado em movimento reduzido). Header e rodapé permanecem montados; voltar/avançar restauram rota, título e indicador ativo.
+- **Header textual:** `oh-navbar.tsx` ganhou o item Planos (7 itens), perdeu a cápsula de vidro e o pill dos links, e recebeu indicador deslizante (`oh-nav-indicator`) medido por `ResizeObserver`, `resize` e `document.fonts.ready`. O CTA em areia agora tem texto marinho legível (corrigida a especificidade de `.oh-public a`).
+- **Hero e revelações:** removida a faixa `.oh-hero-paths` da home; removido o `overflow: hidden` que impedia rolagem vertical no desktop. `home-view.tsx` usa `IntersectionObserver` para fade/slide de `[data-reveal]` e paralaxe leve em `.oh-hero-visual` e `.oh-orb-glow`, com animação desligada em `prefers-reduced-motion`. Itens já ultrapassados também são revelados para evitar conteúdo oculto em saltos de rolagem.
+- **Certificados:** os 13 WebPs de `public/certificates/` foram recortados e recompactados (originais em `/tmp/opencode/certs-orig/`). `web-design.webp` virou 1072×684 sem barras pretas; os demais tiveram margens reduzidas. Todos ficaram abaixo de 120 KB (9 arquivos `ms-*` com 27–33 KB; `web-design` 47,5 KB).
+- **Espaçamento e contraste:** `app/public.css` ganhou tokens `--oh-space-1..12` (escala de 8 px) e os paddings/margens/gaps foram normalizados para múltiplos de 8 px (exceções: `.oh-sr-only` com `-1px` e margem negativa `-48px` do botão de zoom). Textos secundários com opacidades baixas foram trocados por `var(--oh-muted)` ou `rgba(...,0.9)`; botões em areia usam `#14263D`.
+- **Planos e Sobre:** restauradas as páginas próprias `/[locale]/planos` e `/[locale]/sobre` em `pricing-view.tsx`, `about-view.tsx` e nas rotas localizadas; `app/planos` e `app/sobre` redirecionam para `pt-br`; rodapé inclui Planos e Sobre. O Essencial mostra “A partir de R$ 397 + R$ 19,99/mês”, o Premium SaaS permanece “Sob consulta”, com condições e nota de proposta personalizada reutilizadas do histórico (`d777b94`). O sitemap passou de 20 para 28 URLs.
+- **WhatsApp flutuante:** novo `floating-whatsapp.tsx` montado em `public-shell.tsx`, fixo no canto inferior direito, link `https://wa.me/5519991292235?text=...` com mensagem curta localizada; no mobile vira botão circular com rótulo acessível.
+- **Modelos por nicho:** nova seção na home com 5 cartões (`salão`, `barbearia`, `dentista`, `injetáveis/estética`, `malharia`) apontando para os modelos ao vivo verificados (`template-salon`, `aura-barbershop`, `dentist`, `injetaveis-site-template` e `nove-fios-malharia`). Imagens WebP locais em `public/niches/` (800×500, 9–37 KB), renderizadas com `next/image`, `loading="lazy"` e `sizes` responsivos.
+- **SEO local:** títulos e descrições dos 4 idiomas atualizados para “Sites para lojas e negócios locais” e variações, mantendo “Miguel de Cassio Openheimer”; `lib/site-config.ts` e `pageTitles.services/plans/about/contact/faq` revisados. Poster do vídeo do GStudy recebeu `loading="lazy"`.
+- **Conteúdo/i18n:** `lib/i18n/types.ts` ganhou `nav.plans`, `nav.about`, `niches`, `pricing`, `whatsappFloat` e `pageTitles.plans/about`; os quatro dicionários foram preenchidos em pt-br, en, es e fr-ca.
+
+### Erros encontrados e correções
+
+1. **Botão em areia com texto claro:** `.oh-public a { color: inherit }` (especificidade 0-1-1) sobrescrevia `.oh-btn--sand { color: var(--oh-navy) }` (0-1-0), deixando texto quase branco sobre areia. Especificidade reduzida com `:where(a)` e `:where(button)`; verificado por Playwright (`rgb(20, 38, 61)` no CTA e no menu mobile).
+2. **Título duplicado na página Sobre:** o `h1` e o `h2` exibiam a mesma frase. O `h2` redundante e a assinatura repetida foram removidos da coluna esquerda; a página ficou com um único `h1`.
+3. **Revelação sem efeito:** a classe `is-reveal-ready` era adicionada em `.oh-home-content`, mas o CSS a exigia em `.oh-home`. Seletor corrigido para `.oh-home-content.is-reveal-ready`; revelação validada no desktop e no mobile.
+4. **Faixa branca no preview do salão:** a captura original tinha uma faixa branca nas linhas 450–499. A imagem foi recortada em 720×448 (topo) e redimensionada para 800×500; o cache de imagens do Next local foi limpo para conferir o resultado.
+5. **Menu mobile demorando a sumir no teste:** o `AnimatePresence` mantém o painel montado durante a animação de saída; após ~500 ms o menu já não está no DOM, o `aria-expanded` volta a `false` e o foco retorna ao botão.
+
+### Verificação final
+
+| Verificação | Resultado |
+| --- | --- |
+| `npm run lint` / `npm run typecheck` | exit 0, sem warnings |
+| `npm run test:portal` / `npm run test:saas` | exit 0 |
+| `npm run test:i18n` | exit 0 — 13 certificados, 4 idiomas, 28 URLs no sitemap |
+| `npm run build` | exit 0 após retry do `SecurityFatalError` |
+| Playwright — 7 rotas × 4 idiomas | 28 páginas com HTTP 200, `.oh-public`, um `h1`, título com “Miguel de Cassio Openheimer”, descrição, botão flutuante e console sem erros |
+| Header | sem overflow em 1100/1180/1280/1366/1920 px nos 4 idiomas; indicador ativo visível e posicionado |
+| Navegação SPA | marcador `window` preservado ao navegar Início → Planos → Sobre; voltar/avançar restauram rota e item ativo; rolagem zera na troca; `prefers-reduced-motion` também navega sem reload |
+| Hero/reveals | rolagem desktop ativa; revelação por interseção e paralaxe (`translate3d`) ativas; `prefers-reduced-motion` expõe todo o conteúdo sem animação |
+| Viewports | 360×800, 390×844, 768×1024, 1366×768 e 1920×1080 sem overflow horizontal; botão de WhatsApp a 16 px das bordas; menu mobile com 7 links, CTA legível e fechamento por Escape |
+| Planos/Sobre | preço `R$ 397` + `+ R$ 19,99/mês` visível; nota personalizada presente; página Sobre com um único `h1` |
+| Portal/admin | `/cliente/entrar` 200 com 2 inputs, sem `.oh-public` nem botão flutuante; `/admin` 307 para `/cliente/entrar` |
+| Sitemap/redirects | 28 `<loc>` com `/planos` e `/sobre`; `/planos` e `/sobre` redirecionam para o idioma negociado (fallback `pt-br`) |
+
+### Limitações
+
+- Verificação somente em Chromium headless local; sem Safari/Firefox, dispositivos físicos ou leitores de tela reais.
+- O teste de produção na Vercel foi feito após o push para `main` (ver seção de publicação abaixo).

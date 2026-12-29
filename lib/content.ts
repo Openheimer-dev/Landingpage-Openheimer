@@ -131,7 +131,6 @@ export const certificates: Certificate[] = [
     date: "2026-10-23",
     image: "/certificates/web-design.webp",
     pdf: "/certificates/web-design.pdf",
-    portrait: true,
     verificationUrl:
       "https://www.freecodecamp.org/certification/fcc-0369815e-8b8c-4ed5-b7dc-e3259f85f041/responsive-web-design",
     category: "dev",

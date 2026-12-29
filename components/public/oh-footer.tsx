@@ -11,6 +11,8 @@ export function OhFooter() {
   const links: Array<[string, string]> = [
     [t.nav.home, `/${locale}`],
     [t.nav.services, `/${locale}/servicos`],
+    [t.nav.plans, `/${locale}/planos`],
+    [t.nav.about, `/${locale}/sobre`],
     [t.nav.portfolio, `/${locale}/portfolio`],
     [t.nav.contact, `/${locale}/contato`],
     [t.nav.faq, `/${locale}/faq`],

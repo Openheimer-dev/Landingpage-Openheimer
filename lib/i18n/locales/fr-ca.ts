@@ -3,16 +3,18 @@ import type { Dictionary } from "../types";
 export const frCa: Dictionary = {
   meta: {
     title:
-      "Miguel de Cassio Openheimer | Développement web, automatisation et cybersécurité",
+      "Sites web pour commerces et entreprises locales | Miguel de Cassio Openheimer",
     description:
-      "Design web, développement full stack, automatisation et cybersécurité défensive pour transformer les idées en expériences numériques claires, rapides et fiables.",
+      "Création de sites web professionnels, rapides et optimisés pour salons, barbiers, dentistes, cliniques d'esthétique, tricots et commerces locaux. Soumission sans engagement.",
     ogLocale: "fr_CA",
   },
   skipLink: "Passer au contenu principal",
   nav: {
     home: "Accueil",
     services: "Services",
+    plans: "Forfaits",
     portfolio: "Portfolio",
+    about: "À propos",
     contact: "Contact",
     contactCta: "Entrer en contact",
     faq: "FAQ",
@@ -74,6 +76,122 @@ export const frCa: Dictionary = {
       desc: "Devis, délais, maintenance et sécurité.",
       cta: "Lire les réponses",
     },
+  },
+  niches: {
+    eyebrow: "MODÈLES PAR NICHE",
+    title: "Des sites prêts pour votre commerce local.",
+    description:
+      "Choisissez un modèle, consultez la page en ligne et imaginez votre propre site sur le web. Chaque projet est adapté à votre marque, vos services et votre ville.",
+    visitCta: "Voir le modèle en ligne",
+    liveLabel: "En ligne",
+    ariaLabel: "Modèles de sites web par niche",
+    items: [
+      {
+        id: "salao",
+        name: "Salon de beauté",
+        tagline: "Modèle éditorial pour salons et coiffeurs.",
+        imageAlt: "Page d'accueil du modèle de site pour salon de beauté",
+      },
+      {
+        id: "barbearia",
+        name: "Barbier",
+        tagline: "Présence urbaine pour barbiers et studios.",
+        imageAlt: "Page d'accueil du modèle de site pour barbier",
+      },
+      {
+        id: "dentista",
+        name: "Dentiste",
+        tagline: "Un site digne de confiance pour les cliniques dentaires.",
+        imageAlt: "Page d'accueil du modèle de site pour dentiste",
+      },
+      {
+        id: "injetaveis",
+        name: "Injections et esthétique",
+        tagline: "Esthétique raffinée pour les cliniques d'injections.",
+        imageAlt:
+          "Page d'accueil du modèle de site pour clinique d'injections et d'esthétique",
+      },
+      {
+        id: "malharia",
+        name: "Tricot et maille",
+        tagline: "Design signature pour les marques de tricot et de maille.",
+        imageAlt: "Page d'accueil du modèle de site pour tricot et maille",
+      },
+    ],
+  },
+  pricing: {
+    eyebrow: "INVESTISSEMENT STRATÉGIQUE",
+    title: "Des forfaits pensés pour faire grandir votre commerce local.",
+    description:
+      "Choisissez la solution qui correspond au stade actuel de votre entreprise. Transparence, technologie moderne et accompagnement continu.",
+    featuredBadge: "Le plus complet",
+    customNote:
+      "Une proposition personnalisée selon la portée et les objectifs de votre entreprise.",
+    currencyNotice:
+      "Propositions commerciales personnalisées selon la portée technique et votre région.",
+    conditions: [
+      "Nom de domaine, hébergement géré et maintenance inclus dans la proposition convenue.",
+      "Le développement est planifié et réalisé selon la portée personnalisée approuvée.",
+      "Des fonctionnalités supplémentaires peuvent être intégrées sur demande dans des propositions sur mesure.",
+      "Soumission commerciale personnalisée sans engagement avec analyse détaillée de votre commerce.",
+    ],
+    plans: [
+      {
+        id: "essencial",
+        name: "Essencial",
+        description:
+          "Propulsez votre entreprise en ligne avec une présence numérique moderne, percutante et responsive.",
+        pricePrefix: "À partir de",
+        price: "R$ 397",
+        priceSuffix: "+ R$ 19,99/mois",
+        priceNote:
+          "Site professionnel avec domaine, hébergement et maintenance inclus dans la proposition.",
+        cta: "Demander une soumission",
+        message:
+          "Bonjour Miguel de Cassio Openheimer! J'aimerais demander une soumission pour le forfait Essencial.",
+        items: [
+          "Site web professionnel et réactif optimisé pour tous les écrans.",
+          "Design exclusif adapté à votre identité visuelle distincte.",
+          "Nom de domaine inclus dans la soumission.",
+          "Hébergement infonuagique haute performance et certificat SSL (HTTPS).",
+          "Intégration directe avec WhatsApp et canaux numériques.",
+          "Maintenance préventive continue et correctifs de sécurité.",
+          "Support technique réactif pendant toute la durée du contrat.",
+        ],
+      },
+      {
+        id: "premium",
+        name: "Premium SaaS",
+        description:
+          "Un site d'envergure combiné à une application intelligente de gestion autonome pour votre entreprise.",
+        pricePrefix: "",
+        price: "Sur mesure",
+        priceSuffix: "",
+        priceNote:
+          "Une proposition personnalisée selon la portée et les objectifs de votre entreprise.",
+        cta: "Demander une soumission",
+        message:
+          "Bonjour Miguel de Cassio Openheimer! J'aimerais demander une soumission pour le forfait Premium SaaS.",
+        items: [
+          "Site web sur mesure aux finitions de premier ordre.",
+          "Nom de domaine et infrastructure cloud gérée de bout en bout.",
+          "Sécurité SSL cryptographique et gestion des accès renforcée.",
+          "Module de prise de rendez-vous en ligne et gestion d'horaires.",
+          "Tableau de bord administratif réservé au propriétaire.",
+          "Gestion centralisée des clients, services et disponibilités.",
+          "Fiches et gestion des professionnels et intervenants.",
+          "Base de données PostgreSQL haute fiabilité avec authentification robuste.",
+          "Rapports de performance et données d'activité en temps réel.",
+          "Maintenance évolutive et mises à jour continues du système.",
+          "Support technique prioritaire garanti tout au long du mandat.",
+        ],
+      },
+    ],
+  },
+  whatsappFloat: {
+    label: "WhatsApp",
+    message: "Bonjour ! J'aimerais une soumission pour le site de mon commerce.",
+    ariaLabel: "Discuter sur WhatsApp d'un site web pour mon commerce",
   },
   about: {
     eyebrow: "Bien au-delà du visuel",
@@ -370,9 +488,26 @@ export const frCa: Dictionary = {
     services: {
       title: "Des solutions que je développe pour vous.",
       eyebrow: "Mes services",
-      metaTitle: "Services | Miguel de Cassio Openheimer",
+      metaTitle:
+        "Sites et services pour commerces locaux | Miguel de Cassio Openheimer",
       metaDesc:
-        "Design web, développement full stack, automatisation et cybersécurité défensive sur mesure.",
+        "Design web, développement full stack, automatisation et cybersécurité défensive pour commerces, cliniques, salons et entreprises locales.",
+    },
+    plans: {
+      title: "Des forfaits clairs pour mettre votre commerce en ligne.",
+      eyebrow: "Forfaits et investissement",
+      metaTitle:
+        "Forfaits et prix de sites web | Miguel de Cassio Openheimer",
+      metaDesc:
+        "Forfaits de sites web pour commerces locaux : Essencial à partir de R$ 397 + R$ 19,99/mois et Premium SaaS sur mesure.",
+    },
+    about: {
+      title: "Un design qui impressionne. Une technologie qui livre.",
+      eyebrow: "À propos de moi",
+      metaTitle:
+        "À propos de Miguel de Cassio Openheimer | Sites pour commerces locaux",
+      metaDesc:
+        "Découvrez Miguel de Cassio Openheimer, développeur web et designer UI/UX qui crée des sites et systèmes pour commerces et entreprises locales.",
     },
     portfolio: {
       title: "Design et technologie, en pratique.",
@@ -385,16 +520,18 @@ export const frCa: Dictionary = {
     contact: {
       title: "Parlons de votre idée ?",
       eyebrow: "Me contacter",
-      metaTitle: "Contact | Miguel de Cassio Openheimer",
+      metaTitle:
+        "Contact pour une soumission de site web | Miguel de Cassio Openheimer",
       metaDesc:
-        "Contactez Miguel de Cassio Openheimer par WhatsApp officiel ou courriel pour demander un devis.",
+        "Contactez Miguel de Cassio Openheimer par WhatsApp officiel ou courriel et demandez une soumission de site web pour votre commerce local.",
     },
     faq: {
       title: "Questions fréquentes.",
       eyebrow: "FAQ",
-      metaTitle: "FAQ | Miguel de Cassio Openheimer",
+      metaTitle:
+        "Questions sur les sites web pour commerces locaux | Miguel de Cassio Openheimer",
       metaDesc:
-        "Réponses directes sur les devis, les délais, la maintenance, l'automatisation et la cybersécurité.",
+        "Réponses directes sur les devis, les délais, la maintenance, les forfaits et la sécurité pour le site web de votre commerce local.",
     },
   },
   footer: {

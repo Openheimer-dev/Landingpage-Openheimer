@@ -15,6 +15,7 @@ import { gsap } from "gsap";
 import { useI18n } from "@/lib/i18n/context";
 import { OhNavbar } from "./oh-navbar";
 import { OhFooter } from "./oh-footer";
+import { FloatingWhatsApp } from "./floating-whatsapp";
 import { PublicNavContext } from "./nav-context";
 
 const LOADER_KEY = "oh_loader_seen_v1";
@@ -303,6 +304,7 @@ export function PublicShell({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     runExit();
+    window.scrollTo(0, 0);
   }, [pathname, runExit]);
 
   useEffect(() => {
@@ -338,7 +340,6 @@ export function PublicShell({ children }: { children: ReactNode }) {
       ) {
         return;
       }
-      if (prefersReducedMotion()) return;
       event.preventDefault();
       event.stopPropagation();
       navigate(raw);
@@ -379,9 +380,12 @@ export function PublicShell({ children }: { children: ReactNode }) {
           {t.transition.label}
         </span>
         <main id="conteudo" className="oh-main">
-          {children}
+          <div key={pathname} className="oh-route-view">
+            {children}
+          </div>
         </main>
         <OhFooter />
+        <FloatingWhatsApp />
       </div>
     </PublicNavContext.Provider>
   );

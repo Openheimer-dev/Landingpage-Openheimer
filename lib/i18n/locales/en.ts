@@ -2,16 +2,18 @@ import type { Dictionary } from "../types";
 
 export const en: Dictionary = {
   meta: {
-    title: "Miguel de Cassio Openheimer | Web Development, Automation & Cybersecurity",
+    title: "Websites for local shops and businesses | Miguel de Cassio Openheimer",
     description:
-      "Web design, full-stack development, automation and defensive cybersecurity to turn ideas into clear, fast and reliable digital experiences.",
+      "Professional, fast and optimized websites for salons, barbershops, dentists, aesthetic clinics, knitwear brands and local businesses. Free quote.",
     ogLocale: "en_US",
   },
   skipLink: "Skip to main content",
   nav: {
     home: "Home",
     services: "Services",
+    plans: "Plans",
     portfolio: "Portfolio",
+    about: "About",
     contact: "Contact",
     contactCta: "Get in touch",
     faq: "FAQ",
@@ -69,6 +71,120 @@ export const en: Dictionary = {
       desc: "Quotes, timelines, maintenance and security.",
       cta: "Read answers",
     },
+  },
+  niches: {
+    eyebrow: "WEBSITE MODELS BY NICHE",
+    title: "Ready-to-launch websites for your local business.",
+    description:
+      "Pick a model, preview the live page and picture your own website online. Every project is tailored to your brand, services and city.",
+    visitCta: "View live model",
+    liveLabel: "Live",
+    ariaLabel: "Website models by niche",
+    items: [
+      {
+        id: "salao",
+        name: "Beauty salon",
+        tagline: "Editorial template for salons and hairstylists.",
+        imageAlt: "Home page of the beauty salon website model",
+      },
+      {
+        id: "barbearia",
+        name: "Barbershop",
+        tagline: "Bold urban presence for barbershops and studios.",
+        imageAlt: "Home page of the barbershop website model",
+      },
+      {
+        id: "dentista",
+        name: "Dentist",
+        tagline: "A trustworthy website for dental clinics.",
+        imageAlt: "Home page of the dentist website model",
+      },
+      {
+        id: "injetaveis",
+        name: "Injectables & aesthetics",
+        tagline: "Refined aesthetics for injectable clinics.",
+        imageAlt: "Home page of the injectables and aesthetics website model",
+      },
+      {
+        id: "malharia",
+        name: "Knitwear",
+        tagline: "Authorial design for knitwear and textile brands.",
+        imageAlt: "Home page of the knitwear website model",
+      },
+    ],
+  },
+  pricing: {
+    eyebrow: "PURPOSEFUL INVESTMENT",
+    title: "Plans built to grow your local business.",
+    description:
+      "Choose the solution that best fits your company's current stage. Transparency, modern technology and ongoing support.",
+    featuredBadge: "Most complete",
+    customNote: "A tailored proposal based on your company's scope and goals.",
+    currencyNotice:
+      "Custom commercial proposals based on technical scope and operating region.",
+    conditions: [
+      "Domain, managed hosting and maintenance included in the agreed proposal.",
+      "Development is planned and delivered according to the approved custom scope.",
+      "Additional features can be added on demand through tailored proposals.",
+      "A non-binding custom proposal after a detailed review of your business.",
+    ],
+    plans: [
+      {
+        id: "essencial",
+        name: "Essencial",
+        description:
+          "Launch your business with an authentic, responsive and performance-focused digital presence.",
+        pricePrefix: "From",
+        price: "R$ 397",
+        priceSuffix: "+ R$ 19.99/month",
+        priceNote:
+          "Professional website with domain, hosting and maintenance included in the proposal.",
+        cta: "Request a quote",
+        message:
+          "Hello, Miguel de Cassio Openheimer! I would like to request a quote for the Essencial plan.",
+        items: [
+          "Professional, responsive website for every device.",
+          "Custom design aligned with your brand.",
+          "Domain registration included in the proposal.",
+          "High-performance hosting and SSL certificate (HTTPS).",
+          "WhatsApp and digital channel integration.",
+          "Ongoing maintenance and security fixes.",
+          "Responsive technical support throughout the contract.",
+        ],
+      },
+      {
+        id: "premium",
+        name: "Premium SaaS",
+        description:
+          "A complete website integrated with a smart management system for your business.",
+        pricePrefix: "",
+        price: "Custom quote",
+        priceSuffix: "",
+        priceNote:
+          "A tailored proposal based on the scope and goals of your company.",
+        cta: "Request a quote",
+        message:
+          "Hello, Miguel de Cassio Openheimer! I would like to request a quote for the Premium SaaS plan.",
+        items: [
+          "High-end custom professional website.",
+          "Domain and managed cloud infrastructure.",
+          "SSL certificate (HTTPS) with data protection.",
+          "Online booking system and schedule management.",
+          "Exclusive administrative dashboard for the owner.",
+          "Full management of clients, services and time slots.",
+          "Team and staff registration and management.",
+          "PostgreSQL database with secure authentication.",
+          "Business performance reports and metrics.",
+          "Ongoing system maintenance and upgrades.",
+          "Priority technical support throughout the contract.",
+        ],
+      },
+    ],
+  },
+  whatsappFloat: {
+    label: "WhatsApp",
+    message: "Hello! I'd like a quote for my business website.",
+    ariaLabel: "Chat on WhatsApp about a website for my business",
   },
   about: {
     eyebrow: "Far beyond aesthetics",
@@ -349,9 +465,25 @@ export const en: Dictionary = {
     services: {
       title: "Digital solutions crafted for your vision.",
       eyebrow: "Services",
-      metaTitle: "Services | Miguel de Cassio Openheimer",
+      metaTitle:
+        "Websites and services for local businesses | Miguel de Cassio Openheimer",
       metaDesc:
-        "Tailored web design, full-stack development, automation and defensive cybersecurity.",
+        "Web design, full-stack development, automation and defensive cybersecurity for local shops, clinics, salons and businesses.",
+    },
+    plans: {
+      title: "Clear plans to get your business online.",
+      eyebrow: "Plans & investment",
+      metaTitle: "Website plans and pricing | Miguel de Cassio Openheimer",
+      metaDesc:
+        "Website plans for local businesses: Essencial from R$ 397 + R$ 19.99/month and Premium SaaS with a custom quote.",
+    },
+    about: {
+      title: "Design that inspires. Technology that delivers.",
+      eyebrow: "About me",
+      metaTitle:
+        "About Miguel de Cassio Openheimer | Websites for local businesses",
+      metaDesc:
+        "Meet Miguel de Cassio Openheimer, web developer and UI/UX designer creating websites and systems for local shops and businesses.",
     },
     portfolio: {
       title: "Design and technology in practice.",
@@ -363,16 +495,16 @@ export const en: Dictionary = {
     contact: {
       title: "Let's discuss your next project.",
       eyebrow: "Get in touch",
-      metaTitle: "Contact | Miguel de Cassio Openheimer",
+      metaTitle: "Contact for a website quote | Miguel de Cassio Openheimer",
       metaDesc:
-        "Reach Miguel de Cassio Openheimer by official WhatsApp or email to request a quote.",
+        "Reach Miguel de Cassio Openheimer by official WhatsApp or email and request a website quote for your local business.",
     },
     faq: {
       title: "Frequently asked questions.",
       eyebrow: "FAQ",
-      metaTitle: "FAQ | Miguel de Cassio Openheimer",
+      metaTitle: "Website FAQs for local businesses | Miguel de Cassio Openheimer",
       metaDesc:
-        "Direct answers about quotes, timelines, maintenance, automation and cybersecurity.",
+        "Direct answers about quotes, timelines, maintenance, plans and security for your local business website.",
     },
   },
   footer: {

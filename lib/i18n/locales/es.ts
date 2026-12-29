@@ -2,16 +2,18 @@ import type { Dictionary } from "../types";
 
 export const es: Dictionary = {
   meta: {
-    title: "Miguel de Cassio Openheimer | Desarrollo web, automatización y ciberseguridad",
+    title: "Sitios web para tiendas y negocios locales | Miguel de Cassio Openheimer",
     description:
-      "Diseño web, desarrollo full stack, automatizaciones y ciberseguridad defensiva para convertir ideas en experiencias digitales claras, rápidas y confiables.",
+      "Creación de sitios web profesionales, rápidos y optimizados para salones, barberías, dentistas, clínicas de estética, tejidos y negocios locales. Presupuesto sin compromiso.",
     ogLocale: "es_ES",
   },
   skipLink: "Saltar al contenido",
   nav: {
     home: "Inicio",
     services: "Servicios",
+    plans: "Planes",
     portfolio: "Portafolio",
+    about: "Sobre mí",
     contact: "Contacto",
     contactCta: "Hablemos",
     faq: "FAQ",
@@ -69,6 +71,122 @@ export const es: Dictionary = {
       desc: "Presupuesto, plazos, mantenimiento y seguridad.",
       cta: "Ver respuestas",
     },
+  },
+  niches: {
+    eyebrow: "MODELOS POR NICHO",
+    title: "Sitios listos para tu negocio local.",
+    description:
+      "Elige un modelo, mira la página en vivo e imagina tu propio sitio en línea. Cada proyecto se adapta a tu marca, tus servicios y tu ciudad.",
+    visitCta: "Ver modelo en vivo",
+    liveLabel: "En vivo",
+    ariaLabel: "Modelos de sitios web por nicho",
+    items: [
+      {
+        id: "salao",
+        name: "Salón de belleza",
+        tagline: "Modelo editorial para salones y peluquerías.",
+        imageAlt: "Página de inicio del modelo de sitio para salón de belleza",
+      },
+      {
+        id: "barbearia",
+        name: "Barbería",
+        tagline: "Presencia urbana para barberías y estudios.",
+        imageAlt: "Página de inicio del modelo de sitio para barbería",
+      },
+      {
+        id: "dentista",
+        name: "Dentista",
+        tagline: "Un sitio confiable para clínicas dentales.",
+        imageAlt: "Página de inicio del modelo de sitio para dentista",
+      },
+      {
+        id: "injetaveis",
+        name: "Inyectables y estética",
+        tagline: "Estética sofisticada para clínicas de inyectables.",
+        imageAlt:
+          "Página de inicio del modelo de sitio para clínica de inyectables y estética",
+      },
+      {
+        id: "malharia",
+        name: "Tejidos y punto",
+        tagline: "Diseño de autor para marcas de punto y tejidos.",
+        imageAlt: "Página de inicio del modelo de sitio para tejidos y punto",
+      },
+    ],
+  },
+  pricing: {
+    eyebrow: "INVERSIÓN ESTRATÉGICA",
+    title: "Planes pensados para impulsar tu negocio local.",
+    description:
+      "Elige la solución que mejor responde al momento de tu empresa. Transparencia, tecnología moderna y acompañamiento continuo.",
+    featuredBadge: "Más completo",
+    customNote:
+      "Propuesta personalizada según el alcance y los objetivos de tu empresa.",
+    currencyNotice:
+      "Propuestas comerciales personalizadas según el alcance técnico y la región de operación.",
+    conditions: [
+      "Dominio, alojamiento gestionado y mantenimiento incluidos en la propuesta acordada.",
+      "El desarrollo se planifica y ejecuta según el alcance personalizado aprobado.",
+      "Se pueden integrar funcionalidades adicionales bajo demanda en propuestas a medida.",
+      "Presupuesto comercial personalizado sin compromiso con análisis detallado de tu negocio.",
+    ],
+    plans: [
+      {
+        id: "essencial",
+        name: "Essencial",
+        description:
+          "Tu empresa en internet con una presencia digital sólida, profesional y moderna.",
+        pricePrefix: "Desde",
+        price: "R$ 397",
+        priceSuffix: "+ R$ 19,99/mes",
+        priceNote:
+          "Sitio profesional con dominio, alojamiento y mantenimiento incluidos en la propuesta.",
+        cta: "Solicita un presupuesto",
+        message:
+          "¡Hola, Miguel de Cassio Openheimer! Me gustaría solicitar un presupuesto para el Plan Essencial.",
+        items: [
+          "Sitio web profesional y responsive para todos los dispositivos.",
+          "Diseño personalizado alineado a la identidad de tu marca.",
+          "Dominio incluido en la propuesta.",
+          "Alojamiento de alto rendimiento y certificado SSL (HTTPS).",
+          "Integración directa con WhatsApp y canales digitales.",
+          "Mantenimiento continuo y correcciones de seguridad.",
+          "Soporte técnico ágil durante toda la vigencia.",
+        ],
+      },
+      {
+        id: "premium",
+        name: "Premium SaaS",
+        description:
+          "Un sitio web completo integrado con un sistema inteligente de gestión para tu negocio.",
+        pricePrefix: "",
+        price: "A medida",
+        priceSuffix: "",
+        priceNote:
+          "Propuesta personalizada según el alcance y los objetivos de tu empresa.",
+        cta: "Solicita un presupuesto",
+        message:
+          "¡Hola, Miguel de Cassio Openheimer! Me gustaría solicitar un presupuesto para el Plan Premium SaaS.",
+        items: [
+          "Sitio web profesional de alta gama a medida.",
+          "Dominio e infraestructura en la nube gestionada.",
+          "Certificado SSL (HTTPS) con protección de datos.",
+          "Sistema de citas online y gestión de horarios.",
+          "Panel administrativo exclusivo para el propietario.",
+          "Gestión integral de clientes, servicios y disponibilidades.",
+          "Registro y administración de profesionales y equipo.",
+          "Base de datos PostgreSQL con autenticación segura.",
+          "Informes y analíticas de rendimiento comercial.",
+          "Mantenimiento evolutivo constante del sistema.",
+          "Soporte técnico prioritario durante toda la vigencia.",
+        ],
+      },
+    ],
+  },
+  whatsappFloat: {
+    label: "WhatsApp",
+    message: "¡Hola! Quiero un presupuesto para el sitio de mi negocio.",
+    ariaLabel: "Hablar por WhatsApp sobre un sitio web para mi negocio",
   },
   about: {
     eyebrow: "Mucho más allá de lo visual",
@@ -349,9 +467,26 @@ export const es: Dictionary = {
     services: {
       title: "Soluciones que desarrollo para ti.",
       eyebrow: "Mis servicios",
-      metaTitle: "Servicios | Miguel de Cassio Openheimer",
+      metaTitle:
+        "Sitios y servicios para tiendas y negocios locales | Miguel de Cassio Openheimer",
       metaDesc:
-        "Diseño web, desarrollo full stack, automatizaciones y ciberseguridad defensiva a medida.",
+        "Diseño web, desarrollo full stack, automatizaciones y ciberseguridad defensiva para tiendas, clínicas, salones y negocios locales.",
+    },
+    plans: {
+      title: "Planes claros para poner tu negocio en línea.",
+      eyebrow: "Planes e inversión",
+      metaTitle:
+        "Planes y precios de sitios web | Miguel de Cassio Openheimer",
+      metaDesc:
+        "Planes de sitios web para negocios locales: Essencial desde R$ 397 + R$ 19,99/mes y Premium SaaS a medida.",
+    },
+    about: {
+      title: "Diseño que impresiona. Tecnología que entrega.",
+      eyebrow: "Sobre mí",
+      metaTitle:
+        "Sobre Miguel de Cassio Openheimer | Sitios para negocios locales",
+      metaDesc:
+        "Conoce a Miguel de Cassio Openheimer, desarrollador web y diseñador UI/UX que crea sitios y sistemas para tiendas y negocios locales.",
     },
     portfolio: {
       title: "Diseño y tecnología, en la práctica.",
@@ -363,16 +498,18 @@ export const es: Dictionary = {
     contact: {
       title: "¿Conversamos sobre tu idea?",
       eyebrow: "Contáctame",
-      metaTitle: "Contacto | Miguel de Cassio Openheimer",
+      metaTitle:
+        "Contacto para presupuesto de sitio web | Miguel de Cassio Openheimer",
       metaDesc:
-        "Habla con Miguel de Cassio Openheimer por WhatsApp oficial o correo electrónico para solicitar un presupuesto.",
+        "Habla con Miguel de Cassio Openheimer por WhatsApp oficial o correo y solicita un presupuesto de sitio web para tu negocio local.",
     },
     faq: {
       title: "Preguntas frecuentes.",
       eyebrow: "FAQ",
-      metaTitle: "FAQ | Miguel de Cassio Openheimer",
+      metaTitle:
+        "Dudas sobre sitios web para negocios locales | Miguel de Cassio Openheimer",
       metaDesc:
-        "Dudas sobre presupuesto, plazos, mantenimiento, automatizaciones y ciberseguridad respondidas de forma directa.",
+        "Respuestas directas sobre presupuesto, plazos, mantenimiento, planes y seguridad para el sitio web de tu negocio local.",
     },
   },
   footer: {

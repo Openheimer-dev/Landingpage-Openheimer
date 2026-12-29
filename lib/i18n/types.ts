@@ -10,7 +10,9 @@ export type Dictionary = {
   nav: {
     home: string;
     services: string;
+    plans: string;
     portfolio: string;
+    about: string;
     contact: string;
     contactCta: string;
     faq: string;
@@ -55,6 +57,46 @@ export type Dictionary = {
     services: { title: string; desc: string; cta: string };
     portfolio: { title: string; desc: string; cta: string };
     faq: { title: string; desc: string; cta: string };
+  };
+  niches: {
+    eyebrow: string;
+    title: string;
+    description: string;
+    visitCta: string;
+    liveLabel: string;
+    ariaLabel: string;
+    items: Array<{
+      id: string;
+      name: string;
+      tagline: string;
+      imageAlt: string;
+    }>;
+  };
+  pricing: {
+    eyebrow: string;
+    title: string;
+    description: string;
+    featuredBadge: string;
+    customNote: string;
+    currencyNotice: string;
+    conditions: string[];
+    plans: Array<{
+      id: string;
+      name: string;
+      description: string;
+      pricePrefix: string;
+      price: string;
+      priceSuffix: string;
+      priceNote: string;
+      cta: string;
+      message: string;
+      items: string[];
+    }>;
+  };
+  whatsappFloat: {
+    label: string;
+    message: string;
+    ariaLabel: string;
   };
   about: {
     eyebrow: string;
@@ -196,6 +238,8 @@ export type Dictionary = {
   };
   pageTitles: {
     services: { title: string; eyebrow: string; metaTitle: string; metaDesc: string };
+    plans: { title: string; eyebrow: string; metaTitle: string; metaDesc: string };
+    about: { title: string; eyebrow: string; metaTitle: string; metaDesc: string };
     portfolio: { title: string; eyebrow: string; metaTitle: string; metaDesc: string };
     contact: { title: string; eyebrow: string; metaTitle: string; metaDesc: string };
     faq: { title: string; eyebrow: string; metaTitle: string; metaDesc: string };

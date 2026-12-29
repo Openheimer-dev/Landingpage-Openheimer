@@ -1,8 +1,8 @@
 export const siteConfig = {
   name: "Miguel de Cassio Openheimer",
-  title: "Miguel de Cassio Openheimer | Desenvolvimento web e UI/UX",
+  title: "Sites para lojas e negócios locais | Miguel de Cassio Openheimer",
   description:
-    "Desenvolvo sites modernos e interfaces intuitivas. Conheça meus serviços de desenvolvimento web, manutenção, web design e UI/UX.",
+    "Criação de sites profissionais, rápidos e otimizados para salões, barbearias, dentistas, clínicas de estética, malharias e negócios locais.",
   url: process.env.NEXT_PUBLIC_SITE_URL || "https://openheimer.vercel.app",
 };
 // Número fornecido pelo titular no site original. Substitua aqui para atualizar todos os CTAs.

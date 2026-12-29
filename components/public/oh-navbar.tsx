@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
@@ -16,14 +16,69 @@ export function OhNavbar() {
   const [open, setOpen] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
+  const navRef = useRef<HTMLElement>(null);
+  const navLinkRefs = useRef<Array<HTMLAnchorElement | null>>([]);
+  const [indicator, setIndicator] = useState({
+    left: 0,
+    width: 0,
+    visible: false,
+  });
 
   const navItems: Array<[string, string]> = [
     [t.nav.home, `/${locale}`],
     [t.nav.services, `/${locale}/servicos`],
+    [t.nav.plans, `/${locale}/planos`],
     [t.nav.portfolio, `/${locale}/portfolio`],
+    [t.nav.about, `/${locale}/sobre`],
     [t.nav.contact, `/${locale}/contato`],
     [t.nav.faq, `/${locale}/faq`],
   ];
+
+  const isActive = useCallback(
+    (href: string) => {
+      if (href === `/${locale}`) return pathname === href;
+      return pathname === href || pathname.startsWith(`${href}/`);
+    },
+    [locale, pathname],
+  );
+
+  const updateIndicator = useCallback(() => {
+    const nav = navRef.current;
+    const active = navLinkRefs.current.find((link) =>
+      link?.classList.contains("is-active"),
+    );
+    if (!nav || !active) {
+      setIndicator((current) =>
+        current.visible ? { ...current, visible: false } : current,
+      );
+      return;
+    }
+    const navRect = nav.getBoundingClientRect();
+    const linkRect = active.getBoundingClientRect();
+    setIndicator({
+      left: linkRect.left - navRect.left + nav.scrollLeft,
+      width: linkRect.width,
+      visible: linkRect.width > 0,
+    });
+  }, []);
+
+  useEffect(() => {
+    updateIndicator();
+    const timer = window.setTimeout(updateIndicator, 180);
+    window.addEventListener("resize", updateIndicator);
+    const nav = navRef.current;
+    let observer: ResizeObserver | undefined;
+    if (nav && typeof ResizeObserver !== "undefined") {
+      observer = new ResizeObserver(updateIndicator);
+      observer.observe(nav);
+    }
+    document.fonts?.ready.then(updateIndicator).catch(() => {});
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("resize", updateIndicator);
+      observer?.disconnect();
+    };
+  }, [pathname, locale, updateIndicator]);
 
   useEffect(() => {
     if (!open) return;
@@ -70,11 +125,6 @@ export function OhNavbar() {
     };
   }, [open]);
 
-  const isActive = (href: string) => {
-    if (href === `/${locale}`) return pathname === href;
-    return pathname === href || pathname.startsWith(`${href}/`);
-  };
-
   return (
     <header className="oh-header">
       <div className="oh-nav-wrap">
@@ -87,11 +137,26 @@ export function OhNavbar() {
             <Logo light />
           </Link>
 
-          <nav className="oh-nav-links" aria-label={t.nav.mainNavAria}>
-            {navItems.map(([label, href]) => (
+          <nav
+            ref={navRef}
+            className="oh-nav-links"
+            aria-label={t.nav.mainNavAria}
+          >
+            <span
+              className={`oh-nav-indicator ${indicator.visible ? "is-visible" : ""}`}
+              aria-hidden="true"
+              style={{
+                width: `${indicator.width}px`,
+                transform: `translate3d(${indicator.left}px, 0, 0)`,
+              }}
+            />
+            {navItems.map(([label, href], index) => (
               <Link
                 key={href}
                 href={href}
+                ref={(node) => {
+                  navLinkRefs.current[index] = node;
+                }}
                 className={isActive(href) ? "is-active" : ""}
                 aria-current={isActive(href) ? "page" : undefined}
               >
