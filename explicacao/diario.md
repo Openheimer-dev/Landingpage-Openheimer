@@ -77,9 +77,23 @@ Observação: `test:db` não foi executado porque depende de `.env.local` e de b
 - `test:db` não foi executado porque exige `.env.local` e banco real; nenhuma migração, schema, Drizzle, `lib/db`, `proxy.ts` ou variável de ambiente foi alterada.
 - O login real do portal, fluxos autenticados e APIs não foram exercitados (dependem de backend/credenciais); foi verificada apenas a renderização da tela de entrada e o redirecionamento do admin.
 - Google Flow não pôde gerar mídias (modo `--no-spend` e sessão do app indisponível); saldo manteve-se em 50 créditos. O design usa cena procedural e ativos reais.
-- A verificação do deploy de produção na Vercel e o push para `main` dependem das credenciais/CLI disponíveis no ambiente; enquanto isso, o trabalho permanece na branch `redesign-landing`.
+- O deploy de produção foi verificado após o push para `main` (ver seção abaixo).
 
 ### Documento de entrega
 
 - `explicacao/explicacao.pdf` gerado com Chromium (A4, 3,9 MB) contendo: direção visual, cada página com screenshots reais, carregamento/transições/acessibilidade, tabela de personalização, o que foi feito, o que permanece, tabela de erros/correções, testes executados e limites, além da tela preservada de login do portal.
 - `docs/redesign.md` e `README.md` atualizados para refletir a implementação real, os 20 URLs do sitemap, a remoção de planos e a ausência de mídias geradas por IA (saldo Flow: 50 créditos antes/depois).
+
+
+## 2026-12-29 — Publicação em `main` e verificação de produção
+
+- Branch `redesign-landing` enviada ao remoto e `main` avançada por fast-forward de `d777b94` para `86875a5` (`git push origin redesign-landing:main`).
+- O status do commit `86875a5` no GitHub/Vercel passou de `pending` ("Vercel is deploying your app") para `success` ("Deployment has completed"); target: `https://vercel.com/openn/openpage/Hc7RkHLpYaBVffmLVdbVnVqcbCWp`.
+- Verificação em `https://openheimer.vercel.app` após o deploy:
+  - `/pt-br`, `/pt-br/servicos`, `/pt-br/portfolio`, `/pt-br/portfolio?tab=certificados`, `/pt-br/contato`, `/pt-br/faq`, `/en`, `/es/servicos` e `/fr-ca/faq` retornaram HTTP 200 com `.oh-public`.
+  - `/pt-br/planos` → 307 `/pt-br/servicos`; `/pt-br/sobre` → 307 `/pt-br/portfolio?tab=sobre`; `/planos`, `/sobre` e `/faq` redirecionam para `pt-br` e chegam ao destino.
+  - `/cliente/entrar` retornou 200 sem `.oh-public`; `/admin` redirecionou (307) para `/cliente/entrar`.
+  - Favicon, poster, vídeo do GStudy e certificado WebP responderam 200.
+  - Smoke test com Playwright em produção (1366×768): Início, Serviços, Portfólio (certificados), Contato, FAQ e `/en` sem erros de console, sem overflow horizontal e com cena 3D presente no hero.
+- Observação: o build de produção da Vercel leva alguns minutos após o push; a primeira checagem ainda exibiu o HTML antigo por alguns instantes até a conclusão do deployment.
+- Os arquivos de documentação foram atualizados em commit separado após a verificação, sem alteração de código de aplicação.
