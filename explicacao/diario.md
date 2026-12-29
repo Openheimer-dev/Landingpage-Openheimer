@@ -142,3 +142,14 @@ Observação: `test:db` não foi executado porque depende de `.env.local` e de b
 
 - Verificação somente em Chromium headless local; sem Safari/Firefox, dispositivos físicos ou leitores de tela reais.
 - O teste de produção na Vercel foi feito após o push para `main` (ver seção de publicação abaixo).
+
+## 2026-12-29 — Publicação da revisão de 10 pontos em `main`
+
+- Commit `bc7c096` (`feat: revisão de 10 pontos no site público (SPA, planos, nichos, WhatsApp e SEO local)`) enviado para `redesign-landing` e avançado em `main` por fast-forward (`58f5e2f..bc7c096`).
+- Check-run do Vercel no commit passou de `pending` para `success` (deployment `2hoAmVoCJufFynhaY6L66AZdHcoP`).
+- Verificação em `https://openheimer.vercel.app`:
+  - Rotas públicas verificadas com HTTP 200, `.oh-public`, um `h1`, título localizado com “Miguel de Cassio Openheimer” e botão flutuante `wa.me/5519991292235`: `/pt-br`, `/pt-br/servicos`, `/pt-br/planos`, `/pt-br/sobre`, `/pt-br/portfolio`, `/pt-br/contato`, `/pt-br/faq`, `/en`, `/es/planos` e `/fr-ca/sobre`.
+  - Home: 5 cartões de nicho com os links ao vivo corretos, sem `.oh-hero-paths`, rolagem vertical ativa no desktop, header textual sem fundo e CTA em areia com texto marinho (`rgb(20, 38, 61)`).
+  - SPA: clique em Planos preservou o marcador `window.__prodMarker`, exibiu `R$ 397` + `+ R$ 19,99/mês`, nota de proposta personalizada e indicador ativo; voltar restaurou `/pt-br` e o item “Início” sem reload.
+  - Sitemap com 28 `<loc>` incluindo `/planos` e `/sobre`; `/planos` e `/sobre` responderam 307 para `/pt-br/planos` e `/pt-br/sobre`; `web-design.webp` respondeu 200 com 47.500 bytes.
+  - Mobile 360×800 sem overflow horizontal e com WhatsApp fixo; `/cliente/entrar` 200 com 2 inputs e sem `.oh-public`; `/admin` 307 para `/cliente/entrar`; console sem erros nos fluxos testados.
