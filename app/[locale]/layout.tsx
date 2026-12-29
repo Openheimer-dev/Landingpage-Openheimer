@@ -5,6 +5,7 @@ import {
   localeLabels,
 } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n";
+import { siteConfig } from "@/lib/site-config";
 import { I18nProvider } from "@/lib/i18n/context";
 
 export function generateStaticParams() {
@@ -19,7 +20,7 @@ export async function generateMetadata({
   const { locale } = await params;
   const norm = normalizeLocale(locale);
   const dict = getDictionary(norm);
-  const baseUrl = "https://openpage-blush.vercel.app";
+  const baseUrl = siteConfig.url;
 
   return {
     title: dict.meta.title,

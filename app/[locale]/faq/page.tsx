@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { FaqView } from "@/components/public/faq-view";
 import { getDictionary } from "@/lib/i18n";
+import { siteConfig } from "@/lib/site-config";
 import { normalizeLocale, localeLabels, supportedLocales } from "@/lib/i18n/config";
 
 export async function generateMetadata({
@@ -11,7 +12,7 @@ export async function generateMetadata({
   const { locale } = await params;
   const norm = normalizeLocale(locale);
   const dict = getDictionary(norm);
-  const baseUrl = "https://openpage-blush.vercel.app";
+  const baseUrl = siteConfig.url;
 
   return {
     title: dict.pageTitles.faq.metaTitle,
