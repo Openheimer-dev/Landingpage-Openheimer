@@ -779,57 +779,6 @@ html[data-oh-loader-seen="1"] .oh-loader {
   }
 }
 
-/* ---------- Transition overlay ---------- */
-
-.oh-transition {
-  position: fixed;
-  inset: 0;
-  z-index: 250;
-  display: grid;
-  place-items: center;
-  pointer-events: none;
-  visibility: hidden;
-  opacity: 0;
-  overflow: hidden;
-  background: radial-gradient(circle at 50% 50%, rgba(20, 38, 61, 0.9), rgba(6, 14, 26, 0.98) 58%);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-}
-
-.oh-transition-ring {
-  position: absolute;
-  width: 240px;
-  height: 240px;
-  border-radius: 50%;
-  border: 1px solid rgba(232, 216, 190, 0.5);
-  background: radial-gradient(circle, rgba(232, 216, 190, 0.1), transparent 68%);
-  opacity: 0;
-}
-
-.oh-transition-ring:nth-child(2) {
-  width: 150px;
-  height: 150px;
-  border-color: rgba(232, 216, 190, 0.75);
-}
-
-.oh-transition-mark {
-  position: relative;
-  z-index: 2;
-  display: grid;
-  place-items: center;
-  width: 74px;
-  height: 74px;
-  border-radius: 50%;
-  border: 1px solid rgba(232, 216, 190, 0.3);
-  background: rgba(11, 23, 40, 0.7);
-  opacity: 0;
-}
-
-.oh-transition-mark img {
-  width: 44px;
-  height: 44px;
-}
-
 /* ---------- Footer ---------- */
 
 .oh-footer {
@@ -3015,9 +2964,6 @@ html[data-oh-loader-seen="1"] .oh-loader {
     display: none;
   }
 
-  .oh-transition {
-    display: none;
-  }
 }
 
 

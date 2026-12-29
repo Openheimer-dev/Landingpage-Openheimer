@@ -283,6 +283,7 @@ export const frCa: Dictionary = {
     tabsAria: "Sections du portfolio",
     tabs: {
       projects: "Projets",
+      models: "Modèles",
       about: "À propos de moi",
       certificates: "Certificats",
     },

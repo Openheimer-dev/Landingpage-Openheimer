@@ -35,6 +35,9 @@ export default async function PortfolioPage({
   searchParams: Promise<{ tab?: string }>;
 }) {
   const { tab } = await searchParams;
-  const tabKey = tab === "sobre" || tab === "certificados" ? tab : "projetos";
+  const tabKey =
+    tab === "modelos" || tab === "sobre" || tab === "certificados"
+      ? tab
+      : "projetos";
   return <PortfolioView key={tabKey} initialTab={tabKey} />;
 }

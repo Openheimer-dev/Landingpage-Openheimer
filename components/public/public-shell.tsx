@@ -1,17 +1,15 @@
 "use client";
 
 import {
-  Suspense,
   useCallback,
   useEffect,
+  useSyncExternalStore,
   useMemo,
-  useRef,
   useState,
   type ReactNode,
 } from "react";
 import Image from "next/image";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { gsap } from "gsap";
+import { usePathname, useRouter } from "next/navigation";
 import { useI18n } from "@/lib/i18n/context";
 import { OhNavbar } from "./oh-navbar";
 import { OhFooter } from "./oh-footer";
@@ -33,6 +31,20 @@ function OhLoader() {
     "active",
   );
   const [progress, setProgress] = useState(8);
+
+  // Já viu o loader nesta sessão: não mostra de novo (nem pisca em
+  // recarregamentos, nem aparece em trocas de página).
+  const seenBefore = useSyncExternalStore(
+    () => () => {},
+    () => {
+      try {
+        return window.sessionStorage.getItem(LOADER_KEY) === "1";
+      } catch {
+        return false;
+      }
+    },
+    () => false,
+  );
 
   useEffect(() => {
     let seen = false;
@@ -142,7 +154,7 @@ function OhLoader() {
     };
   }, []);
 
-  if (phase === "hidden") return null;
+  if (phase === "hidden" || (seenBefore && phase === "active")) return null;
 
   return (
     <div
@@ -178,177 +190,25 @@ function OhLoader() {
   );
 }
 
-function SearchWatcher({ onSearchChange }: { onSearchChange: () => void }) {
-  const searchParams = useSearchParams();
-  const key = searchParams.toString();
-
-  useEffect(() => {
-    onSearchChange();
-  }, [key, onSearchChange]);
-
-  return null;
-}
 
 export function PublicShell({ children }: { children: ReactNode }) {
   const pathname = usePathname() || "/";
   const router = useRouter();
-  const { t } = useI18n();
-  const overlayRef = useRef<HTMLDivElement>(null);
-  const pendingRef = useRef(false);
-  const exitingRef = useRef(false);
-  const safetyRef = useRef<number | null>(null);
-  const fallbackRef = useRef<number | null>(null);
 
-  const clearSafety = () => {
-    if (safetyRef.current !== null) {
-      window.clearTimeout(safetyRef.current);
-      safetyRef.current = null;
-    }
-    if (fallbackRef.current !== null) {
-      window.clearTimeout(fallbackRef.current);
-      fallbackRef.current = null;
-    }
-  };
-
-  const runExit = useCallback(() => {
-    if (!pendingRef.current || exitingRef.current || !overlayRef.current) {
-      return;
-    }
-    exitingRef.current = true;
-    const overlay = overlayRef.current;
-    if (safetyRef.current !== null) {
-      window.clearTimeout(safetyRef.current);
-      safetyRef.current = null;
-    }
-    if (fallbackRef.current !== null) {
-      window.clearTimeout(fallbackRef.current);
-      fallbackRef.current = null;
-    }
-    const rings = overlay.querySelectorAll<HTMLElement>(".oh-transition-ring");
-    const mark = overlay.querySelector<HTMLElement>(".oh-transition-mark");
-    gsap.killTweensOf([overlay, ...Array.from(rings), mark].filter(Boolean));
-
-    const timeline = gsap.timeline({
-      onComplete: () => {
-        pendingRef.current = false;
-        exitingRef.current = false;
-        gsap.set(overlay, { autoAlpha: 0, pointerEvents: "none" });
-      },
-    });
-    timeline
-      .to(rings, {
-        scale: 9,
-        opacity: 0,
-        duration: 0.62,
-        stagger: 0.04,
-        ease: "power2.in",
-      })
-      .to(
-        mark,
-        { scale: 1.7, opacity: 0, duration: 0.48, ease: "power2.in" },
-        0,
-      )
-      .to(overlay, { autoAlpha: 0, duration: 0.36 }, 0.26);
-  }, []);
-
+  // Navegação client-side direta, sem overlay de transição: clicar num
+  // item do header troca só o conteúdo (header/footer ficam montados),
+  // sem recarregar a página e sem tela de carregamento. Os <Link> do
+  // Next já fazem isso; este navigate cobre o seletor de idioma.
   const navigate = useCallback(
     (href: string) => {
-      if (pendingRef.current) return;
-      const target = new URL(href, window.location.origin);
-      const destination = `${target.pathname}${target.search}${target.hash}`;
-
-      if (prefersReducedMotion() || !overlayRef.current) {
-        router.push(destination);
-        return;
-      }
-
-      const overlay = overlayRef.current;
-      const rings = overlay.querySelectorAll<HTMLElement>(".oh-transition-ring");
-      const mark = overlay.querySelector<HTMLElement>(".oh-transition-mark");
-      pendingRef.current = true;
-      exitingRef.current = false;
-      gsap.killTweensOf([overlay, ...Array.from(rings), mark].filter(Boolean));
-      gsap.set(overlay, { autoAlpha: 1, pointerEvents: "auto" });
-      gsap.set(rings, { scale: 0.16, opacity: 0 });
-      if (mark) gsap.set(mark, { scale: 0.72, opacity: 0 });
-
-      const timeline = gsap.timeline();
-      timeline
-        .to(rings, {
-          scale: 1,
-          opacity: 1,
-          duration: 0.36,
-          stagger: 0.06,
-          ease: "power3.out",
-        })
-        .to(
-          mark,
-          { scale: 1, opacity: 1, duration: 0.3, ease: "power3.out" },
-          0.08,
-        )
-        .add(() => {
-          router.push(destination);
-          clearSafety();
-          fallbackRef.current = window.setTimeout(() => {
-            runExit();
-          }, 700);
-        }, 0.4);
-
-      clearSafety();
-      safetyRef.current = window.setTimeout(() => {
-        runExit();
-      }, 2200);
+      router.push(href);
     },
-    [router, runExit],
+    [router],
   );
 
   useEffect(() => {
-    runExit();
     window.scrollTo(0, 0);
-  }, [pathname, runExit]);
-
-  useEffect(() => {
-    const onClick = (event: MouseEvent) => {
-      if (
-        event.defaultPrevented ||
-        event.button !== 0 ||
-        event.metaKey ||
-        event.ctrlKey ||
-        event.shiftKey ||
-        event.altKey
-      ) {
-        return;
-      }
-      const element = event.target as Element | null;
-      const anchor = element?.closest?.("a");
-      if (!anchor || !anchor.closest(".oh-public")) return;
-      if (anchor.target && anchor.target !== "_self") return;
-      if (anchor.hasAttribute("download")) return;
-      const raw = anchor.getAttribute("href");
-      if (!raw || !raw.startsWith("/") || raw.startsWith("//")) return;
-      const url = new URL(raw, window.location.href);
-      if (
-        url.pathname.startsWith("/cliente") ||
-        url.pathname.startsWith("/admin") ||
-        url.pathname.startsWith("/api")
-      ) {
-        return;
-      }
-      if (
-        url.pathname === window.location.pathname &&
-        url.search === window.location.search
-      ) {
-        return;
-      }
-      event.preventDefault();
-      event.stopPropagation();
-      navigate(raw);
-    };
-    document.addEventListener("click", onClick, true);
-    return () => document.removeEventListener("click", onClick, true);
-  }, [navigate]);
-
-  useEffect(() => () => clearSafety(), []);
+  }, [pathname]);
 
   const contextValue = useMemo(() => ({ navigate }), [navigate]);
 
@@ -357,28 +217,6 @@ export function PublicShell({ children }: { children: ReactNode }) {
       <div className="oh-public">
         <OhLoader />
         <OhNavbar />
-        <div
-          ref={overlayRef}
-          className="oh-transition"
-          aria-hidden="true"
-        >
-          <span className="oh-transition-ring" />
-          <span className="oh-transition-ring" />
-          <span className="oh-transition-mark">
-            <Image
-              src="/brand/openheimer-simbolo-areia.svg"
-              alt=""
-              width={72}
-              height={72}
-            />
-          </span>
-        </div>
-        <Suspense fallback={null}>
-          <SearchWatcher onSearchChange={runExit} />
-        </Suspense>
-        <span className="oh-sr-only" role="status" aria-live="polite">
-          {t.transition.label}
-        </span>
         <main id="conteudo" className="oh-main">
           <div key={pathname} className="oh-route-view">
             {children}

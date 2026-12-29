@@ -275,6 +275,7 @@ export const en: Dictionary = {
     tabsAria: "Portfolio sections",
     tabs: {
       projects: "Projects",
+      models: "Templates",
       about: "About me",
       certificates: "Certificates",
     },

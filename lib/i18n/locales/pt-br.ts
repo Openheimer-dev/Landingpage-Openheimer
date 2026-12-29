@@ -277,6 +277,7 @@ export const ptBr: Dictionary = {
     tabsAria: "Seções do portfólio",
     tabs: {
       projects: "Projetos",
+      models: "Modelos",
       about: "Sobre mim",
       certificates: "Certificados",
     },

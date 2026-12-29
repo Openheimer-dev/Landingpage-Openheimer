@@ -7,6 +7,7 @@ import {
   ArrowUpRight,
   Award,
   FolderKanban,
+  LayoutTemplate,
   Sparkles,
   UserRound,
 } from "lucide-react";
@@ -14,19 +15,22 @@ import { projects } from "@/lib/content";
 import { useI18n } from "@/lib/i18n/context";
 import { LazyProjectVideo } from "./lazy-video";
 import { OhCertificateGallery } from "./oh-certificate-gallery";
+import { NicheModelsSection } from "./niche-models";
 import { PublicPage } from "./public-page";
 
-type TabId = "projetos" | "sobre" | "certificados";
+type TabId = "projetos" | "modelos" | "sobre" | "certificados";
 
 export function PortfolioView({ initialTab }: { initialTab?: string }) {
   const { locale, t } = useI18n();
   const reduced = useReducedMotion();
   const initial: TabId =
-    initialTab === "sobre"
-      ? "sobre"
-      : initialTab === "certificados"
-        ? "certificados"
-        : "projetos";
+    initialTab === "modelos"
+      ? "modelos"
+      : initialTab === "sobre"
+        ? "sobre"
+        : initialTab === "certificados"
+          ? "certificados"
+          : "projetos";
   const [tab, setTab] = useState<TabId>(initial);
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
@@ -41,6 +45,12 @@ export function PortfolioView({ initialTab }: { initialTab?: string }) {
       label: t.portfolio.tabs.projects,
       icon: FolderKanban,
       count: String(projects.length).padStart(2, "0"),
+    },
+    {
+      id: "modelos",
+      label: t.portfolio.tabs.models,
+      icon: LayoutTemplate,
+      count: "05",
     },
     {
       id: "sobre",
@@ -223,6 +233,10 @@ export function PortfolioView({ initialTab }: { initialTab?: string }) {
                     </a>
                   </div>
                 </div>
+              )}
+
+              {tab === "modelos" && (
+                <NicheModelsSection headingId="oh-portfolio-niches-title" />
               )}
 
               {tab === "sobre" && (

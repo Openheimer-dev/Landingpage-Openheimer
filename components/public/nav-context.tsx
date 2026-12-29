@@ -6,10 +6,13 @@ type PublicNavContextValue = {
   navigate: (href: string) => void;
 };
 
+/**
+ * O PublicShell fornece o navigate real (router.push do Next, sem reload).
+ * O padrão é no-op de propósito: nada aqui deve forçar recarregamento
+ * completo da página (window.location) numa troca de aba/idioma.
+ */
 export const PublicNavContext = createContext<PublicNavContextValue>({
-  navigate: (href: string) => {
-    if (typeof window !== "undefined") window.location.href = href;
-  },
+  navigate: () => {},
 });
 
 export function usePublicNav() {

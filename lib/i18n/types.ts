@@ -135,6 +135,7 @@ export type Dictionary = {
     tabsAria: string;
     tabs: {
       projects: string;
+      models: string;
       about: string;
       certificates: string;
     };
