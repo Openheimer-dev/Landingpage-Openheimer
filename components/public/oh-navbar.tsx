@@ -175,13 +175,6 @@ export function OhNavbar() {
               <span>{t.nav.clientPortal}</span>
             </Link>
             <OhLanguageSwitcher />
-            <Link
-              href={`/${locale}/contato`}
-              className="oh-btn oh-btn--sand oh-nav-cta"
-            >
-              {t.nav.contactCta}
-              <ArrowUpRight size={16} aria-hidden="true" />
-            </Link>
             <button
               ref={toggleRef}
               type="button"
@@ -232,14 +225,6 @@ export function OhNavbar() {
               onSelect={() => setOpen(false)}
             />
             <div className="oh-mobile-menu-actions">
-              <Link
-                href={`/${locale}/contato`}
-                className="oh-btn oh-btn--sand"
-                onClick={() => setOpen(false)}
-              >
-                {t.nav.contactCta}
-                <ArrowUpRight size={17} aria-hidden="true" />
-              </Link>
               <Link
                 href="/cliente/entrar"
                 className="oh-btn oh-btn--ghost"
