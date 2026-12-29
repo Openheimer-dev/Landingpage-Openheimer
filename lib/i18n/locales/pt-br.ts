@@ -189,12 +189,12 @@ export const ptBr: Dictionary = {
     ariaLabel: "Falar pelo WhatsApp sobre um site para o meu negócio",
   },
   about: {
-    eyebrow: "Muito além do visual",
-    title: "Design que impressiona. Tecnologia que entrega.",
-    signature: "Onde a ideia encontra a sua melhor forma.",
-    lead: "Sou desenvolvedor web e designer UI/UX. Uno criatividade, estratégia e tecnologia para transformar ideias em experiências digitais funcionais e visualmente marcantes.",
-    p1: "Desenvolvo cada projeto considerando seus objetivos e as pessoas que vão utilizá-lo. Meu trabalho une estética, funcionalidade e uma navegação intuitiva.",
-    p2: "Cuido de cada detalhe, da primeira conversa ao acabamento da interface, para entregar uma experiência que represente você.",
+    eyebrow: "Prazer, somos a Openheimer",
+    title: "Seu negócio no Google. Seus pedidos no WhatsApp.",
+    signature: "Pequeno negócio, grande presença.",
+    lead: "A Openheimer faz sites para lojas e negócios locais: salões, clínicas, malharias, barbearias e qualquer comércio que vive de cliente da região. Site profissional, com a cara da sua marca, feito para ser encontrado no Google e transformar visita em pedido ou agendamento no WhatsApp.",
+    p1: "Nada de modelo genérico copiado de agência grande. Cada site nasce da identidade do seu negócio — suas cores, suas fotos, seus serviços — e você aprova cada etapa antes de ir ao ar. Sem você aprovar, nada é publicado.",
+    p2: "Depois da entrega, a gente continua junto: manutenção, segurança verificada todo dia, ajustes mensais e um relatório no seu e-mail mostrando visitas e cliques no WhatsApp. Você cuida do negócio; do site, cuidamos nós.",
     processLink: "Conheça o processo",
   },
   services: {
@@ -479,7 +479,7 @@ export const ptBr: Dictionary = {
       metaTitle:
         "Planos e preços de sites | Miguel de Cassio Openheimer",
       metaDesc:
-        "Planos para sites de negócios locais: Essencial a partir de R$ 397 + R$ 19,99/mês e Premium SaaS a partir de R$ 897 + R$ 79,99/mês, com proposta personalizada.",
+        "Planos para sites de negócios locais: Essencial a partir de R$ 397 + R$ 19,99/mês e Premium SaaS sob consulta, com proposta personalizada.",
     },
     about: {
       title: "Design que impressiona. Tecnologia que entrega.",

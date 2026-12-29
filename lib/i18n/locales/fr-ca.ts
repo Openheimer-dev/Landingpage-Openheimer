@@ -194,12 +194,12 @@ export const frCa: Dictionary = {
     ariaLabel: "Discuter sur WhatsApp d'un site web pour mon commerce",
   },
   about: {
-    eyebrow: "Bien au-delà du visuel",
-    title: "Un design qui impressionne. Une technologie qui livre.",
-    signature: "Là où l'idée trouve sa meilleure forme.",
-    lead: "Je suis développeur web et designer UI/UX. J'unis créativité, stratégie et technologie pour transformer les idées en expériences numériques fonctionnelles et visuellement marquantes.",
-    p1: "Je conçois chaque projet en tenant compte de vos objectifs et des personnes qui l'utiliseront. Mon travail réunit esthétique, fonctionnalité et navigation intuitive.",
-    p2: "Je soigne chaque détail, de la première conversation à la finition de l'interface, pour livrer une expérience qui vous représente.",
+    eyebrow: "Enchanté, nous sommes Openheimer",
+    title: "Votre commerce sur Google. Vos commandes sur WhatsApp.",
+    signature: "Petit commerce, grande présence.",
+    lead: "Openheimer crée des sites web pour les boutiques et commerces locaux : salons, cliniques, ateliers de confection, barbiers et tout commerce qui vit de sa clientèle de quartier. Un site professionnel, à l'image de votre marque, conçu pour être trouvé sur Google et transformer les visites en commandes ou rendez-vous sur WhatsApp.",
+    p1: "Aucun modèle générique copié d'une grande agence. Chaque site naît de l'identité de votre commerce — vos couleurs, vos photos, vos services — et vous approuvez chaque étape avant la mise en ligne. Rien n'est publié sans votre accord.",
+    p2: "Après la livraison, on reste à vos côtés : maintenance, sécurité vérifiée chaque jour, ajustements mensuels et un rapport dans votre boîte courriel avec les visites et les clics WhatsApp. Vous gérez le commerce; nous, on s'occupe du site.",
     processLink: "Découvrir le processus",
   },
   services: {
@@ -500,7 +500,7 @@ export const frCa: Dictionary = {
       metaTitle:
         "Forfaits et prix de sites web | Miguel de Cassio Openheimer",
       metaDesc:
-        "Forfaits de sites web pour commerces locaux : Essencial à partir de R$ 397 + R$ 19,99/mois et Premium SaaS à partir de R$ 897 + R$ 79,99/mois.",
+        "Forfaits de sites web pour commerces locaux : Essencial à partir de R$ 397 + R$ 19,99/mois et Premium SaaS sur mesure.",
     },
     about: {
       title: "Un design qui impressionne. Une technologie qui livre.",

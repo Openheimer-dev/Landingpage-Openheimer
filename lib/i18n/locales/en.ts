@@ -187,12 +187,12 @@ export const en: Dictionary = {
     ariaLabel: "Chat on WhatsApp about a website for my business",
   },
   about: {
-    eyebrow: "Far beyond aesthetics",
-    title: "Design that inspires. Technology that delivers.",
-    signature: "Where the vision finds its sharpest form.",
-    lead: "I am a web developer and UI/UX designer. I bring together creativity, engineering and product strategy to craft digital experiences that are functional, memorable and visually refined.",
-    p1: "I develop every project around your strategic goals and the people who will actually interact with it. My work unites elegance, speed and frictionless navigation.",
-    p2: "I take ownership of every single detail, from initial architectural planning to fine UI polish, delivering a digital presence that truly represents you.",
+    eyebrow: "Nice to meet you, we are Openheimer",
+    title: "Your business on Google. Your orders on WhatsApp.",
+    signature: "Small business, big presence.",
+    lead: "Openheimer builds websites for local shops and businesses: salons, clinics, knitwear makers, barbershops and any trade that lives on nearby customers. A professional site with your brand's face, made to be found on Google and turn visits into WhatsApp orders and bookings.",
+    p1: "No generic template copied from a big agency. Every site is born from your business identity — your colors, your photos, your services — and you approve each step before it goes live. Nothing is published without your approval.",
+    p2: "After delivery, we stay with you: maintenance, security checked every day, monthly tweaks and a report in your inbox showing visits and WhatsApp clicks. You run the business; we take care of the site.",
     processLink: "Discover my process",
   },
   services: {
@@ -476,7 +476,7 @@ export const en: Dictionary = {
       eyebrow: "Plans & investment",
       metaTitle: "Website plans and pricing | Miguel de Cassio Openheimer",
       metaDesc:
-        "Website plans for local businesses: Essencial from R$ 397 + R$ 19.99/month and Premium SaaS from R$ 897 + R$ 79.99/month.",
+        "Website plans for local businesses: Essencial from R$ 397 + R$ 19.99/month and Premium SaaS with a custom quote.",
     },
     about: {
       title: "Design that inspires. Technology that delivers.",

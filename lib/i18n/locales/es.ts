@@ -189,12 +189,12 @@ export const es: Dictionary = {
     ariaLabel: "Hablar por WhatsApp sobre un sitio web para mi negocio",
   },
   about: {
-    eyebrow: "Mucho más allá de lo visual",
-    title: "Diseño que impresiona. Tecnología que entrega.",
-    signature: "Donde la idea encuentra su mejor forma.",
-    lead: "Soy desarrollador web y diseñador UI/UX. Uno creatividad, estrategia y tecnología para transformar ideas en experiencias digitales funcionales y visualmente memorables.",
-    p1: "Desarrollo cada proyecto considerando tus objetivos y a las personas que lo van a utilizar. Mi trabajo une estética, funcionalidad y una navegación intuitiva.",
-    p2: "Cuido cada detalle, desde la primera conversación hasta el acabado de la interfaz, para entregar una experiencia que te represente.",
+    eyebrow: "Mucho gusto, somos Openheimer",
+    title: "Tu negocio en Google. Tus pedidos en WhatsApp.",
+    signature: "Negocio pequeño, gran presencia.",
+    lead: "Openheimer hace sitios web para tiendas y negocios locales: salones, clínicas, talleres de confección, barberías y cualquier comercio que vive de clientes de la zona. Un sitio profesional, con la cara de tu marca, hecho para aparecer en Google y convertir visitas en pedidos o reservas por WhatsApp.",
+    p1: "Nada de modelo genérico copiado de una agencia grande. Cada sitio nace de la identidad de tu negocio — tus colores, tus fotos, tus servicios — y apruebas cada etapa antes de publicarlo. Sin tu aprobación, nada sale en línea.",
+    p2: "Después de la entrega, seguimos contigo: mantenimiento, seguridad verificada todos los días, ajustes mensuales y un informe en tu correo con visitas y clics en WhatsApp. Tú cuidas el negocio; del sitio nos encargamos nosotros.",
     processLink: "Conocer el proceso",
   },
   services: {
@@ -479,7 +479,7 @@ export const es: Dictionary = {
       metaTitle:
         "Planes y precios de sitios web | Miguel de Cassio Openheimer",
       metaDesc:
-        "Planes de sitios web para negocios locales: Essencial desde R$ 397 + R$ 19,99/mes y Premium SaaS desde R$ 897 + R$ 79,99/mes.",
+        "Planes de sitios web para negocios locales: Essencial desde R$ 397 + R$ 19,99/mes y Premium SaaS a medida.",
     },
     about: {
       title: "Diseño que impresiona. Tecnología que entrega.",
