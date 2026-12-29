@@ -1690,8 +1690,9 @@ html[data-oh-loader-seen="1"] .oh-loader {
 }
 
 .oh-tabs {
-  display: inline-flex;
+  display: flex;
   align-items: center;
+  justify-content: flex-start;
   gap: var(--oh-space-1);
   padding: var(--oh-space-1);
   border-radius: 999px;
@@ -1700,8 +1701,12 @@ html[data-oh-loader-seen="1"] .oh-loader {
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   max-width: 100%;
+  min-width: 0;
   overflow-x: auto;
+  overflow-y: hidden;
   scrollbar-width: none;
+  scroll-padding-inline: var(--oh-space-1);
+  -webkit-overflow-scrolling: touch;
 }
 
 .oh-tabs::-webkit-scrollbar {
@@ -1710,6 +1715,7 @@ html[data-oh-loader-seen="1"] .oh-loader {
 
 .oh-tab {
   display: inline-flex;
+  flex: 0 0 auto;
   align-items: center;
   gap: var(--oh-space-1);
   height: 38px;
@@ -2828,8 +2834,12 @@ html[data-oh-loader-seen="1"] .oh-loader {
 
   .oh-tabs-bar {
     flex-direction: column;
-    align-items: flex-start;
+    align-items: stretch;
     gap: var(--oh-space-1);
+  }
+
+  .oh-tabs {
+    width: 100%;
   }
 
   .oh-tabs-note {
@@ -2932,8 +2942,26 @@ html[data-oh-loader-seen="1"] .oh-loader {
     padding: var(--oh-space-2);
   }
 
+  .oh-tabs {
+    gap: 2px;
+    padding: 4px;
+  }
+
   .oh-tab {
-    padding: 0 var(--oh-space-2);
+    flex: 1 1 0;
+    min-width: 0;
+    justify-content: center;
+    padding: 0 2px;
+    font-size: 10px;
+    gap: 2px;
+    letter-spacing: -0.02em;
+  }
+
+  .oh-tab-count {
+    min-width: 16px;
+    height: 16px;
+    padding: 0 3px;
+    font-size: 8px;
   }
 }
 
