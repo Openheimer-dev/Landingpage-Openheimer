@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { siteConfig } from "@/lib/site-config";
 import { supportedLocales, localeLabels } from "@/lib/i18n/config";
 
-const paths = ["", "/sobre", "/servicos", "/portfolio", "/planos", "/contato"];
+const paths = ["", "/servicos", "/portfolio", "/contato", "/faq"];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = siteConfig.url || "https://openpage-blush.vercel.app";

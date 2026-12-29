@@ -2,24 +2,26 @@ import type { Dictionary } from "../types";
 
 export const frCa: Dictionary = {
   meta: {
-    title: "Miguel de Cassio Openheimer | Développement Web & Design UI/UX",
+    title:
+      "Miguel de Cassio Openheimer | Développement web, automatisation et cybersécurité",
     description:
-      "Je conçois des sites Web modernes et des interfaces intuitives et performantes. Découvrez mes services de développement, maintenance, design Web et UI/UX.",
+      "Design web, développement full stack, automatisation et cybersécurité défensive pour transformer les idées en expériences numériques claires, rapides et fiables.",
     ogLocale: "fr_CA",
   },
   skipLink: "Passer au contenu principal",
   nav: {
     home: "Accueil",
-    about: "À propos",
     services: "Services",
-    projects: "Projets",
-    plans: "Forfaits",
+    portfolio: "Portfolio",
     contact: "Contact",
+    contactCta: "Entrer en contact",
+    faq: "FAQ",
     clientPortal: "Espace client",
     openMenu: "Ouvrir le menu",
     closeMenu: "Fermer le menu",
     mainNavAria: "Navigation principale",
     mobileNavAria: "Navigation mobile",
+    back: "Retour",
   },
   languageSwitcher: {
     label: "Langue",
@@ -29,105 +31,166 @@ export const frCa: Dictionary = {
     spanish: "Español",
     french: "Français (Canada)",
   },
+  loader: {
+    label: "Chargement de l'expérience Openheimer",
+    loading: "Préparation de l'orbite",
+    ready: "Prêt",
+  },
+  transition: {
+    label: "Navigation",
+  },
   hero: {
-    eyebrow: "DESIGN • DÉVELOPPEMENT • EXPÉRIENCE NUMÉRIQUE",
-    titleLines: ["Votre présence en ligne", "mérite d'aller au-delà", "de l'ordinaire."],
+    eyebrow: "DESIGN • FULL STACK • AUTOMATISATION • CYBERSÉCURITÉ",
+    titleLines: [
+      "Votre présence numérique",
+      "mérite d'aller au-delà",
+      "de l'ordinaire.",
+    ],
     description:
-      "Je transforme les idées en expériences numériques remarquables. Je conçois des sites Web modernes, des interfaces intuitives et des solutions taillées sur mesure pour valoriser votre marque.",
-    cta: "Lancer mon projet",
+      "Je transforme les idées en expériences numériques distinctes. Je conçois des sites modernes, des interfaces intuitives, des automatisations et des revues de sécurité pensées pour valoriser et soutenir votre marque.",
+    cta: "Démarrer mon projet",
     secondaryCta: "Explorer les services",
-    microcopy: "Du concept initial jusqu'au moindre détail.",
-    scrollHint: "Découvrir mes réalisations",
-    tagline: "Design et développement conçus par mes soins.",
+    microcopy: "Du premier concept jusqu'au moindre détail.",
+    scrollHint: "Explorer le portfolio",
+    tagline: "Design et développement, conçus par moi.",
+    availability: "Ouvert aux nouveaux projets",
+    sceneLabel: "Sculpture orbitale abstraite en sable et bleu marine",
   },
   homePaths: {
-    title: "Découvrez mes réalisations.",
+    title: "Choisissez la prochaine étape.",
+    kicker: "NAVIGATION RAPIDE",
     services: {
-      title: "Mes services",
-      desc: "Sites Web, interfaces ergonomiques et maintenance continue.",
-      cta: "Explorer",
+      title: "Services",
+      desc: "Design web, full stack, automatisation et sécurité.",
+      cta: "Voir les services",
     },
-    projects: {
-      title: "Projets",
-      desc: "Découvrez GStudy et ma démarche de conception.",
-      cta: "Explorer",
+    portfolio: {
+      title: "Portfolio",
+      desc: "GStudy, à propos de moi et treize certificats réels.",
+      cta: "Ouvrir le portfolio",
     },
-    plans: {
-      title: "Forfaits",
-      desc: "Trouvez l'offre idéale pour concrétiser votre vision.",
-      cta: "Explorer",
+    faq: {
+      title: "FAQ",
+      desc: "Devis, délais, maintenance et sécurité.",
+      cta: "Lire les réponses",
     },
   },
   about: {
-    eyebrow: "BIEN AU-DELÀ DU VISUEL",
-    title: "Un design marquant. Une technologie fiable.",
-    signature: "Là où l'idée prend sa plus belle forme.",
-    lead: "Je suis développeur Web et designer UI/UX. J'allie créativité, stratégie de produit et rigueur technique pour concevoir des expériences numériques fluides, durables et élégantes.",
-    p1: "Je développe chaque mandat en plaçant au centre vos objectifs d'affaires et l'ergonomie vécue par vos utilisateurs. Mon approche concilie esthétique soignée, vitesse et clarté.",
-    p2: "Je prends en charge chaque détail avec attention, du premier échange jusqu'aux finitions de l'interface, afin d'offrir une vitrine fidèle à votre identité.",
-    processLink: "Découvrir ma démarche",
+    eyebrow: "Bien au-delà du visuel",
+    title: "Un design qui impressionne. Une technologie qui livre.",
+    signature: "Là où l'idée trouve sa meilleure forme.",
+    lead: "Je suis développeur web et designer UI/UX. J'unis créativité, stratégie et technologie pour transformer les idées en expériences numériques fonctionnelles et visuellement marquantes.",
+    p1: "Je conçois chaque projet en tenant compte de vos objectifs et des personnes qui l'utiliseront. Mon travail réunit esthétique, fonctionnalité et navigation intuitive.",
+    p2: "Je soigne chaque détail, de la première conversation à la finition de l'interface, pour livrer une expérience qui vous représente.",
+    processLink: "Découvrir le processus",
   },
   services: {
-    eyebrow: "CE QUE JE RÉALISE POUR VOUS",
-    title: "Des solutions numériques pour chaque étape de votre croissance.",
+    eyebrow: "Ce que je peux faire pour vous",
+    title: "Des solutions numériques pour chaque étape de votre marque.",
     description:
-      "Explorez l'ensemble des expertises que je mets à votre disposition pour concevoir, enrichir et maintenir votre présence Web.",
+      "Du design au code, de l'automatisation à la protection de ce qui est déjà en ligne : choisissez un point de départ et recevez une proposition sur mesure.",
+    deliverablesLabel: "Ce que je livre",
     items: [
       {
-        title: "Création de Sites Web",
-        description:
-          "Votre projet mérite un espace d'exception sur le Web. Je bâtis des sites modernes, réactifs et sur mesure, conjuguant haute performance, identité forte et ergonomie.",
-        cta: "Créer mon site Web",
-        message: "Bonjour Miguel! J'aimerais obtenir une soumission pour la création d'un site Web.",
-      },
-      {
-        title: "Maintenance Web",
-        description:
-          "Assurez la pérennité de votre plateforme numérique. Mises à niveau, correctifs de sécurité, optimisations de vitesse et évolution technique continue.",
-        cta: "Demander de la maintenance",
-        message: "Bonjour Miguel! J'aimerais en savoir plus sur vos services de maintenance Web.",
-      },
-      {
         title: "Design Web",
+        tagline: "Identité, interface et clarté sur chaque écran.",
         description:
-          "Une identité visuelle qui communique avec justesse. Je conçois des maquettes originales alliant direction artistique, typographie soignée et clarté d'information.",
-        cta: "Découvrir le design Web",
-        message: "Bonjour Miguel! J'aimerais échanger au sujet du design Web.",
+          "Des mises en page sur mesure qui unissent identité visuelle, hiérarchie et stratégie pour que votre marque communique avant même les mots.",
+        deliverables: [
+          "Direction visuelle, couleurs et typographie",
+          "Mises en page responsives pour pages et campagnes",
+          "Prototypes navigables et composants réutilisables",
+          "Transfert organisé pour le développement",
+        ],
+        cta: "Demander un devis",
+        message: "Bonjour ! J'aimerais demander un devis pour le Design Web.",
       },
       {
-        title: "Design UI/UX",
+        title: "Développement Full Stack",
+        tagline: "Du front à la base de données, avec performance et soin.",
         description:
-          "Chaque interaction compte. J'élabore des interfaces ergonomiques et des parcours utilisateurs intuitifs qui rendent la navigation naturelle et agréable.",
-        cta: "Concevoir mon interface",
-        message: "Bonjour Miguel! J'aimerais discuter d'un mandat en design UI/UX.",
+          "Sites, plateformes et applications sur mesure avec un front-end moderne, des API, une authentification et une base de données — pensés pour évoluer en sécurité.",
+        deliverables: [
+          "Sites et landing pages haute performance",
+          "Applications web et tableaux de bord administratifs",
+          "API, authentification et intégration de base de données",
+          "Maintenance évolutive et corrections",
+        ],
+        cta: "Demander un devis",
+        message:
+          "Bonjour ! J'aimerais demander un devis pour le Développement Full Stack.",
+      },
+      {
+        title: "Automatisation",
+        tagline: "Moins de travail répétitif, plus de temps pour l'essentiel.",
+        description:
+          "Des flux et intégrations qui connectent les outils, organisent les données et réduisent les tâches manuelles dans votre quotidien.",
+        deliverables: [
+          "Cartographie des processus répétitifs",
+          "Intégrations entre outils et API",
+          "Routines planifiées, notifications et rapports",
+          "Documentation et suivi du flux",
+        ],
+        cta: "Demander un devis",
+        message: "Bonjour ! J'aimerais demander un devis pour l'Automatisation.",
+      },
+      {
+        title: "Cybersécurité",
+        tagline: "Revue défensive et bonnes pratiques pour réduire les risques.",
+        description:
+          "Évaluation défensive des applications et de l'infrastructure, avec des recommandations pratiques de durcissement et de bonnes pratiques de sécurité. L'objectif est de réduire la surface de risque et d'améliorer la posture de sécurité, sans promettre une protection totale.",
+        deliverables: [
+          "Revue de configuration, permissions et authentification",
+          "Durcissement des serveurs, en-têtes et dépendances",
+          "Liste de bonnes pratiques et plan de correction",
+          "Conseils sur les sauvegardes, la surveillance et la réponse aux incidents",
+        ],
+        cta: "Demander un devis",
+        message: "Bonjour ! J'aimerais demander un devis pour la Cybersécurité.",
       },
     ],
   },
   portfolio: {
-    eyebrow: "PROJETS SÉLECTIONNÉS",
-    title: "Une idée. De nouveaux horizons.",
+    eyebrow: "Projets sélectionnés",
+    title: "Une idée. De nouveaux possibles.",
     description:
-      "Découvrez l'une des réalisations que j'ai développées, combinant conception graphique, performance technique et souci du détail.",
-    editorialNote: "Conception réfléchie.\nExpériences de caractère.",
-    featuredEyebrow: "PROJET EN VEDETTE",
-    featuredTitle: "Une nouvelle manière d'apprendre et d'étudier.",
+      "Explorez les projets que j'ai développés, découvrez mon processus et consultez les certificats réels qui soutiennent le travail.",
+    editorialNote: "Design avec intention.\nExpériences avec identité.",
+    featuredEyebrow: "Projet en vedette",
+    featuredTitle: "Une nouvelle façon d'étudier.",
     visitCta: "Visiter GStudy",
-    previewCta: "Aperçu dans le navigateur",
+    previewCta: "Voir la vidéo du projet",
     closePreview: "Fermer l'aperçu",
-    previewNote: "Présentation de la plateforme · démonstration interactive accessible",
+    previewNote: "Présentation du projet avec capture réelle",
+    tabsAria: "Sections du portfolio",
+    tabs: {
+      projects: "Projets",
+      about: "À propos de moi",
+      certificates: "Certificats",
+    },
     project: {
       category: "Plateforme éducative",
       description:
-        "Un environnement numérique structuré et immersif, pensé pour rendre l'étude plus efficace, organisée et motivante.",
+        "Une expérience numérique créée pour rendre l'étude plus organisée, intuitive et engageante.",
+      videoLabel: "Vidéo de démonstration GStudy",
+      playVideo: "Lire la vidéo",
+      pauseVideo: "Mettre la vidéo en pause",
+      liveLabel: "Projet réel",
+      stackLabel: "Orientation",
+      stackValue: "Expérience d'étude",
+      roleLabel: "Rôle",
+      roleValue: "Design et développement",
+      statusLabel: "Statut",
+      statusValue: "Disponible en ligne",
     },
   },
   certificates: {
-    eyebrow: "SAVOIR ET PERFECTIONNEMENT",
-    title: "Apprendre. Bâtir. Évoluer.",
+    eyebrow: "Connaissance en évolution",
+    title: "Apprendre. Créer. Évoluer.",
     description:
-      "L'excellence dans les expériences numériques repose sur l'apprentissage soutenu, la pratique rigoureuse et la maîtrise des technologies d'avant-garde.",
-    statusCompleted: "Complété",
-    completedTooltip: "Module d'apprentissage validé avec document officiel de réussite",
+      "Le développement de bonnes expériences numériques commence par la connaissance, la pratique et l'amélioration continue.",
+    statusCompleted: "Terminé",
+    completedTooltip: "Module d'apprentissage terminé avec certificat officiel",
     featuredLabel: "En vedette",
     categories: {
       all: "Tous",
@@ -135,236 +198,214 @@ export const frCa: Dictionary = {
       security: "Cybersécurité",
       dev: "Développement",
       ai: "Intelligence artificielle",
-      cloud: "Infonuagique",
-      data: "Données & analytique",
+      cloud: "Nuage",
+      data: "Données",
     },
     modal: {
-      issuerLabel: "Établissement émetteur",
-      completedAtLabel: "Complété le",
+      issuerLabel: "Organisme émetteur",
+      completedAtLabel: "Terminé le",
       statusLabel: "Statut",
-      verifyOnIssuer: "Vérifier auprès de l'émetteur",
+      verifyOnIssuer: "Vérifier chez l'émetteur",
       openOriginalPdf: "Ouvrir le PDF original",
       closeAria: "Fermer le certificat",
-      zoomAria: "Agrandir le document",
+      zoomAria: "Agrandir le certificat",
+      zoomIn: "Agrandir",
+      zoomOut: "Réduire",
     },
   },
   process: {
-    eyebrow: "MA MÉTHODOLOGIE",
-    title: "Du premier échange au déploiement en ligne.",
+    eyebrow: "Comment ça marche",
+    title: "Du premier contact au résultat final.",
     steps: [
       {
         title: "Découverte",
         description:
-          "J'analyse vos objectifs, vos publics cibles et ce qui distingue singulièrement votre proposition de valeur.",
+          "Je comprends votre idée, vos objectifs et ce qui rend votre projet unique.",
       },
       {
         title: "Planification",
         description:
-          "J'établis l'architecture de contenu, l'orientation visuelle et les composantes technologiques requises.",
+          "Je définis la structure, la direction visuelle et les fonctionnalités nécessaires.",
       },
       {
-        title: "Création & Code",
+        title: "Création",
         description:
-          "Je donne vie au projet par un code propre et des interfaces raffinées, en assurant une accessibilité exemplaire.",
+          "Je transforme la planification en expérience numérique, en soignant l'esthétique et l'utilisabilité.",
       },
       {
-        title: "Lancement & Évolution",
+        title: "Livraison et évolution",
         description:
-          "Mise en production sécurisée, accompagnée de suivi technique, de maintenance et d'améliorations continues.",
+          "Votre projet prend vie, avec des possibilités de maintenance, d'améliorations et de nouvelles fonctionnalités.",
       },
     ],
   },
   differentials: {
-    eyebrow: "CHAQUE DÉTAIL COMPTE",
-    title: "Bien plus qu'un simple site Web. L'ouverture de nouvelles opportunités.",
+    eyebrow: "Chaque détail compte",
+    title:
+      "Il ne s'agit pas seulement de créer un site. Il s'agit de créer des possibilités.",
     items: [
       {
-        title: "Design réfléchi",
+        title: "Design avec intention",
         description:
-          "Chaque élément visuel remplit une fonction précise. L'esthétique soutient l'efficacité de votre message.",
+          "Chaque choix visuel a une raison. Esthétique et stratégie travaillent ensemble pour communiquer votre marque.",
       },
       {
-        title: "Réactivité sans compromis",
+        title: "Expériences responsives",
         description:
-          "Des interfaces pensées d'abord pour mobile et fluides sur tous les types d'écrans, du téléphone au grand moniteur.",
+          "Des interfaces qui s'adaptent à différents appareils, en conservant cohérence et facilité d'utilisation.",
       },
       {
-        title: "Rigueur des finitions",
+        title: "Attention aux détails",
         description:
-          "De la précision typographique aux micro-interactions, chaque geste contribue à une expérience de haute qualité.",
+          "De la typographie aux micro-interactions, chaque élément contribue à une expérience plus raffinée.",
       },
       {
         title: "Solutions personnalisées",
         description:
-          "Aucun modèle préfabriqué impersonnel. Chaque projet est façonné selon vos besoins et vos ambitions d'affaires.",
+          "Chaque projet est pensé en fonction de votre identité, de vos objectifs et de vos besoins.",
       },
     ],
-  },
-  pricing: {
-    eyebrow: "INVESTISSEMENT STRATÉGIQUE",
-    title: "Des forfaits pensés pour propulser votre marque.",
-    description:
-      "Choisissez l'infrastructure numérique adaptée à la maturité de votre entreprise. Clarté contractuelle, technologies de pointe et accompagnement soutenu.",
-    durationLegend: "Horizon estimé du projet",
-    yearSingular: "an d'engagement",
-    yearPlural: "ans d'engagement",
-    featuredBadge: "Le Plus Complet",
-    quoteBadge: "Sur mesure",
-    quoteDescription: "Proposition personnalisée selon l'envergure et les objectifs de votre entreprise",
-    perMonth: "",
-    freeMonthBadge: "",
-    currencyNotice:
-      "Propositions commerciales personnalisées selon la portée technique et votre région.",
-    saasInfoTitle: "Qu'est-ce qu'une solution SaaS intégrée et quelle valeur apporte-t-elle?",
-    plans: {
-      essencial: {
-        name: "Essencial",
-        description:
-          "Propulsez votre entreprise en ligne avec une présence numérique moderne, percutante et responsive.",
-        cta: "Demander une soumission",
-        items: [
-          "Site web professionnel réactif optimisé pour tous les écrans.",
-          "Design exclusif adapté à votre identité visuelle distincte.",
-          "Nom de domaine inclus dans la soumission.",
-          "Hébergement infonuagique haute performance et certificat SSL (HTTPS).",
-          "Intégration directe avec WhatsApp et réseaux sociaux.",
-          "Maintenance préventive continue et correctifs de sécurité.",
-          "Support technique réactif pendant toute la durée du contrat.",
-        ],
-      },
-      premium: {
-        name: "Premium SaaS",
-        description:
-          "Un site d'envergure combiné à une application intelligente de gestion autonome pour votre entreprise.",
-        cta: "Demander une soumission",
-        items: [
-          "Site web sur mesure aux finitions de premier ordre.",
-          "Nom de domaine et infrastructure cloud gérée de bout en bout.",
-          "Sécurité SSL cryptographique et gestion des accès renforcée.",
-          "Module de prise de rendez-vous en ligne et gestion d'horaires.",
-          "Tableau de bord administratif réservé au propriétaire.",
-          "Gestion centralisée des clients, services et disponibilités.",
-          "Fiches et gestion des professionnels et intervenants.",
-          "Base de données PostgreSQL haute fiabilité avec authentification robuste.",
-          "Rapports de performance et données d'activité en temps réel.",
-          "Maintenance évolutive et mises à jour continues du système.",
-          "Support technique prioritaire garanti tout au long du mandat.",
-        ],
-      },
-    },
-    conditions: [
-      "Nom de domaine, hébergement infonuagique géré et maintenance continue inclus dans la proposition convenue.",
-      "Développement conçu et déployé sur mesure selon vos exigences techniques.",
-      "Fonctionnalités et intégrations avancées disponibles sur demande.",
-      "Soumission personnalisée sans engagement avec analyse détaillée de vos besoins.",
-    ],
-    planMessage: (planName, duration) =>
-      duration
-        ? `Bonjour Miguel de Cassio Openheimer! J'aimerais demander une soumission pour le forfait ${planName}, avec un terme estimé de ${duration} an(s).`
-        : `Bonjour Miguel de Cassio Openheimer! J'aimerais demander une soumission pour le forfait ${planName}.`,
-  },
-  testimonials: {
-    eyebrow: "EXPÉRIENCES PARTAGÉES",
-    title: "Les collaborations fructueuses méritent d'être partagées.",
-    emptyQuote:
-      "Chaque projet constitue une occasion privilégiée de bâtir une expérience qui fait une vraie différence.",
   },
   faq: {
-    eyebrow: "FOIRE AUX QUESTIONS",
-    title: "Tout ce que vous souhaitez savoir.",
+    eyebrow: "Questions fréquentes",
+    title: "Tout ce que vous devez savoir.",
+    description:
+      "Des réponses directes sur les devis, les délais, la maintenance, l'automatisation et la sécurité.",
     items: [
       {
-        question: "Combien coûte la conception d'un site Web sur mesure?",
+        question: "Combien coûte la création d'un site web ?",
         answer:
-          "L'investissement dépend de l'envergure du projet, des interactions requises, de l'architecture et du niveau de personnalisation. Contactez-moi pour recevoir une proposition détaillée.",
+          "L'investissement dépend de la structure, des fonctionnalités et des besoins du projet. Contactez-moi pour recevoir une proposition personnalisée.",
       },
       {
-        question: "Quel est l'échéancier moyen pour livrer un site Web?",
+        question: "Combien de temps faut-il pour développer un site web ?",
         answer:
-          "Les délais varient généralement de 1 à 4 semaines selon la complexité du mandat. Après l'analyse de votre idée, nous convenons ensemble d'un calendrier précis.",
+          "Le délai varie selon la complexité et la portée. Après avoir compris votre idée, nous définissons ensemble un calendrier adapté.",
       },
       {
-        question: "Mon site Web sera-t-il parfaitement adapté aux cellulaires?",
+        question: "Mon site fonctionnera-t-il sur mobile ?",
         answer:
-          "Absolument. Chaque projet est conçu selon une approche adaptative mobile d'abord, garantissant une fluidité exemplaire sur téléphones, tablettes et ordinateurs.",
+          "Oui. Je planifie chaque projet pour offrir une navigation cohérente sur ordinateurs, tablettes et téléphones intelligents.",
       },
       {
-        question: "Offrez-vous aussi la maintenance de sites Web existants?",
+        question: "Faites-vous aussi la maintenance de sites existants ?",
         answer:
-          "Oui. Je propose des ententes de maintenance couvrant les mises à jour, la sécurité, l'optimisation des temps de chargement et l'ajout de fonctionnalités.",
+          "Oui. J'offre une maintenance pouvant inclure des mises à jour, des corrections et des améliorations, selon les besoins et la technologie du projet.",
       },
       {
-        question: "Puis-je demander des ajustements en cours de développement?",
+        question: "Puis-je demander des modifications pendant le développement ?",
         answer:
-          "Oui. Notre processus intègre des étapes de révision planifiées pour peaufiner l'interface et les contenus dans le respect du mandat convenu.",
+          "Oui. Je définis avec vous les étapes de révision et les modifications prévues, selon la portée convenue.",
       },
       {
-        question: "Comment amorcer notre collaboration?",
+        question: "Comment commencer un projet ?",
         answer:
-          "Il suffit de m'écrire par WhatsApp ou message en présentant votre idée. J'évaluerai vos besoins et vous guiderai clairement dans les étapes suivantes.",
+          "Il suffit de me contacter par WhatsApp et de partager votre idée. J'évalue ensuite vos objectifs et besoins et propose les prochaines étapes.",
+      },
+      {
+        question: "Travaillez-vous avec l'automatisation ? Comment ça marche ?",
+        answer:
+          "Oui. Je cartographie les tâches répétitives et j'intègre des outils, des API et des routines planifiées pour réduire le travail manuel. La portée et les outils sont définis avec vous selon le processus actuel.",
+      },
+      {
+        question:
+          "Le travail en cybersécurité garantit-il que mon site est protégé à 100 % ?",
+        answer:
+          "Il n'existe aucune garantie de protection totale. Le travail est défensif : je révise les configurations, les permissions, l'authentification, les dépendances et les bonnes pratiques de durcissement, je recommande des corrections et je réduis la surface de risque. Aucune certification de sécurité n'est promise au-delà de celles présentées dans le portfolio.",
       },
     ],
+    stillQuestions: "Encore une question ?",
+    contactCta: "Me parler",
   },
   contact: {
-    eyebrow: "CRÉONS QUELQUE CHOSE D'INSPIRANT",
-    title: "Vous avez un projet\nen tête?",
+    eyebrow: "Créons quelque chose de remarquable ?",
+    title: "Vous avez une idée\nen tête ?",
     description:
-      "Donnons-lui vie ensemble. Je conçois des sites Web et des interfaces alignés sur vos ambitions et j'assure le suivi de votre évolution numérique.",
-    cta: "Discutons-en",
+      "Donnons-lui vie. Je développe des sites et des interfaces en tenant compte de vos objectifs et j'accompagne l'évolution de votre projet.",
+    cta: "Discutons",
     exploreProjects: "Explorer les projets",
-    microcopy: "Les grandes réussites débutent toujours par une discussion franche et enrichissante.",
+    microcopy: "Les grands projets commencent par une bonne conversation.",
     whatsappMessage:
-      "Bonjour Miguel de Cassio Openheimer! J'ai découvert vos réalisations sur votre site Web et j'aimerais échanger au sujet d'un projet.",
-    pendingConfig: "Canal de communication en cours de configuration",
+      "Bonjour Miguel de Cassio Openheimer ! J'ai découvert votre travail par votre site et j'aimerais discuter d'un projet.",
+    pendingConfig: "Contact bientôt disponible — en configuration",
+    whatsappLabel: "WhatsApp",
+    whatsappHint: "Le canal le plus direct pour discuter de votre projet.",
+    emailLabel: "Courriel",
+    emailHint: "Pour les propositions, briefings et documents.",
+    emailSubject: "Contact via le site Openheimer",
+    copyLabel: "Copier",
+    copiedLabel: "Copié !",
+    copyAria: "Copier l'adresse",
+    channelsAria: "Canaux de contact",
+    topicsLabel: "Raccourcis de devis",
+    topics: [
+      {
+        label: "Design Web",
+        message: "Bonjour ! J'aimerais demander un devis pour le Design Web.",
+      },
+      {
+        label: "Full Stack",
+        message:
+          "Bonjour ! J'aimerais demander un devis pour le Développement Full Stack.",
+      },
+      {
+        label: "Automatisation",
+        message: "Bonjour ! J'aimerais demander un devis pour l'Automatisation.",
+      },
+      {
+        label: "Cybersécurité",
+        message: "Bonjour ! J'aimerais demander un devis pour la Cybersécurité.",
+      },
+    ],
+    clientAreaTitle: "Déjà client ?",
+    clientAreaDesc:
+      "Suivez vos projets, documents, conversations et votre système au même endroit.",
+    clientAreaCta: "Ouvrir l'espace client",
   },
   pageFrame: {
-    ctaTitle: "Prêt à concrétiser votre vision numérique?",
-    ctaButton: "Discutons-en",
+    ctaTitle: "Prêt à concrétiser votre idée ?",
+    ctaButton: "Discutons",
   },
   pageTitles: {
-    about: {
-      title: "Ma vision. Votre prochain chapitre.",
-      eyebrow: "DESIGN & DÉVELOPPEMENT",
-      metaTitle: "À propos | Miguel de Cassio Openheimer",
-      metaDesc:
-        "Découvrez mon parcours en développement Web haute performance, design d'interfaces et conception numérique.",
-    },
     services: {
-      title: "Des solutions conçues pour votre succès.",
-      eyebrow: "MES SERVICES",
+      title: "Des solutions que je développe pour vous.",
+      eyebrow: "Mes services",
       metaTitle: "Services | Miguel de Cassio Openheimer",
       metaDesc:
-        "Découvrez mes services en création de sites Web, maintenance technique, design Web et UI/UX.",
+        "Design web, développement full stack, automatisation et cybersécurité défensive sur mesure.",
     },
     portfolio: {
-      title: "Design et technologie en action.",
-      eyebrow: "MON PORTFOLIO",
-      metaTitle: "Projets & Certificats | Miguel de Cassio Openheimer",
+      title: "Design et technologie, en pratique.",
+      eyebrow: "Mon portfolio",
+      metaTitle:
+        "Portfolio, à propos de moi et certificats | Miguel de Cassio Openheimer",
       metaDesc:
-        "Explorez mes réalisations Web ainsi que mes attestations de modules d'apprentissage en IA, infonuagique et données.",
-    },
-    plans: {
-      title: "Une formule pensée pour votre prochaine étape.",
-      eyebrow: "DÉVELOPPEMENT & MAINTENANCE",
-      metaTitle: "Forfaits | Miguel de Cassio Openheimer",
-      metaDesc:
-        "Découvrez des forfaits clairs et transparents de développement et d'entretien pour votre présence Web.",
+        "Découvrez GStudy, mon processus de travail et tous les certificats réels en développement, IA, nuage, données et cybersécurité.",
     },
     contact: {
-      title: "Échangeons au sujet de votre idée.",
-      eyebrow: "ME JOINDRE",
+      title: "Parlons de votre idée ?",
+      eyebrow: "Me contacter",
       metaTitle: "Contact | Miguel de Cassio Openheimer",
       metaDesc:
-        "Communiquez avec Miguel de Cassio Openheimer pour planifier la création ou l'évolution de votre plateforme Web.",
+        "Contactez Miguel de Cassio Openheimer par WhatsApp officiel ou courriel pour demander un devis.",
+    },
+    faq: {
+      title: "Questions fréquentes.",
+      eyebrow: "FAQ",
+      metaTitle: "FAQ | Miguel de Cassio Openheimer",
+      metaDesc:
+        "Réponses directes sur les devis, les délais, la maintenance, l'automatisation et la cybersécurité.",
     },
   },
   footer: {
-    tagline: "Design, technologie et minutie dans chaque détail.",
-    servicesList: "Création de Sites Web • Design Web • UI/UX • Maintenance",
-    alreadyClient: "Espace client",
+    tagline: "Design, technologie et créativité dans chaque détail.",
+    servicesList:
+      "Design Web • Full Stack • Automatisation • Cybersécurité",
+    alreadyClient: "Déjà client",
     certificates: "Certificats",
-    copyright: "© 2026 Miguel de Cassio Openheimer. Tous droits réservés.",
+    copyright:
+      "© 2026 Miguel de Cassio Openheimer. Tous droits réservés.",
     bottomTagline:
-      "Conçu avec intention. Développé avec une rigoureuse attention aux détails.",
+      "Conçu avec intention. Développé avec attention aux détails.",
   },
 };

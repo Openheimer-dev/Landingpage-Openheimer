@@ -166,15 +166,25 @@ for (const loc of supportedLocales) {
     dict.services.items.length === 4,
     `Services deve ter 4 itens em ${loc}`,
   );
-  assert(
-    dict.pricing.plans.essencial.items.length > 0,
-    `Essencial plan sem itens em ${loc}`,
-  );
-  assert(
-    dict.pricing.plans.premium.items.length > 0,
-    `Premium plan sem itens em ${loc}`,
-  );
-  assert(dict.faq.items.length === 6, `FAQ deve ter 6 itens em ${loc}`);
+  for (const service of dict.services.items) {
+    assert(
+      service.tagline && service.deliverables.length > 0,
+      `Serviço sem tagline/entregáveis em ${loc}: ${service.title}`,
+    );
+    assert(service.message, `Serviço sem mensagem de WhatsApp em ${loc}`);
+  }
+  assert(dict.faq.items.length === 8, `FAQ deve ter 8 itens em ${loc}`);
+  assert(dict.nav.contactCta, `Falta CTA de contato no nav em ${loc}`);
+  assert(dict.nav.faq, `Falta link de FAQ no nav em ${loc}`);
+  assert(dict.loader.label, `Falta texto do loader em ${loc}`);
+  assert(dict.transition.label, `Falta texto de transição em ${loc}`);
+  assert(dict.portfolio.tabs.projects, `Falta aba Projetos em ${loc}`);
+  assert(dict.portfolio.tabs.about, `Falta aba Sobre mim em ${loc}`);
+  assert(dict.portfolio.tabs.certificates, `Falta aba Certificados em ${loc}`);
+  assert(dict.pageTitles.faq.metaTitle, `Falta metaTitle de FAQ em ${loc}`);
+  assert(dict.contact.emailLabel, `Falta label de e-mail em ${loc}`);
+  assert(dict.contact.topics.length > 0, `Faltam tópicos de contato em ${loc}`);
+  assert(dict.footer.certificates, `Falta link de certificados no rodapé em ${loc}`);
   assert(dict.certificates.categories.all, `Falta categoria 'all' em ${loc}`);
   assert(
     dict.certificates.categories.featured,
@@ -205,7 +215,7 @@ for (const loc of supportedLocales) {
   const formattedDate = formatCertificateDate("2026-11-05", loc);
   assert(formattedDate.length > 0, `Falha ao formatar data para ${loc}`);
 }
-console.log("✓ Todos os dicionários contêm 100% das chaves necessárias");
+console.log("✓ Todos os dicionários contêm 100% das chaves necessárias (4 serviços, 8 FAQs, abas e loader)");
 
 // 3. TESTES DA HIERARQUIA DE RESOLUÇÃO DE IDIOMA
 console.log("\n[3] Verificando heurística de resolução de locale...");
@@ -249,8 +259,8 @@ const sitemapFn = typeof sitemap === "function" ? sitemap : sitemap.default;
 const robotsFn = typeof robots === "function" ? robots : robots.default;
 const sm = sitemapFn();
 assert(
-  sm.length >= 24,
-  `Sitemap deve conter pelo menos 24 URLs (6 rotas x 4 idiomas), obtido: ${sm.length}`,
+  sm.length >= 20,
+  `Sitemap deve conter pelo menos 20 URLs (5 rotas x 4 idiomas), obtido: ${sm.length}`,
 );
 
 for (const entry of sm) {

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { PortfolioSection, CertificatesSection } from "@/components/sections";
-import { PageFrame, PageCTA } from "@/components/page-frame";
+import { PortfolioView } from "@/components/public/portfolio-view";
 import { getDictionary } from "@/lib/i18n";
 import { normalizeLocale, localeLabels, supportedLocales } from "@/lib/i18n/config";
 
@@ -30,22 +29,11 @@ export async function generateMetadata({
 }
 
 export default async function PortfolioPage({
-  params,
+  searchParams,
 }: {
-  params: Promise<{ locale: string }>;
+  searchParams: Promise<{ tab?: string }>;
 }) {
-  const { locale } = await params;
-  const norm = normalizeLocale(locale);
-  const dict = getDictionary(norm);
-
-  return (
-    <PageFrame
-      title={dict.pageTitles.portfolio.title}
-      eyebrow={dict.pageTitles.portfolio.eyebrow}
-    >
-      <PortfolioSection />
-      <CertificatesSection />
-      <PageCTA />
-    </PageFrame>
-  );
+  const { tab } = await searchParams;
+  const tabKey = tab === "sobre" || tab === "certificados" ? tab : "projetos";
+  return <PortfolioView key={tabKey} initialTab={tabKey} />;
 }

@@ -2,24 +2,25 @@ import type { Dictionary } from "../types";
 
 export const en: Dictionary = {
   meta: {
-    title: "Miguel de Cassio Openheimer | Web Development & UI/UX Design",
+    title: "Miguel de Cassio Openheimer | Web Development, Automation & Cybersecurity",
     description:
-      "I craft high-performance websites and intuitive digital interfaces. Explore my web development, maintenance, web design, and UI/UX services.",
+      "Web design, full-stack development, automation and defensive cybersecurity to turn ideas into clear, fast and reliable digital experiences.",
     ogLocale: "en_US",
   },
   skipLink: "Skip to main content",
   nav: {
     home: "Home",
-    about: "About",
     services: "Services",
-    projects: "Projects",
-    plans: "Plans",
+    portfolio: "Portfolio",
     contact: "Contact",
+    contactCta: "Get in touch",
+    faq: "FAQ",
     clientPortal: "Client portal",
     openMenu: "Open menu",
     closeMenu: "Close menu",
     mainNavAria: "Main navigation",
     mobileNavAria: "Mobile navigation",
+    back: "Back",
   },
   languageSwitcher: {
     label: "Language",
@@ -29,103 +30,159 @@ export const en: Dictionary = {
     spanish: "Español",
     french: "Français (Canada)",
   },
+  loader: {
+    label: "Loading the Openheimer experience",
+    loading: "Warming up the orbit",
+    ready: "Ready",
+  },
+  transition: {
+    label: "Navigating",
+  },
   hero: {
-    eyebrow: "DESIGN • DEVELOPMENT • DIGITAL EXPERIENCE",
+    eyebrow: "DESIGN • FULL STACK • AUTOMATION • CYBERSECURITY",
     titleLines: ["Your digital presence", "deserves to go beyond", "the ordinary."],
     description:
-      "I turn ideas into distinct digital experiences. I develop modern websites, intuitive interfaces, and tailored solutions built to elevate your brand.",
+      "I turn ideas into distinct digital experiences. I build modern websites, intuitive interfaces, automations and security reviews designed to elevate and support your brand.",
     cta: "Start my project",
     secondaryCta: "Explore services",
     microcopy: "From the initial concept to the finest detail.",
-    scrollHint: "Explore my work",
+    scrollHint: "Explore the portfolio",
     tagline: "Design and code, crafted by me.",
+    availability: "Open to new projects",
+    sceneLabel: "Abstract orbital sculpture in sand and navy",
   },
   homePaths: {
-    title: "Discover my work.",
+    title: "Choose your next step.",
+    kicker: "QUICK NAVIGATION",
     services: {
-      title: "My services",
-      desc: "Websites, interfaces, and continuous maintenance.",
-      cta: "Explore",
+      title: "Services",
+      desc: "Web design, full stack, automation and security.",
+      cta: "View services",
     },
-    projects: {
-      title: "Projects",
-      desc: "Discover GStudy and my creative process.",
-      cta: "Explore",
+    portfolio: {
+      title: "Portfolio",
+      desc: "GStudy, about me and thirteen real certificates.",
+      cta: "Open portfolio",
     },
-    plans: {
-      title: "Plans",
-      desc: "Find the ideal option for your next digital venture.",
-      cta: "Explore",
+    faq: {
+      title: "FAQ",
+      desc: "Quotes, timelines, maintenance and security.",
+      cta: "Read answers",
     },
   },
   about: {
-    eyebrow: "FAR BEYOND AESTHETICS",
+    eyebrow: "Far beyond aesthetics",
     title: "Design that inspires. Technology that delivers.",
     signature: "Where the vision finds its sharpest form.",
-    lead: "I am a web developer and UI/UX designer. I bring together creativity, engineering, and product strategy to craft digital experiences that are functional, memorable, and visually refined.",
-    p1: "I develop every project around your strategic goals and the people who will actually interact with it. My work unites elegance, speed, and frictionless navigation.",
+    lead: "I am a web developer and UI/UX designer. I bring together creativity, engineering and product strategy to craft digital experiences that are functional, memorable and visually refined.",
+    p1: "I develop every project around your strategic goals and the people who will actually interact with it. My work unites elegance, speed and frictionless navigation.",
     p2: "I take ownership of every single detail, from initial architectural planning to fine UI polish, delivering a digital presence that truly represents you.",
     processLink: "Discover my process",
   },
   services: {
-    eyebrow: "WHAT I DO FOR YOU",
-    title: "Digital solutions tailored for every stage of your brand.",
+    eyebrow: "What I can do for you",
+    title: "Digital solutions for every stage of your brand.",
     description:
-      "Explore the full range of solutions I provide to build, elevate, and maintain your digital footprint.",
+      "From design to code, from automation to protecting what is already live: choose a starting point and get a tailored proposal.",
+    deliverablesLabel: "What I deliver",
     items: [
       {
-        title: "Website Development",
-        description:
-          "Your vision deserves an exceptional home on the web. I build bespoke, modern, responsive websites pairing high performance with unmistakable brand identity.",
-        cta: "Build my website",
-        message: "Hello Miguel! I would like to request a quote for website development.",
-      },
-      {
-        title: "Website Maintenance",
-        description:
-          "Keep your digital flagship in peak condition. Regular updates, security patches, performance tuning, and new feature rollouts.",
-        cta: "Request maintenance",
-        message: "Hello Miguel! I would like to learn more about website maintenance.",
-      },
-      {
         title: "Web Design",
+        tagline: "Identity, interface and clarity on every screen.",
         description:
-          "Visual design that communicates before words even do. I design bespoke layouts uniting identity, aesthetics, and user conversion.",
-        cta: "Explore web design",
-        message: "Hello Miguel! I would like to talk about web design.",
+          "Tailored layouts that unite visual identity, hierarchy and strategy so your brand communicates before words even do.",
+        deliverables: [
+          "Visual direction, colour and typography",
+          "Responsive layouts for pages and campaigns",
+          "Clickable prototypes and reusable components",
+          "Organised handoff for development",
+        ],
+        cta: "Request a quote",
+        message: "Hello! I would like to request a quote for Web Design.",
       },
       {
-        title: "UI/UX Design",
+        title: "Full-Stack Development",
+        tagline: "From the front end to the database, built with care.",
         description:
-          "Every interaction matters. I craft clean, user-centric interfaces and friction-free flows that make digital journeys effortless and delightful.",
-        cta: "Design my interface",
-        message: "Hello Miguel! I would like to talk about UI/UX design.",
+          "Tailored websites, platforms and applications with a modern front end, APIs, authentication and databases — designed to evolve safely.",
+        deliverables: [
+          "High-performance websites and landing pages",
+          "Web applications and admin dashboards",
+          "APIs, authentication and database integration",
+          "Ongoing maintenance and fixes",
+        ],
+        cta: "Request a quote",
+        message: "Hello! I would like to request a quote for Full-Stack Development.",
+      },
+      {
+        title: "Automation",
+        tagline: "Less repetitive work, more time for what matters.",
+        description:
+          "Workflows and integrations that connect tools, organise data and reduce manual tasks in your day-to-day work.",
+        deliverables: [
+          "Mapping repetitive processes",
+          "Integrations between tools and APIs",
+          "Scheduled routines, notifications and reports",
+          "Workflow documentation and follow-up",
+        ],
+        cta: "Request a quote",
+        message: "Hello! I would like to request a quote for Automation.",
+      },
+      {
+        title: "Cybersecurity",
+        tagline: "Defensive review and good practices to reduce risk.",
+        description:
+          "Defensive assessment of applications and infrastructure, with practical hardening recommendations and security best practices. The focus is reducing attack surface and improving security posture, without promising total protection.",
+        deliverables: [
+          "Configuration, permissions and authentication review",
+          "Hardening of servers, headers and dependencies",
+          "Best-practice checklist and remediation plan",
+          "Guidance on backups, monitoring and incident response",
+        ],
+        cta: "Request a quote",
+        message: "Hello! I would like to request a quote for Cybersecurity.",
       },
     ],
   },
   portfolio: {
-    eyebrow: "FEATURED WORK",
+    eyebrow: "Featured work",
     title: "One idea. New horizons.",
     description:
-      "Explore one of the platforms I developed, uniting engineering rigor, design taste, and meticulous attention to craft.",
+      "Explore the projects I developed, learn about my process and see the real certificates behind the work.",
     editorialNote: "Design with purpose.\nExperiences with character.",
-    featuredEyebrow: "FEATURED SHOWCASE",
+    featuredEyebrow: "Featured project",
     featuredTitle: "A modern way to learn and study.",
     visitCta: "Visit GStudy",
-    previewCta: "Preview in browser",
+    previewCta: "Watch project video",
     closePreview: "Close preview",
-    previewNote: "Project showcase · live interactive view available",
+    previewNote: "Project showcase with real screen recording",
+    tabsAria: "Portfolio sections",
+    tabs: {
+      projects: "Projects",
+      about: "About me",
+      certificates: "Certificates",
+    },
     project: {
       category: "Educational platform",
       description:
-        "A focused digital environment engineered to make academic study structured, intuitive, and engaging.",
+        "A focused digital environment engineered to make academic study structured, intuitive and engaging.",
+      videoLabel: "GStudy demo video",
+      playVideo: "Play video",
+      pauseVideo: "Pause video",
+      liveLabel: "Real project",
+      stackLabel: "Focus",
+      stackValue: "Study experience",
+      roleLabel: "Role",
+      roleValue: "Design and development",
+      statusLabel: "Status",
+      statusValue: "Available online",
     },
   },
   certificates: {
-    eyebrow: "CONTINUOUS LEARNING",
+    eyebrow: "Continuous learning",
     title: "Learn. Build. Evolve.",
     description:
-      "Crafting world-class digital experiences stems from dedicated research, hands-on practice, and continuous professional mastery.",
+      "Crafting world-class digital experiences stems from dedicated research, hands-on practice and continuous professional mastery.",
     statusCompleted: "Completed",
     completedTooltip: "Official module completion verified on certificate document",
     featuredLabel: "Featured",
@@ -146,36 +203,38 @@ export const en: Dictionary = {
       openOriginalPdf: "Open original PDF",
       closeAria: "Close certificate",
       zoomAria: "Expand certificate preview",
+      zoomIn: "Zoom in",
+      zoomOut: "Zoom out",
     },
   },
   process: {
-    eyebrow: "MY METHODOLOGY",
+    eyebrow: "My methodology",
     title: "From initial conversation to final deployment.",
     steps: [
       {
         title: "Discovery",
         description:
-          "I listen to your vision, define your audience, and pinpoint what makes your project singular.",
+          "I listen to your vision, define your audience and pinpoint what makes your project singular.",
       },
       {
         title: "Planning & Architecture",
         description:
-          "I map out system structure, UX wireframes, visual art direction, and key technical specs.",
+          "I map out system structure, UX wireframes, visual art direction and key technical specs.",
       },
       {
         title: "Craft & Development",
         description:
-          "I transform specifications into clean code and high-fidelity interfaces, prioritizing performance and accessibility.",
+          "I transform specifications into clean code and high-fidelity interfaces, prioritising performance and accessibility.",
       },
       {
         title: "Launch & Evolution",
         description:
-          "Your project goes live seamlessly, backed by continuous improvements, analytics, and ongoing maintenance.",
+          "Your project goes live seamlessly, backed by continuous improvements, analytics and ongoing maintenance.",
       },
     ],
   },
   differentials: {
-    eyebrow: "EVERY DETAIL COUNTS",
+    eyebrow: "Every detail counts",
     title: "More than building a website. It is about opening new opportunities.",
     items: [
       {
@@ -186,7 +245,7 @@ export const en: Dictionary = {
       {
         title: "Flawless responsiveness",
         description:
-          "Adaptive interfaces engineered for fluid operation across smartphones, tablets, and ultra-wide desktop monitors.",
+          "Adaptive interfaces engineered for fluid operation across smartphones, tablets and ultra-wide desktop monitors.",
       },
       {
         title: "Obsession with details",
@@ -200,167 +259,125 @@ export const en: Dictionary = {
       },
     ],
   },
-  pricing: {
-    eyebrow: "PURPOSEFUL INVESTMENT",
-    title: "Plans engineered to accelerate your brand.",
-    description:
-      "Select the digital infrastructure that matches your operational maturity. Transparent contracts, cutting-edge technology, and ongoing partnership.",
-    durationLegend: "Estimated project horizon",
-    yearSingular: "year commitment",
-    yearPlural: "years commitment",
-    featuredBadge: "Most Comprehensive",
-    quoteBadge: "Custom quote",
-    quoteDescription: "Tailored proposal engineered to your specific business scope and goals",
-    perMonth: "",
-    freeMonthBadge: "",
-    currencyNotice:
-      "Custom commercial proposals based on technical scope and operating region.",
-    saasInfoTitle: "What is an integrated SaaS solution and how does it empower you?",
-    plans: {
-      essencial: {
-        name: "Essencial",
-        description:
-          "Launch your business with an authentic, responsive, and performance-tuned digital presence.",
-        cta: "Request a quote",
-        items: [
-          "Bespoke responsive digital flagship for all screen sizes.",
-          "Modern design tailored to your unique visual identity.",
-          "Domain registration included in proposal.",
-          "High-speed cloud hosting and HTTPS SSL encryption.",
-          "Frictionless integration with messaging and social channels.",
-          "Active maintenance and preventative stability updates.",
-          "Dedicated technical support throughout the agreement.",
-        ],
-      },
-      premium: {
-        name: "Premium SaaS",
-        description:
-          "An enterprise-grade digital flagship paired with an autonomous management application.",
-        cta: "Request a quote",
-        items: [
-          "Custom-crafted digital flagship built to sovereign standards.",
-          "Domain registration and managed cloud server infrastructure.",
-          "SSL cryptographic security and hardened session architecture.",
-          "Real-time online scheduling and booking pipeline.",
-          "Executive administrative cockpit for the business owner.",
-          "Full CRM database for clients, operational services, and slots.",
-          "Staff member scheduling and team role governance.",
-          "High-reliability PostgreSQL database with secure authentication.",
-          "Operational intelligence and appointment analytics reports.",
-          "Continuous system performance tuning and feature upgrades.",
-          "Priority executive support for the duration of the engagement.",
-        ],
-      },
-    },
-    conditions: [
-      "Domain registration, managed cloud hosting, and continuous maintenance included in the agreed proposal.",
-      "Architecture and development planned to match your business roadmap.",
-      "Advanced modules and integrations available upon request.",
-      "Non-binding custom quote with thorough discovery of your business needs.",
-    ],
-    planMessage: (planName, duration) =>
-      duration
-        ? `Hello, Miguel de Cassio Openheimer! I would like to request a quote for the ${planName} plan with an estimated timeline of ${duration} year(s).`
-        : `Hello, Miguel de Cassio Openheimer! I would like to request a quote for the ${planName} plan.`,
-  },
-  testimonials: {
-    eyebrow: "SHARED EXPERIENCES",
-    title: "Great partnerships deserve to be remembered.",
-    emptyQuote:
-      "Every project is an opportunity to craft an experience that creates lasting impact.",
-  },
   faq: {
-    eyebrow: "FREQUENTLY ASKED QUESTIONS",
+    eyebrow: "Frequently asked questions",
     title: "Everything you need to know.",
+    description:
+      "Direct answers about quotes, timelines, maintenance, automation and security.",
     items: [
       {
         question: "How much does a custom website cost?",
         answer:
-          "Investment depends on project scope, interactive features, architecture, and design complexity. Contact me directly to receive a comprehensive custom proposal.",
+          "Investment depends on project scope, interactive features, architecture and design complexity. Contact me directly to receive a comprehensive custom proposal.",
       },
       {
         question: "How long does it take to develop a website?",
         answer:
-          "Timelines typically range from 1 to 4 weeks depending on scope. Once we discuss your requirements, I establish a transparent milestone calendar.",
+          "The timeline varies according to complexity and scope. Once I understand your idea, we define a suitable schedule together.",
       },
       {
         question: "Will my website work seamlessly on mobile devices?",
         answer:
-          "Absolutely. Every interface is designed mobile-first, ensuring consistent speed and touch ergonomics across phones, tablets, and desktop displays.",
+          "Yes. I plan every project to provide consistent navigation across computers, tablets and smartphones.",
       },
       {
         question: "Do you also provide maintenance for existing websites?",
         answer:
-          "Yes. I provide maintenance plans covering performance audits, security patches, framework updates, and feature enhancements.",
+          "Yes. I provide maintenance that can include updates, fixes and improvements according to the needs and technology of the project.",
       },
       {
         question: "Can I request adjustments during development?",
         answer:
-          "Yes. Our development workflow includes dedicated review stages where we iterate on design and copy according to the agreed project scope.",
+          "Yes. We define the review stages and planned changes together, according to the agreed scope.",
       },
       {
         question: "How do we get started?",
         answer:
-          "Simply reach out via WhatsApp or email with your idea. I will analyze your goals, outline possibilities, and guide you through the next steps.",
+          "Simply reach out via WhatsApp and share your idea. I will then assess your goals and needs and propose the next steps.",
+      },
+      {
+        question: "Do you work with automation? How does it work?",
+        answer:
+          "Yes. I map repetitive tasks and connect tools, APIs and scheduled routines to reduce manual work. Scope and tools are defined with you according to your current process.",
+      },
+      {
+        question: "Does cybersecurity work guarantee my site is 100% protected?",
+        answer:
+          "There is no guarantee of total protection. The work is defensive: I review configurations, permissions, authentication, dependencies and hardening best practices, recommend fixes and reduce attack surface. No security certification is promised beyond those shown in the portfolio.",
       },
     ],
+    stillQuestions: "Still have a question?",
+    contactCta: "Talk to me",
   },
   contact: {
-    eyebrow: "LET'S BUILD SOMETHING REMARKABLE",
+    eyebrow: "Let's build something remarkable",
     title: "Have a project\nin mind?",
     description:
-      "Let's bring it into reality. I develop websites and interfaces centered around your goals, guiding the technical evolution of your product.",
+      "Let's bring it into reality. I develop websites and interfaces centred around your goals, guiding the technical evolution of your project.",
     cta: "Let's talk",
     exploreProjects: "Explore projects",
     microcopy: "Remarkable projects always start with a great conversation.",
     whatsappMessage:
       "Hello Miguel de Cassio Openheimer! I discovered your work through your website and would love to discuss a project.",
     pendingConfig: "Contact channel coming soon",
+    whatsappLabel: "WhatsApp",
+    whatsappHint: "The most direct channel to discuss your project.",
+    emailLabel: "Email",
+    emailHint: "For proposals, briefings and documents.",
+    emailSubject: "Contact via Openheimer website",
+    copyLabel: "Copy",
+    copiedLabel: "Copied!",
+    copyAria: "Copy address",
+    channelsAria: "Contact channels",
+    topicsLabel: "Quick quote shortcuts",
+    topics: [
+      { label: "Web Design", message: "Hello! I would like to request a quote for Web Design." },
+      { label: "Full Stack", message: "Hello! I would like to request a quote for Full-Stack Development." },
+      { label: "Automation", message: "Hello! I would like to request a quote for Automation." },
+      { label: "Cybersecurity", message: "Hello! I would like to request a quote for Cybersecurity." },
+    ],
+    clientAreaTitle: "Already a client?",
+    clientAreaDesc:
+      "Follow your projects, documents, conversations and system in one place.",
+    clientAreaCta: "Open client portal",
   },
   pageFrame: {
     ctaTitle: "Ready to bring your idea to life?",
     ctaButton: "Let's talk",
   },
   pageTitles: {
-    about: {
-      title: "My vision. Your next digital chapter.",
-      eyebrow: "DESIGN & DEVELOPMENT",
-      metaTitle: "About Me | Miguel de Cassio Openheimer",
-      metaDesc:
-        "Learn about my work in high-end web development, UI/UX design, and digital craftsmanship.",
-    },
     services: {
       title: "Digital solutions crafted for your vision.",
-      eyebrow: "SERVICES",
+      eyebrow: "Services",
       metaTitle: "Services | Miguel de Cassio Openheimer",
       metaDesc:
-        "Explore my services in custom website development, UI/UX design, and ongoing technical maintenance.",
+        "Tailored web design, full-stack development, automation and defensive cybersecurity.",
     },
     portfolio: {
       title: "Design and technology in practice.",
-      eyebrow: "MY PORTFOLIO",
-      metaTitle: "Projects & Certificates | Miguel de Cassio Openheimer",
+      eyebrow: "My portfolio",
+      metaTitle: "Portfolio, about me and certificates | Miguel de Cassio Openheimer",
       metaDesc:
-        "Explore my portfolio of web platforms and certified module completions in AI, cloud, and engineering.",
-    },
-    plans: {
-      title: "A roadmap structured for your next milestone.",
-      eyebrow: "DEVELOPMENT & MAINTENANCE",
-      metaTitle: "Plans | Miguel de Cassio Openheimer",
-      metaDesc:
-        "Discover clear, structured development and maintenance plans for your company's digital presence.",
+        "Discover GStudy, my working process and all real certificates in development, AI, cloud, data and cybersecurity.",
     },
     contact: {
       title: "Let's discuss your next project.",
-      eyebrow: "GET IN TOUCH",
+      eyebrow: "Get in touch",
       metaTitle: "Contact | Miguel de Cassio Openheimer",
       metaDesc:
-        "Reach out to Miguel de Cassio Openheimer to discuss bespoke web development, design, and consulting.",
+        "Reach Miguel de Cassio Openheimer by official WhatsApp or email to request a quote.",
+    },
+    faq: {
+      title: "Frequently asked questions.",
+      eyebrow: "FAQ",
+      metaTitle: "FAQ | Miguel de Cassio Openheimer",
+      metaDesc:
+        "Direct answers about quotes, timelines, maintenance, automation and cybersecurity.",
     },
   },
   footer: {
-    tagline: "Design, technology, and craftsmanship in every detail.",
-    servicesList: "Website Development • Web Design • UI/UX • Maintenance",
+    tagline: "Design, technology and craftsmanship in every detail.",
+    servicesList: "Web Design • Full Stack • Automation • Cybersecurity",
     alreadyClient: "Client portal",
     certificates: "Certificates",
     copyright: "© 2026 Miguel de Cassio Openheimer. All rights reserved.",

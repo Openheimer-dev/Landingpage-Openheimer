@@ -8,6 +8,7 @@ export const siteConfig = {
 // Número fornecido pelo titular no site original. Substitua aqui para atualizar todos os CTAs.
 export const contactConfig = {
   whatsappNumber: "5519991292235",
+  email: "contato@openheimer.com.br",
   defaultMessage:
     "Olá, Miguel de Cassio Openheimer! Conheci seu trabalho pelo site e gostaria de conversar sobre um projeto.",
 };
@@ -23,9 +24,8 @@ export const mediaConfig = {
 };
 export const navigation = [
   ["Início", "/"],
-  ["Sobre", "/sobre"],
   ["Serviços", "/servicos"],
-  ["Projetos", "/portfolio"],
-  ["Planos", "/planos"],
+  ["Portfólio", "/portfolio"],
   ["Contato", "/contato"],
+  ["FAQ", "/faq"],
 ] as const;

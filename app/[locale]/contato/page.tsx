@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { ContactSection, FAQSection } from "@/components/sections";
-import { PageFrame } from "@/components/page-frame";
+import { ContactView } from "@/components/public/contact-view";
 import { getDictionary } from "@/lib/i18n";
 import { normalizeLocale, localeLabels, supportedLocales } from "@/lib/i18n/config";
 
@@ -29,22 +28,6 @@ export async function generateMetadata({
   };
 }
 
-export default async function ContatoPage({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}) {
-  const { locale } = await params;
-  const norm = normalizeLocale(locale);
-  const dict = getDictionary(norm);
-
-  return (
-    <PageFrame
-      title={dict.pageTitles.contact.title}
-      eyebrow={dict.pageTitles.contact.eyebrow}
-    >
-      <ContactSection />
-      <FAQSection />
-    </PageFrame>
-  );
+export default function ContatoPage() {
+  return <ContactView />;
 }

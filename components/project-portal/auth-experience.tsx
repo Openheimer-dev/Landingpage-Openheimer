@@ -423,7 +423,7 @@ export function AuthExperience({
                     {t('Este portal é restrito aos projetos ativos que desenvolvo. Quer tirar sua ideia do papel com um site de alto padrão?')}
                   </p>
                   <a
-                    href="https://wa.me/5514998218151?text=Ol%C3%A1%20Miguel!%20Gostaria%20de%20solicitar%20um%20or%C3%A7amento%20para%20o%20meu%20projeto."
+                    href="https://wa.me/5519991292235?text=Ol%C3%A1%20Miguel!%20Gostaria%20de%20solicitar%20um%20or%C3%A7amento%20para%20o%20meu%20projeto."
                     target="_blank"
                     rel="noopener noreferrer"
                     className={s.nonClientCta}

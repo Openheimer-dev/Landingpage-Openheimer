@@ -9,16 +9,17 @@ export type Dictionary = {
   skipLink: string;
   nav: {
     home: string;
-    about: string;
     services: string;
-    projects: string;
-    plans: string;
+    portfolio: string;
     contact: string;
+    contactCta: string;
+    faq: string;
     clientPortal: string;
     openMenu: string;
     closeMenu: string;
     mainNavAria: string;
     mobileNavAria: string;
+    back: string;
   };
   languageSwitcher: {
     label: string;
@@ -27,6 +28,14 @@ export type Dictionary = {
     english: string;
     spanish: string;
     french: string;
+  };
+  loader: {
+    label: string;
+    loading: string;
+    ready: string;
+  };
+  transition: {
+    label: string;
   };
   hero: {
     eyebrow: string;
@@ -37,12 +46,15 @@ export type Dictionary = {
     microcopy: string;
     scrollHint: string;
     tagline: string;
+    availability: string;
+    sceneLabel: string;
   };
   homePaths: {
     title: string;
+    kicker: string;
     services: { title: string; desc: string; cta: string };
-    projects: { title: string; desc: string; cta: string };
-    plans: { title: string; desc: string; cta: string };
+    portfolio: { title: string; desc: string; cta: string };
+    faq: { title: string; desc: string; cta: string };
   };
   about: {
     eyebrow: string;
@@ -57,9 +69,12 @@ export type Dictionary = {
     eyebrow: string;
     title: string;
     description: string;
+    deliverablesLabel: string;
     items: Array<{
       title: string;
+      tagline: string;
       description: string;
+      deliverables: string[];
       cta: string;
       message: string;
     }>;
@@ -75,9 +90,25 @@ export type Dictionary = {
     previewCta: string;
     closePreview: string;
     previewNote: string;
+    tabsAria: string;
+    tabs: {
+      projects: string;
+      about: string;
+      certificates: string;
+    };
     project: {
       category: string;
       description: string;
+      videoLabel: string;
+      playVideo: string;
+      pauseVideo: string;
+      liveLabel: string;
+      stackLabel: string;
+      stackValue: string;
+      roleLabel: string;
+      roleValue: string;
+      statusLabel: string;
+      statusValue: string;
     };
   };
   certificates: {
@@ -104,6 +135,8 @@ export type Dictionary = {
       openOriginalPdf: string;
       closeAria: string;
       zoomAria: string;
+      zoomIn: string;
+      zoomOut: string;
     };
   };
   process: {
@@ -122,49 +155,16 @@ export type Dictionary = {
       description: string;
     }>;
   };
-  pricing: {
-    eyebrow: string;
-    title: string;
-    description: string;
-    durationLegend?: string;
-    yearSingular?: string;
-    yearPlural?: string;
-    featuredBadge: string;
-    quoteBadge: string;
-    quoteDescription: string;
-    perMonth?: string;
-    freeMonthBadge?: string;
-    currencyNotice: string;
-    saasInfoTitle: string;
-    plans: {
-      essencial: {
-        name: string;
-        description: string;
-        cta: string;
-        items: string[];
-      };
-      premium: {
-        name: string;
-        description: string;
-        cta: string;
-        items: string[];
-      };
-    };
-    conditions: string[];
-    planMessage: (planName: string, duration?: number, isSingular?: boolean) => string;
-  };
-  testimonials: {
-    eyebrow: string;
-    title: string;
-    emptyQuote: string;
-  };
   faq: {
     eyebrow: string;
     title: string;
+    description: string;
     items: Array<{
       question: string;
       answer: string;
     }>;
+    stillQuestions: string;
+    contactCta: string;
   };
   contact: {
     eyebrow: string;
@@ -175,17 +175,30 @@ export type Dictionary = {
     microcopy: string;
     whatsappMessage: string;
     pendingConfig: string;
+    whatsappLabel: string;
+    whatsappHint: string;
+    emailLabel: string;
+    emailHint: string;
+    emailSubject: string;
+    copyLabel: string;
+    copiedLabel: string;
+    copyAria: string;
+    channelsAria: string;
+    topicsLabel: string;
+    topics: Array<{ label: string; message: string }>;
+    clientAreaTitle: string;
+    clientAreaDesc: string;
+    clientAreaCta: string;
   };
   pageFrame: {
     ctaTitle: string;
     ctaButton: string;
   };
   pageTitles: {
-    about: { title: string; eyebrow: string; metaTitle: string; metaDesc: string };
     services: { title: string; eyebrow: string; metaTitle: string; metaDesc: string };
     portfolio: { title: string; eyebrow: string; metaTitle: string; metaDesc: string };
-    plans: { title: string; eyebrow: string; metaTitle: string; metaDesc: string };
     contact: { title: string; eyebrow: string; metaTitle: string; metaDesc: string };
+    faq: { title: string; eyebrow: string; metaTitle: string; metaDesc: string };
   };
   footer: {
     tagline: string;

@@ -127,7 +127,7 @@ export function ActivateExperience({
                   ) : (
                     <a
                       className={s.primary}
-                      href="https://wa.me/5514998218151?text=Ol%C3%A1%20Miguel!%20Meu%20link%20de%20ativa%C3%A7%C3%A3o%20da%20OpenPage%20expirou%20ou%20est%C3%A1%20inv%C3%A1lido."
+                      href="https://wa.me/5519991292235?text=Ol%C3%A1%20Miguel!%20Meu%20link%20de%20ativa%C3%A7%C3%A3o%20da%20OpenPage%20expirou%20ou%20est%C3%A1%20inv%C3%A1lido."
                       target="_blank"
                       rel="noopener noreferrer"
                     >

@@ -2,11 +2,10 @@
 
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
-import { Navbar, MotionSystem } from "./experience";
-import { Footer } from "./footer";
 import { LayoutGroup } from "motion/react";
 import { I18nProvider } from "@/lib/i18n/context";
 import { normalizeLocale, localeLabels } from "@/lib/i18n/config";
+import { PublicShell } from "./public/public-shell";
 
 export function SiteChrome({ children }: { children: React.ReactNode }) {
   const path = usePathname() || "/";
@@ -23,18 +22,19 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
     }
   }, [locale, explicitLocale]);
 
+  if (portal) {
+    return (
+      <I18nProvider locale={locale}>
+        <main id="conteudo">
+          <LayoutGroup id="portal">{children}</LayoutGroup>
+        </main>
+      </I18nProvider>
+    );
+  }
+
   return (
     <I18nProvider locale={locale}>
-      {!portal && (
-        <>
-          <Navbar />
-          <MotionSystem />
-        </>
-      )}
-      <main id="conteudo">
-        <LayoutGroup id="portal">{children}</LayoutGroup>
-      </main>
-      {!portal && <Footer />}
+      <PublicShell>{children}</PublicShell>
     </I18nProvider>
   );
 }

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { ServicesSection, DifferentialsSection } from "@/components/sections";
-import { PageFrame, PageCTA } from "@/components/page-frame";
+import { ServicesView } from "@/components/public/services-view";
 import { getDictionary } from "@/lib/i18n";
 import { normalizeLocale, localeLabels, supportedLocales } from "@/lib/i18n/config";
 
@@ -29,23 +28,6 @@ export async function generateMetadata({
   };
 }
 
-export default async function ServicosPage({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}) {
-  const { locale } = await params;
-  const norm = normalizeLocale(locale);
-  const dict = getDictionary(norm);
-
-  return (
-    <PageFrame
-      title={dict.pageTitles.services.title}
-      eyebrow={dict.pageTitles.services.eyebrow}
-    >
-      <ServicesSection />
-      <DifferentialsSection />
-      <PageCTA />
-    </PageFrame>
-  );
+export default function ServicosPage() {
+  return <ServicesView />;
 }
