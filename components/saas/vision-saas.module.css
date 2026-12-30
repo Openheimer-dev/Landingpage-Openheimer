@@ -484,3 +484,6 @@
   .editorPanel { visibility: hidden; }
   .editorPanelOpen { visibility: visible; }
 }
+@media (prefers-reduced-motion: reduce) {
+  .skeletonBox { animation: none; }
+}

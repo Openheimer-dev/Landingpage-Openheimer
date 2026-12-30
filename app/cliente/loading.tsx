@@ -1,5 +1,5 @@
-import { DashboardSkeleton } from '@/components/project-portal/portal-skeletons';
+import { ChoiceHubSkeleton } from '@/components/project-portal/portal-skeletons';
 
 export default function ClienteLoading() {
-  return <DashboardSkeleton admin={false} />;
+  return <ChoiceHubSkeleton />;
 }
