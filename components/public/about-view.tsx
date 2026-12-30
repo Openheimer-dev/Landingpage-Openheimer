@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { useI18n } from "@/lib/i18n/context";
 import { PublicPage } from "./public-page";
+import { OhBrandCard } from "./oh-brand-card";
 
 export function AboutView() {
   const { locale, t } = useI18n();
@@ -29,6 +30,7 @@ export function AboutView() {
               {t.about.processLink}
               <ArrowUpRight size={16} aria-hidden="true" />
             </Link>
+            <OhBrandCard />
           </div>
           <div className="oh-about-columns">
             <section className="oh-about-block">

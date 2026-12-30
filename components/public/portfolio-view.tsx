@@ -15,6 +15,7 @@ import { projects } from "@/lib/content";
 import { useI18n } from "@/lib/i18n/context";
 import { LazyProjectVideo } from "./lazy-video";
 import { OhCertificateGallery } from "./oh-certificate-gallery";
+import { OhBrandCard } from "./oh-brand-card";
 import { NicheModelsSection } from "./niche-models";
 import { PublicPage } from "./public-page";
 
@@ -255,6 +256,7 @@ export function PortfolioView({ initialTab }: { initialTab?: string }) {
                       {t.about.processLink}
                       <ArrowUpRight size={16} aria-hidden="true" />
                     </Link>
+                    <OhBrandCard />
                   </div>
                   <div className="oh-about-columns">
                     <section className="oh-about-block">

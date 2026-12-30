@@ -2009,6 +2009,64 @@ html[data-oh-loader-seen="1"] .oh-loader {
   display: grid;
   gap: var(--oh-space-1);
   align-content: start;
+  position: sticky;
+  top: calc(var(--oh-header, 96px) + var(--oh-space-2));
+}
+
+.oh-brand-card {
+  margin-top: var(--oh-space-2);
+  padding: var(--oh-space-3);
+  border-radius: 20px;
+  border: 1px solid var(--oh-line);
+  background:
+    radial-gradient(120% 140% at 50% 0%, rgba(232, 216, 190, 0.14), transparent 60%),
+    linear-gradient(160deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
+  text-align: center;
+}
+
+.oh-brand-card-flame {
+  width: 72px;
+  height: auto;
+  margin: 0 auto var(--oh-space-2);
+  display: block;
+}
+
+.oh-brand-card-name {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--oh-ink, #faf8f3);
+}
+
+.oh-brand-card-signature {
+  margin-top: 4px;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  color: var(--oh-sand, #e8d8be);
+}
+
+.oh-brand-card-badges {
+  margin-top: var(--oh-space-3);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--oh-space-1);
+  list-style: none;
+  padding: 0;
+}
+
+.oh-brand-card-badges li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--oh-line);
+  background: rgba(255, 255, 255, 0.045);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: rgba(251, 248, 242, 0.92);
+  white-space: nowrap;
 }
 
 .oh-about-lead h2 {
